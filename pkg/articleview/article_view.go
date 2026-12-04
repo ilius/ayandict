@@ -612,10 +612,15 @@ func (view *ArticleView) findLinkOnCursor(cursor *qt.QTextCursor) string {
 
 func (view *ArticleView) setupAnchorClicked() {
 	view.Browser.OnAnchorClicked(func(qUrl *qt.QUrl) {
-		host := qUrl.Host()
-		if qUrl.Scheme() == "bword" {
-			if host != "" {
-				view.owner.Query(host)
+		// Best-effort fallback for links that were not rewritten by the
+		// FixWordLink preprocessing. Qt's QUrl normalizes the host (lowercases
+		// it, IDNA-encodes non-ASCII, rejects spaces), so percent-encoded and
+		// Unicode targets must be handled in hrefWordLinkSub before Qt parses
+		// the HTML.
+		switch strings.ToLower(qUrl.Scheme()) {
+		case "bword", "entry":
+			if term := qUrl.Host(); term != "" {
+				view.owner.Query(term)
 			} else {
 				slog.Debug("AnchorClicked", "url", qUrl.ToString())
 			}

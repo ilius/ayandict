@@ -38,7 +38,9 @@ var (
 	colorRE      = regexp.MustCompile(` color=["']#?[a-zA-Z0-9]+["']`)
 	styleColorRE = regexp.MustCompile(`color:#?[a-zA-Z0-9]+`)
 
-	hrefBwordRE = regexp.MustCompile(` href="bword://[^<>"]*?"`)
+	hrefWordLinkRE = regexp.MustCompile(
+		`(?i) href="(?:bword|entry)://[^"<>]*?"| href='(?:bword|entry)://[^'<>]*?'`,
+	)
 )
 
 const (
@@ -353,22 +355,37 @@ func (p *DictProcessor) fixFileSrc(defi string) string {
 	return srcRE2.ReplaceAllStringFunc(defi, srcSub)
 }
 
-// hrefBwordSub fixes several problems, working around qt bugs
+// hrefWordLinkSub fixes several problems, working around qt bugs
 // on handling links
 // problem 1: href value has space
 // for example: <a href="bword://abscisic acid">
 // clicking on these link do not work
 // .OnAnchorClicked will get an empty url
 // link.ToString(qt.QUrl__None) == ""
-// unless I remove `bword://` prefix
+// unless I remove the word-link scheme prefix
 // also tried replacing space with %20
 // problem 2: href value has quoted unicode characters, using &#...;
 // like "fl&#x205;k" for "flȅk", when you click on link, qt redirects to
 // a non-sense term, and does not even emit AnchorClicked signal
-func (p *DictProcessor) hrefBwordSub(match string) string {
-	ref := match[len(` href="bword://`):]
-	ref = html.UnescapeString(ref)
-	return ` href="` + ref
+//
+// The scheme is removed and the target is percent-decoded, so qt sees a plain
+// relative href (whose path it decodes correctly) instead of a host.
+func (p *DictProcessor) hrefWordLinkSub(match string) string {
+	const prefix = ` href=`
+	rest := match[len(prefix):]
+	if len(rest) < 2 {
+		return match
+	}
+	quote := rest[:1]
+	value := rest[1:]
+	if strings.HasSuffix(value, quote) {
+		value = value[:len(value)-1]
+	}
+	term, ok := WordLinkTerm(html.UnescapeString(value))
+	if !ok {
+		return match
+	}
+	return prefix + quote + std_html.EscapeString(term) + quote
 }
 
 func (p *DictProcessor) embedExternalStyle(defi string) string {
@@ -519,7 +536,7 @@ func (p *DictProcessor) FixDefiHTML(defi string) string {
 		defi = p.embedExternalStyle(defi)
 	}
 	if flags&common.ResultFlag_FixWordLink > 0 {
-		defi = hrefBwordRE.ReplaceAllStringFunc(defi, p.hrefBwordSub)
+		defi = hrefWordLinkRE.ReplaceAllStringFunc(defi, p.hrefWordLinkSub)
 	}
 	if flags&common.ResultFlag_ColorMapping > 0 {
 		defi = p.applyColorMapping(defi)
