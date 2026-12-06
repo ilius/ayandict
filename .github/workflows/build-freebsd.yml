@@ -1,0 +1,38 @@
+name: FreeBSD Build
+
+on:
+  push:
+    branches: ["v3", "build-freebsd"]
+  pull_request:
+    branches: ["v3"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build on FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          mem: 8192
+          cpu: 4
+          prepare: |
+            pkg install -y git pkgconf go qt6-base qt6-multimedia
+          run: |
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            go env
+            CGO_ENABLED=1 go build -v -ldflags '-s -w' -trimpath
+
+      - name: CLICK HERE TO DOWNLOAD BINARY
+        uses: actions/upload-artifact@v7
+        with:
+          name: ayandict-freebsd-amd64-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 7
+          path: ayandict
