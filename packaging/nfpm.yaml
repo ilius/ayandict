@@ -59,6 +59,10 @@ contents:
     dst: /usr/share/doc/ayandict/linux-scan-popup.md
     file_info:
       mode: 0644
+  - src: doc/api.md
+    dst: /usr/share/doc/ayandict/api.md
+    file_info:
+      mode: 0644
   - src: README.md
     dst: /usr/share/doc/ayandict/README.md
     file_info:

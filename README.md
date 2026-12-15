@@ -91,6 +91,8 @@ go build ./cmd/ayandict-nogui/
 
 This is especially useful on systems where the Qt GUI cannot be built.
 
+See [HTTP and Local Socket API](./doc/api.md) for the web server endpoints and the local socket commands.
+
 # Screenshots
 
 <img src="https://raw.githubusercontent.com/wiki/ilius/ayandict/img/v30-linux-dark-wordnet.png" width="70%" height="70%"/>
