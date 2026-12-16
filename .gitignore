@@ -1,3 +1,5 @@
+*.drawio.png
+*.drawio.bkp
 .agent-go-*
 .env
 ayandict

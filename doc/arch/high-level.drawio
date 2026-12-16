@@ -1,0 +1,77 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T23:20:00.000Z" agent="opencode" version="24.7.17" type="device">
+  <diagram id="high-level" name="1. High-Level">
+    <mxGraphModel dx="1440" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hl-title" value="AyanDict — High-Level Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=36;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="50" y="25" width="900" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-client-desktop" value="Desktop User" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontSize=26;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="90" y="110" width="300" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-client-web" value="Web Browser" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontSize=26;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="520" y="110" width="300" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-client-cli" value="CLI / Local API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontSize=26;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="950" y="110" width="300" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-qt" value="Qt Desktop App&#10;GUI · Scan Popup · Tray" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontSize=26;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="90" y="300" width="340" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-web" value="Web Server &amp; Web UI&#10;HTTP · JSON" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;fontSize=26;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="520" y="300" width="340" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-ipc" value="Local IPC&#10;Socket / Pipe · Single Instance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;fontSize=26;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="950" y="300" width="340" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-core" value="Dictionary Engine&#10;StarDict search · lookup · article rendering" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontSize=28;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="310" y="550" width="760" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-data-dicts" value="StarDict Dictionaries" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontSize=24;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="90" y="790" width="340" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-data-state" value="Config &amp; User State" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontSize=24;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="520" y="790" width="340" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-data-os" value="OS &amp; Qt Runtime" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;fontSize=24;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="950" y="790" width="340" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;fontSize=18;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-client-desktop" target="hl-qt">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hl-e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;fontSize=18;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-client-web" target="hl-web">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hl-e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;fontSize=18;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-client-cli" target="hl-ipc">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hl-e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.1842;entryY=0;" edge="1" parent="1" source="hl-qt" target="hl-core">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hl-e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-web" target="hl-core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.8158;entryY=0;" edge="1" parent="1" source="hl-ipc" target="hl-core">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hl-e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.1579;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-core" target="hl-data-dicts">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hl-e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-core" target="hl-data-state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hl-e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.855263;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hl-core" target="hl-data-os">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

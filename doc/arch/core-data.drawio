@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T07:20:00.000Z" agent="opencode" version="24.7.17" type="device">
+  <diagram id="core-data" name="3. Core &amp; Data">
+    <mxGraphModel dx="1440" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="core-title" value="Core &amp; Data Internals" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=34;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="50" y="25" width="750" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="core-engine" value="Dictionary Engine&#10;dictmgr&#10;&#10;search modes · lookup&#10;article HTML · random entry&#10;word links · resources" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontSize=22;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="320" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="core-discovery" value="Dictionary Discovery&#10;find dictionaries&#10;per-dict settings · order&#10;enable flags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="460" y="140" width="340" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="core-libs" value="StarDict Libraries&#10;go-stardict&#10;go-dict-commons" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="460" y="290" width="340" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="core-format" value="Formatting Helpers&#10;header templates&#10;HTML cleanup · word wrap" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="460" y="440" width="340" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="core-activity" value="Activity Storage&#10;history.json&#10;frequent.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="900" y="120" width="240" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="core-fav" value="Favorites&#10;ordered list&#10;JSON storage · random pick" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="120" width="250" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="core-state" value="User State Files&#10;history · frequency · favorites&#10;dictionary settings · cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="900" y="320" width="510" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="core-files" value="Dictionary Files&#10;StarDict .ifo / .idx / .dict&#10;resource files" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=21;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="900" y="540" width="510" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="core-e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=1;exitY=0.1590909090909091;entryX=0;entryY=0.5;" edge="1" parent="1" source="core-engine" target="core-discovery">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="core-e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="core-engine" target="core-libs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="core-e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=1;exitY=0.8409090909090909;entryX=0;entryY=0.5;" edge="1" parent="1" source="core-engine" target="core-format">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="core-e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="core-discovery" target="core-files">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="core-e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.23529411764705882;entryY=0;" edge="1" parent="1" source="core-activity" target="core-state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="core-e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#444444;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.7549019607843137;entryY=0;" edge="1" parent="1" source="core-fav" target="core-state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
