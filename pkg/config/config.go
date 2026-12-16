@@ -116,6 +116,13 @@ type Config struct {
 
 	ColorMapping map[string]string `toml:"color_mapping" doc:"Mapping for colors used in article"`
 
+	XDXFAutoRTL        bool   `toml:"xdxf_auto_rtl" doc:"XDXF: Auto-detect and mark Right-to-Left text"`
+	XDXFExamplePadding int    `toml:"xdxf_example_padding" doc:"XDXF: Padding for examples (in px)"`
+	XDXFGramColor      string `toml:"xdxf_gram_color" doc:"XDXF: Grammar color"`
+	XDXFLabelColor     string `toml:"xdxf_label_color" doc:"XDXF: Label color"`
+	XDXFPronColor      string `toml:"xdxf_pron_color" doc:"XDXF: Pronunciation color"`
+	XDXFUsageColor     string `toml:"xdxf_usage_color" doc:"XDXF: Usage label color"`
+
 	LoadingPopupStyleStr string `toml:"loading_popup_style_str" doc:"Stylesheet (text) for 'Loading' popup"`
 
 	ArticleZoomFactor float64 `toml:"article_zoom_factor" doc:"Zoom factor for article with mouse wheel or keyboard"`
@@ -240,6 +247,13 @@ func Default() *Config {
 		ResourceHttpDownloadTimeout: 2 * time.Second,
 
 		ColorMapping: map[string]string{},
+
+		XDXFAutoRTL:        true,
+		XDXFExamplePadding: 10,
+		XDXFGramColor:      "green",
+		XDXFLabelColor:     "darkblue",
+		XDXFPronColor:      "gray",
+		XDXFUsageColor:     "green",
 
 		LoadingPopupStyleStr: "border: 1px solid red; background-color: #333; color: white",
 

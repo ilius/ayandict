@@ -275,9 +275,6 @@ func (app *Application) reloadAllByShortcut() {
 func (app *Application) reloadButtonClicked() {
 	app.reloadConfig()
 	modifiers := qt.QGuiApplication_KeyboardModifiers()
-	if modifiers == 0 {
-		return
-	}
 	if modifiers&qt.ControlModifier != 0 {
 		slog.Info("Reloading dictionaries")
 		qdictmgr.InitDicts(conf, true)

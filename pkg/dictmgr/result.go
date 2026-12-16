@@ -1,11 +1,13 @@
 package dictmgr
 
 import (
+	"bytes"
 	"fmt"
 	std_html "html"
 
 	common "codeberg.org/ilius/go-dict-commons"
 	"github.com/ilius/ayandict/v3/pkg/config"
+	"github.com/ilius/ayandict/v3/pkg/xdxf"
 )
 
 func NewSearchResult(
@@ -41,8 +43,23 @@ func (r *SearchResult) DefinitionsHTML() []string {
 	}
 	definitions := []string{}
 	for _, item := range r.Items() {
-		if item.Type == 'h' {
+		switch item.Type {
+		case 'h':
 			itemDefi := string(item.Data)
+			itemDefi = r.proc.FixDefiHTML(itemDefi)
+			definitions = append(definitions, itemDefi+"<br/>\n")
+			continue
+		case 'x':
+			data := bytes.TrimRight(item.Data, "\x00")
+			tr := xdxf.NewTransformer(xdxf.Config{
+				AutoRTL:        r.proc.conf.XDXFAutoRTL,
+				ExamplePadding: r.proc.conf.XDXFExamplePadding,
+				PronColor:      r.proc.conf.XDXFPronColor,
+				GramColor:      r.proc.conf.XDXFGramColor,
+				UsageColor:     r.proc.conf.XDXFUsageColor,
+				LabelColor:     r.proc.conf.XDXFLabelColor,
+			})
+			itemDefi := tr.TransformByInnerString(string(data))
 			itemDefi = r.proc.FixDefiHTML(itemDefi)
 			definitions = append(definitions, itemDefi+"<br/>\n")
 			continue

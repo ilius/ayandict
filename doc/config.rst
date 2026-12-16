@@ -298,6 +298,42 @@ Mapping for colors used in article
 
 Default value: ``{}``
 
+``xdxf_auto_rtl``
+-----------------
+XDXF: Auto-detect and mark Right-to-Left text
+
+Default value: ``true``
+
+``xdxf_example_padding``
+------------------------
+XDXF: Padding for examples (in px)
+
+Default value: ``10``
+
+``xdxf_gram_color``
+-------------------
+XDXF: Grammar color
+
+Default value: ``"green"``
+
+``xdxf_label_color``
+--------------------
+XDXF: Label color
+
+Default value: ``"darkblue"``
+
+``xdxf_pron_color``
+-------------------
+XDXF: Pronunciation color
+
+Default value: ``"gray"``
+
+``xdxf_usage_color``
+--------------------
+XDXF: Usage label color
+
+Default value: ``"green"``
+
 ``loading_popup_style_str``
 ---------------------------
 Stylesheet (text) for 'Loading' popup
