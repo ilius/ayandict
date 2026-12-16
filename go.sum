@@ -1,7 +1,7 @@
 codeberg.org/ilius/go-dict-commons v0.8.0 h1:tk5Gw/daQiINHf0B3onn8wFu4Ca+Un/W4csHZP/5iZc=
 codeberg.org/ilius/go-dict-commons v0.8.0/go.mod h1:7NvbmFUP8iUgK2i/m598IwCohFhWh5NUYfPiPI2aymg=
-codeberg.org/ilius/go-stardict/v2 v2.8.0 h1:LokpFeKTCXeJVc3VsO161zI8pd8wissK4bIwc2zmSAA=
-codeberg.org/ilius/go-stardict/v2 v2.8.0/go.mod h1:efo510lb2xPg3R1MjZN0EtGpa+uWxlz2S9bfSsLNtsY=
+codeberg.org/ilius/go-stardict/v2 v2.9.0 h1:g7eNnZ1tApam6N7EqGvTOtTK4vjoGE3pxDIQjUXE93k=
+codeberg.org/ilius/go-stardict/v2 v2.9.0/go.mod h1:c+3W5ZE9KMbQQe6NRWDgQ2RutRdlSSd5YFcfzm63h7U=
 github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
 github.com/ilius/glob v0.0.0-20250212111036-4c41f838a304 h1:hrjENbAZEBbffGaAhD6Wd4t1pKUp54wXtKQ4FsMXh/4=
