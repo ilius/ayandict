@@ -217,9 +217,26 @@ func (p *ScanPopup) newHeaderButton(text string) *qt.QPushButton {
 		button.OnResizeEvent(func(super func(*qt.QResizeEvent), event *qt.QResizeEvent) {
 			super(event)
 			button.SetFixedWidth(event.Size().Height())
+			iconSize := int(qtutils.WidgetFontPixelSize(button.QWidget)*6/11 + 0.5)
+			button.SetIconSize(qt.NewQSize2(iconSize, iconSize))
 		})
 	}
 	return button
+}
+
+func triangleIcon(color *qt.QColor, up bool) *qt.QIcon {
+	path := qt.NewQPainterPath()
+	if up {
+		path.MoveTo2(32, 4)
+		path.LineTo2(60, 60)
+		path.LineTo2(4, 60)
+	} else {
+		path.MoveTo2(4, 4)
+		path.LineTo2(60, 4)
+		path.LineTo2(32, 60)
+	}
+	path.CloseSubpath()
+	return qtutils.NewFilledPathIcon(path, color)
 }
 
 func (p *ScanPopup) init() {
@@ -271,7 +288,7 @@ func (p *ScanPopup) init() {
 	p.prevButton = prevButton
 
 	if p.conf.ScanPopupHeaderIcons {
-		p.favoriteButton = favoritebutton.NewColoredEmojiFavoriteButton(
+		p.favoriteButton = favoritebutton.NewPaintedFavoriteButton(
 			p.conf,
 			p.favoriteButtonClicked,
 		)
@@ -297,8 +314,6 @@ func (p *ScanPopup) init() {
 	closeButton.SetToolTip("Close (Esc)")
 
 	if p.conf.ScanPopupHeaderIcons {
-		nextButton.SetText("▾") // ▾▼↓⬇⮯🔽⬇️
-		prevButton.SetText("▴") // ▴▲↑⬆⮭🔼⬆️
 		mainButton.SetText("📖") // 📖📔📗↩️🔍
 		closeButton.SetText("❌")
 		bg := p.popup.Palette().Color(qt.QPalette__Normal, qt.QPalette__Base)
@@ -309,8 +324,10 @@ func (p *ScanPopup) init() {
 		} else {
 			c.SetHsv(0, 0, bg.Value()/2)
 		}
-		nextButton.Palette().SetColor(qt.QPalette__All, qt.QPalette__ButtonText, c)
-		prevButton.Palette().SetColor(qt.QPalette__All, qt.QPalette__ButtonText, c)
+		nextButton.SetText("")
+		prevButton.SetText("")
+		nextButton.SetIcon(triangleIcon(c, false))
+		prevButton.SetIcon(triangleIcon(c, true))
 	}
 
 	headerBox := qt.NewQHBoxLayout2()
