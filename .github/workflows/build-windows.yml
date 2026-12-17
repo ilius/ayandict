@@ -1,4 +1,4 @@
-name: Build static Windows executable
+name: Windows Build
 
 on:
   push:
