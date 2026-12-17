@@ -188,10 +188,13 @@ func (srv *webServer) home(w http.ResponseWriter, _ *http.Request) {
 }
 
 func dictRes(w http.ResponseWriter, r *http.Request) {
-	dictName := r.FormValue("dictName")
+	dictKey := r.FormValue("dictKey")
+	if dictKey == "" {
+		dictKey = r.FormValue("dictName")
+	}
 	path := r.FormValue("path")
-	if dictName == "" {
-		writeMsg(w, "missing dictName")
+	if dictKey == "" {
+		writeMsg(w, "missing dictName or dictKey")
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
@@ -200,7 +203,7 @@ func dictRes(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	fpath, ok := dictmgr.DictResFile(dictName, path)
+	fpath, ok := dictmgr.DictResFile(dictKey, path)
 	if !ok {
 		writeMsg(w, "file not found")
 		w.WriteHeader(http.StatusNotFound)

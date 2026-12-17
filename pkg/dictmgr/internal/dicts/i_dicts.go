@@ -19,9 +19,17 @@ const dictsJsonFilename = "dicts.json"
 var (
 	DictList        []common.Dictionary
 	DictByName      = map[string]common.Dictionary{}
+	DictByKey       = map[string]common.Dictionary{}
 	DictsOrder      map[string]int
 	DictSettingsMap = map[string]*DictionarySettings{}
 )
+
+func DictKey(dic common.Dictionary) string {
+	if path := dic.InfoPath(); path != "" {
+		return filepath.Clean(path)
+	}
+	return dic.DictName()
+}
 
 // var sqldictOpen = func([]string, map[string]int) []common.Dictionary {
 // 	return nil
@@ -54,7 +62,7 @@ func (s DictionaryListSorter) Swap(i, j int) {
 }
 
 func (s DictionaryListSorter) Less(i, j int) bool {
-	return absInt(s.Order[s.List[i].DictName()]) < absInt(s.Order[s.List[j].DictName()])
+	return absInt(s.Order[DictKey(s.List[i])]) < absInt(s.Order[DictKey(s.List[j])])
 }
 
 func Reorder(order map[string]int) {
@@ -64,32 +72,26 @@ func Reorder(order map[string]int) {
 	})
 }
 
-func loadDictsSettings() (
-	map[string]*DictionarySettings,
-	map[string]int,
-	error,
-) {
-	order := map[string]int{}
+func loadDictsSettings() (map[string]*DictionarySettings, error) {
 	settingsMap := map[string]*DictionarySettings{}
 	fpath := filepath.Join(config.GetConfigDir(), dictsJsonFilename)
 	jsonBytes, err := os.ReadFile(fpath)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return settingsMap, order, nil
+			return settingsMap, nil
 		}
-		return settingsMap, order, err
+		return settingsMap, err
 	}
 	err = json.Unmarshal(jsonBytes, &settingsMap)
 	if err != nil {
-		return settingsMap, order, err
+		return settingsMap, err
 	}
-	for dictName, ds := range settingsMap {
-		order[dictName] = ds.Order
-		if ds.Symbol == "" {
-			ds.Symbol = common.DefaultSymbol(dictName)
+	for key, ds := range settingsMap {
+		if ds.Symbol == "" && !filepath.IsAbs(key) {
+			ds.Symbol = common.DefaultSymbol(key)
 		}
 	}
-	return settingsMap, order, nil
+	return settingsMap, nil
 }
 
 func SaveDictsSettings(settingsMap map[string]*DictionarySettings) error {
@@ -105,15 +107,38 @@ func SaveDictsSettings(settingsMap map[string]*DictionarySettings) error {
 	return nil
 }
 
-func getDictNameByHashMap() map[string][]string {
-	byHash := map[string][]string{}
-	for dictName, ds := range DictSettingsMap {
-		if ds.Hash == "" {
+func dictNameFromSettingsKey(key string) string {
+	if filepath.IsAbs(key) {
+		info, err := stardict.ReadInfo(key)
+		if err == nil {
+			return info.DictName()
+		}
+	}
+	return key
+}
+
+func findSettingsKeyByHash(
+	settingsMap map[string]*DictionarySettings,
+	hash string,
+	currentKeys map[string]bool,
+) string {
+	if hash == "" {
+		return ""
+	}
+	candidates := []string{}
+	for key, ds := range settingsMap {
+		if currentKeys[key] {
 			continue
 		}
-		byHash[ds.Hash] = append(byHash[ds.Hash], dictName)
+		if ds.Hash == hash {
+			candidates = append(candidates, key)
+		}
 	}
-	return byHash
+	if len(candidates) == 0 {
+		return ""
+	}
+	sort.Strings(candidates)
+	return candidates[0]
 }
 
 func createDirectories(conf *config.Config) {
@@ -137,15 +162,32 @@ func createDirectories(conf *config.Config) {
 }
 
 func InitDicts(conf *config.Config) {
-	var err error
-	DictSettingsMap, DictsOrder, err = loadDictsSettings()
+	rawSettings, err := loadDictsSettings()
 	if err != nil {
 		slog.Error("error reading dicts.json: " + err.Error())
 	}
 	createDirectories(conf)
 
+	// stardict.Open keys order by DictName, so we can only decide whether to
+	// skip loading a given name when all dictionaries with that name are disabled.
+	nameAnyEnabled := map[string]bool{}
+	seenNames := map[string]bool{}
+	for key, ds := range rawSettings {
+		name := dictNameFromSettingsKey(key)
+		seenNames[name] = true
+		if ds.Order >= 0 {
+			nameAnyEnabled[name] = true
+		}
+	}
+	orderByDictName := map[string]int{}
+	for name := range seenNames {
+		if !nameAnyEnabled[name] {
+			orderByDictName[name] = -1
+		}
+	}
+
 	t := time.Now()
-	DictList, err = stardict.Open(conf.DirectoryList, DictsOrder)
+	DictList, err = stardict.Open(conf.DirectoryList, orderByDictName)
 	if err != nil {
 		panic(err)
 	}
@@ -154,55 +196,111 @@ func InitDicts(conf *config.Config) {
 	// and append them new dicList to this dicList. since we are sorting them
 	// here in Reorder after loading all dictionaries
 
-	DictByName = map[string]common.Dictionary{}
-	for _, dic := range DictList {
-		DictByName[dic.DictName()] = dic
-	}
-
 	slog.Info("Loaded dictionaries", "dt", time.Since(t))
 
-	nameByHash := getDictNameByHashMap()
-
-	newDictSettings := func(dic common.Dictionary, index int) *DictionarySettings {
-		hash := Hash(dic)
-		if hash != "" {
-			prevNames := nameByHash[hash]
-			if len(prevNames) > 0 {
-				slog.Info("init: found renamed dicts:", "prevNames", prevNames)
-				prevName := prevNames[0]
-				ds := DictSettingsMap[prevName]
-				delete(DictSettingsMap, prevName)
-				delete(DictsOrder, prevName)
-				return ds
-			}
-		}
-		return &DictionarySettings{
-			Symbol: common.DefaultSymbol(dic.DictName()),
-			Order:  index,
-			Hash:   hash,
-		}
+	currentKeys := make(map[string]bool, len(DictList))
+	currentNames := make(map[string]bool, len(DictList))
+	for _, dic := range DictList {
+		currentKeys[DictKey(dic)] = true
+		currentNames[dic.DictName()] = true
 	}
 
+	settingsMap := make(map[string]*DictionarySettings, len(DictList))
+	orderMap := make(map[string]int, len(DictList))
 	modified := false
+
 	for index, dic := range DictList {
+		key := DictKey(dic)
 		dictName := dic.DictName()
-		ds := DictSettingsMap[dictName]
+
+		var ds *DictionarySettings
+		consumedKey := key
+
+		if v, ok := rawSettings[key]; ok {
+			ds = v
+			delete(rawSettings, key)
+		}
+		if ds == nil && dictName != key {
+			if v, ok := rawSettings[dictName]; ok {
+				ds = v
+				consumedKey = dictName
+				delete(rawSettings, dictName)
+			}
+		}
+		hash := ""
+		if ds == nil {
+			hash = Hash(dic)
+			oldKey := findSettingsKeyByHash(rawSettings, hash, currentKeys)
+			if oldKey != "" {
+				slog.Info("init: found renamed dict", "dictName", dictName, "prevKey", oldKey)
+				ds = rawSettings[oldKey]
+				consumedKey = oldKey
+				delete(rawSettings, oldKey)
+			}
+		}
 		if ds == nil {
 			slog.Info("init: found new dict", "dictName", dictName)
-			ds = newDictSettings(dic, index)
-			DictSettingsMap[dictName] = ds
-			DictsOrder[dictName] = ds.Order
-			modified = true
-			continue
-		}
-		if ds.Hash == "" {
-			hash := Hash(dic)
+			ds = &DictionarySettings{
+				Symbol: common.DefaultSymbol(dictName),
+				Order:  index,
+				Hash:   hash,
+			}
+		} else if ds.Hash == "" {
+			if hash == "" {
+				hash = Hash(dic)
+			}
 			if hash != "" {
 				ds.Hash = hash
 				modified = true
 			}
 		}
+		if consumedKey != key {
+			modified = true
+		}
+		if ds.Symbol == "" {
+			ds.Symbol = common.DefaultSymbol(dictName)
+			modified = true
+		}
+		settingsMap[key] = ds
+		orderMap[key] = ds.Order
 	}
+
+	// Drop stale old-format entries (keyed by book name) for dictionaries that
+	// still exist, since their path-keyed entry has already been created.
+	for key := range rawSettings {
+		if !filepath.IsAbs(key) && currentNames[key] {
+			delete(rawSettings, key)
+			modified = true
+		}
+	}
+	// Keep settings for dictionaries that are currently missing.
+	for key, ds := range rawSettings {
+		settingsMap[key] = ds
+		orderMap[key] = ds.Order
+	}
+
+	DictSettingsMap = settingsMap
+	DictsOrder = orderMap
+	DictByKey = make(map[string]common.Dictionary, len(DictList))
+	DictByName = make(map[string]common.Dictionary, len(DictList))
+	for _, dic := range DictList {
+		key := DictKey(dic)
+		DictByKey[key] = dic
+		name := dic.DictName()
+		if _, ok := DictByName[name]; !ok {
+			DictByName[name] = dic
+		}
+		ds := DictSettingsMap[key]
+		if ds != nil {
+			dic.SetDisabled(ds.Order < 0)
+		} else {
+			dic.SetDisabled(false)
+		}
+		if dic.Disabled() && dic.Loaded() {
+			dic.Close()
+		}
+	}
+
 	if modified {
 		err := SaveDictsSettings(DictSettingsMap)
 		if err != nil {

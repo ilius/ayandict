@@ -10,16 +10,16 @@ import (
 
 const DictResPathBase = "/dict-res/"
 
-func DictSymbol(dictName string) string {
-	ds := dicts.DictSettingsMap[dictName]
+func DictSymbol(dictKey string) string {
+	ds := dicts.DictSettingsMap[dictKey]
 	if ds == nil {
 		return ""
 	}
 	return ds.Symbol
 }
 
-func DictShowTerms(dictName string) bool {
-	ds := dicts.DictSettingsMap[dictName]
+func DictShowTerms(dictKey string) bool {
+	ds := dicts.DictSettingsMap[dictKey]
 	if ds == nil {
 		return true
 	}
@@ -35,9 +35,12 @@ func CloseDicts() {
 	}
 }
 
-func DictResFile(dictName string, resPath string) (string, bool) {
-	dic, ok := dicts.DictByName[dictName]
-	if !ok {
+func DictResFile(dictKey string, resPath string) (string, bool) {
+	dic := dicts.DictByKey[dictKey]
+	if dic == nil {
+		dic = dicts.DictByName[dictKey]
+	}
+	if dic == nil {
 		return "", false
 	}
 	resDir := dic.ResourceDir()
@@ -55,10 +58,10 @@ func DictResFile(dictName string, resPath string) (string, bool) {
 	return fpath, true
 }
 
-func AudioVolume(dictName string) int {
-	ds := dicts.DictSettingsMap[dictName]
+func AudioVolume(dictKey string) int {
+	ds := dicts.DictSettingsMap[dictKey]
 	if ds == nil {
-		slog.Error("AudioVolume: no Settings value", "dictName", dictName)
+		slog.Error("AudioVolume: no Settings value", "dictKey", dictKey)
 		return 100
 	}
 	if ds.AudioVolume == 0 {
@@ -67,10 +70,10 @@ func AudioVolume(dictName string) int {
 	return ds.AudioVolume
 }
 
-func AudioAutoPlay(dictName string) bool {
-	ds := dicts.DictSettingsMap[dictName]
+func AudioAutoPlay(dictKey string) bool {
+	ds := dicts.DictSettingsMap[dictKey]
 	if ds == nil {
-		slog.Error("AudioVolume: no Settings value", "dictName", dictName)
+		slog.Error("AudioAutoPlay: no Settings value", "dictKey", dictKey)
 		return false
 	}
 	return !ds.AudioAutoPlayDisable

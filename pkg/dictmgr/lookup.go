@@ -61,8 +61,8 @@ func search(
 ) []*common.SearchResultLow {
 	workerCount := conf.SearchWorkerCount
 	timeout := conf.SearchTimeout
-	dictName := dic.DictName()
-	ds := dicts.DictSettingsMap[dictName]
+	dictKey := dicts.DictKey(dic)
+	ds := dicts.DictSettingsMap[dictKey]
 	if ds == nil {
 		ds = &dicts.DictionarySettings{}
 	}
@@ -118,8 +118,8 @@ func sortResults(results []common.SearchResultIface) {
 		if term1 != term2 {
 			return term1 < term2
 		}
-		do1 := dicts.DictsOrder[res1.DictName()]
-		do2 := dicts.DictsOrder[res2.DictName()]
+		do1 := dicts.DictsOrder[ResultDictKey(res1)]
+		do2 := dicts.DictsOrder[ResultDictKey(res2)]
 		if do1 != do2 {
 			return do1 < do2
 		}

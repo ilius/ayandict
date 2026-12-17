@@ -47,7 +47,7 @@ func GetHeader(
 		Term:      html.EscapeString(termsJoined),
 		DictName:  dictName,
 		Score:     res.Score() >> 1,
-		ShowTerms: dictmgr.DictShowTerms(dictName),
+		ShowTerms: dictmgr.DictShowTerms(dictmgr.ResultDictKey(res)),
 	})
 	if err != nil {
 		return "", err

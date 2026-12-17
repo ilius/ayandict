@@ -98,7 +98,7 @@ func (w *ResultList) setResults(results []common.SearchResultIface) {
 		default:
 			text += fmt.Sprintf("%s (+%d)", terms[0], len(terms)-1)
 		}
-		symbol := dictmgr.DictSymbol(res.DictName())
+		symbol := dictmgr.DictSymbol(dictmgr.ResultDictKey(res))
 		if symbol != "" {
 			text = fmt.Sprintf("%s %s", text, symbol)
 		}

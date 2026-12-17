@@ -47,7 +47,7 @@ type DictManager struct {
 func makeDictInfoMap(infos []common.Dictionary) map[string]common.Dictionary {
 	infoMap := make(map[string]common.Dictionary, len(infos))
 	for _, info := range infos {
-		infoMap[info.DictName()] = info
+		infoMap[dicts.DictKey(info)] = info
 	}
 	return infoMap
 }
@@ -107,15 +107,16 @@ func (dm *DictManager) newItem(text string) *qt.QTableWidgetItem {
 
 func (dm *DictManager) setItem(
 	index int,
-	dictName string,
+	dictKey string,
 	ds *dicts.DictionarySettings,
 ) {
 	table := dm.TableWidget
-	info, ok := dm.infoMap[dictName]
+	info, ok := dm.infoMap[dictKey]
 	if !ok {
-		slog.Error("dictName not in infoMap", "dictName", dictName)
+		slog.Error("dictKey not in infoMap", "dictKey", dictKey)
 		return
 	}
+	dictName := info.DictName()
 	enabledItem := qt.NewQTableWidgetItem()
 	if ds.Order < 0 {
 		enabledItem.SetCheckState(qt.Unchecked)
@@ -147,7 +148,9 @@ func (dm *DictManager) setItem(
 		index, dm_col_entries,
 		dm.newItem(strconv.FormatInt(int64(entries), 10)),
 	)
-	table.SetItem(index, dm_col_dictName, dm.newItem(dictName))
+	nameItem := dm.newItem(dictName)
+	nameItem.SetData(int(qt.UserRole), qt.NewQVariant14(dictKey))
+	table.SetItem(index, dm_col_dictName, nameItem)
 }
 
 func (dm *DictManager) toolbarUp() {
@@ -187,10 +190,14 @@ func (dm *DictManager) openInfoFile() {
 	if row < 0 {
 		return
 	}
-	dictName := table.Item(row, dm_col_dictName).Text()
-	dic := dicts.DictByName[dictName]
+	nameItem := table.Item(row, dm_col_dictName)
+	if nameItem == nil {
+		return
+	}
+	dictKey := nameItem.Data(int(qt.UserRole)).ToString()
+	dic := dicts.DictByKey[dictKey]
 	if dic == nil {
-		slog.Error("no dictionary was found with this name: " + dictName)
+		slog.Error("no dictionary was found with this key: " + dictKey)
 		return
 	}
 	path := dic.InfoPath()
@@ -358,12 +365,17 @@ func (dm *DictManager) prepareWidgets() {
 	}
 
 	table.OnCurrentCellChanged(func(row, column, prevRow, prevColumn int) {
-		if column < 3 {
+		if column < 3 || row < 0 {
 			extraOptionsWidget.Hide()
 			return
 		}
-		dictName := table.Item(row, dm_col_dictName).Text()
-		ds := dicts.DictSettingsMap[dictName]
+		nameItem := table.Item(row, dm_col_dictName)
+		if nameItem == nil {
+			extraOptionsWidget.Hide()
+			return
+		}
+		dictKey := nameItem.Data(int(qt.UserRole)).ToString()
+		ds := dicts.DictSettingsMap[dictKey]
 		if ds == nil {
 			extraOptionsWidget.Hide()
 			return
@@ -388,15 +400,15 @@ func (dm *DictManager) addTableItems() {
 	table := dm.TableWidget
 	table.SetRowCount(len(dicts.DictList))
 	for index, dic := range dicts.DictList {
-		dictName := dic.DictName()
-		ds := dicts.DictSettingsMap[dictName]
+		dictKey := dicts.DictKey(dic)
+		ds := dicts.DictSettingsMap[dictKey]
 		if ds == nil {
-			slog.Info("dict manager: found new dict", "dictName", dictName)
+			slog.Info("dict manager: found new dict", "dictName", dic.DictName())
 			ds = dicts.NewDictSettings(dic, index)
 			ds.Hash = dicts.Hash(dic)
-			dicts.DictSettingsMap[dictName] = ds
+			dicts.DictSettingsMap[dictKey] = ds
 		}
-		dm.setItem(index, dictName, ds)
+		dm.setItem(index, dictKey, ds)
 	}
 }
 
@@ -419,16 +431,17 @@ func (dm *DictManager) updateMap() map[string]int {
 		disable := table.Item(index, dm_col_enable).CheckState() != qt.Checked
 		hideHeader := table.Item(index, dm_col_header).CheckState() != qt.Checked
 		symbol := table.Item(index, dm_col_symbol).Text()
-		dictName := table.Item(index, dm_col_dictName).Text()
+		nameItem := table.Item(index, dm_col_dictName)
+		dictKey := nameItem.Data(int(qt.UserRole)).ToString()
 		value := index + 1
 		if disable {
 			value = -value
 		}
-		order[dictName] = value
-		ds := dicts.DictSettingsMap[dictName]
+		order[dictKey] = value
+		ds := dicts.DictSettingsMap[dictKey]
 		if ds == nil {
 			ds = &dicts.DictionarySettings{}
-			dicts.DictSettingsMap[dictName] = ds
+			dicts.DictSettingsMap[dictKey] = ds
 		}
 		ds.HideTermsHeader = hideHeader
 		ds.Symbol = symbol
@@ -450,7 +463,7 @@ func (dm *DictManager) Run() bool {
 
 	for _, dic := range dicts.DictList {
 		disabled := dic.Disabled()
-		dic.SetDisabled(dicts.DictsOrder[dic.DictName()] < 0)
+		dic.SetDisabled(dicts.DictsOrder[dicts.DictKey(dic)] < 0)
 		if disabled && !dic.Disabled() {
 			err := dic.Load()
 			if err != nil {

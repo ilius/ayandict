@@ -7,6 +7,7 @@ import (
 
 	common "codeberg.org/ilius/go-dict-commons"
 	"github.com/ilius/ayandict/v3/pkg/config"
+	"github.com/ilius/ayandict/v3/pkg/dictmgr/internal/dicts"
 	"github.com/ilius/ayandict/v3/pkg/xdxf"
 )
 
@@ -31,6 +32,17 @@ type SearchResult struct {
 
 func (r *SearchResult) DictName() string {
 	return r.proc.DictName()
+}
+
+func (r *SearchResult) DictKey() string {
+	return dicts.DictKey(r.proc.Dictionary)
+}
+
+func ResultDictKey(res common.SearchResultIface) string {
+	if r, ok := res.(interface{ DictKey() string }); ok {
+		return r.DictKey()
+	}
+	return res.DictName()
 }
 
 func (r *SearchResult) ResourceDir() string {

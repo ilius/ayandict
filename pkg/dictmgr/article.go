@@ -20,6 +20,7 @@ import (
 
 	common "codeberg.org/ilius/go-dict-commons"
 	"github.com/ilius/ayandict/v3/pkg/config"
+	"github.com/ilius/ayandict/v3/pkg/dictmgr/internal/dicts"
 	"github.com/ilius/ayandict/v3/pkg/html"
 )
 
@@ -79,6 +80,7 @@ func (p *DictProcessor) dictResLocalURL(relPath string) string {
 	if p.flags&common.ResultFlag_Web > 0 {
 		values := url.Values{}
 		values.Add("dictName", p.DictName())
+		values.Add("dictKey", dicts.DictKey(p.Dictionary))
 		values.Add("path", relPath)
 		return DictResPathBase + "?" + values.Encode()
 	}

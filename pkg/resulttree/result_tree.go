@@ -100,7 +100,7 @@ func (w *ResultTree) setResults(results []common.SearchResultIface) {
 		if len(terms) > 1 {
 			text = fmt.Sprintf("%s (+%d)", text, len(terms)-1)
 		}
-		symbol := dictmgr.DictSymbol(res.DictName())
+		symbol := dictmgr.DictSymbol(dictmgr.ResultDictKey(res))
 		if symbol != "" {
 			text = fmt.Sprintf("%s %s", text, symbol)
 		}

@@ -90,7 +90,7 @@ type ArticleView struct {
 
 	autoPlayMutex sync.Mutex
 
-	dictName string
+	dictKey string
 }
 
 func NewArticleView(conf *config.Config, owner Owner) *ArticleView {
@@ -259,7 +259,7 @@ func (view *ArticleView) playAudioMPV(urlStr string) {
 		"--no-video",
 		urlStr,
 	}
-	volume := dictmgr.AudioVolume(view.dictName) * view.conf.AudioVolume / 100
+	volume := dictmgr.AudioVolume(view.dictKey) * view.conf.AudioVolume / 100
 	args = append(args, "--volume="+strconv.FormatInt(int64(volume), 10))
 	cmd := exec.Cmd{
 		Path: path,
@@ -275,12 +275,12 @@ func (view *ArticleView) playAudioMPV(urlStr string) {
 	// err = cmd.Wait()
 }
 
-// we want to change volume based on view.dictName
+// we want to change volume based on view.dictKey
 // for our use case, it's okay to create a new QAudioOutput every time
 func (view *ArticleView) getAudioOutput() *multimedia.QAudioOutput {
 	audioOutput := multimedia.NewQAudioOutput()
 	audioOutput.SetVolume(
-		float32(dictmgr.AudioVolume(view.dictName)) * float32(view.conf.AudioVolume) / 10000,
+		float32(dictmgr.AudioVolume(view.dictKey)) * float32(view.conf.AudioVolume) / 10000,
 	)
 	return audioOutput
 }
@@ -375,7 +375,7 @@ func (view *ArticleView) autoPlayOnResult(text string) *qt.QTimer {
 }
 
 func (view *ArticleView) SetResult(res common.SearchResultIface) {
-	view.dictName = res.DictName()
+	view.dictKey = dictmgr.ResultDictKey(res)
 	text := strings.Join(
 		res.DefinitionsHTML(),
 		"\n<br/>\n",
@@ -385,7 +385,7 @@ func (view *ArticleView) SetResult(res common.SearchResultIface) {
 		text2 = view.definitionStyleString + text2
 	}
 	view.Browser.SetHtml(text2)
-	if dictmgr.AudioAutoPlay(res.DictName()) && res.Score()/2 >= view.conf.AudioAutoPlayMinScore {
+	if dictmgr.AudioAutoPlay(dictmgr.ResultDictKey(res)) && res.Score()/2 >= view.conf.AudioAutoPlayMinScore {
 		timer := view.autoPlayOnResult(text)
 		if timer != nil {
 			timer.Start(0)
@@ -398,7 +398,7 @@ func (view *ArticleView) SetPopupResult(
 	headerStyle string,
 ) *qt.QTimer {
 	var header string
-	if dictmgr.DictShowTerms(res.DictName()) {
+	if dictmgr.DictShowTerms(dictmgr.ResultDictKey(res)) {
 		terms := res.Terms()
 		extra := ""
 		if len(terms) > 2 {
@@ -413,7 +413,7 @@ func (view *ArticleView) SetPopupResult(
 			termsJoined,
 		)
 	}
-	view.dictName = res.DictName()
+	view.dictKey = dictmgr.ResultDictKey(res)
 	text := strings.Join(
 		res.DefinitionsHTML(),
 		"\n<br/>\n",
