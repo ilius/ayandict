@@ -154,6 +154,7 @@ func InitDicts(conf *config.Config) {
 	// and append them new dicList to this dicList. since we are sorting them
 	// here in Reorder after loading all dictionaries
 
+	DictByName = map[string]common.Dictionary{}
 	for _, dic := range DictList {
 		DictByName[dic.DictName()] = dic
 	}
@@ -171,6 +172,7 @@ func InitDicts(conf *config.Config) {
 				prevName := prevNames[0]
 				ds := DictSettingsMap[prevName]
 				delete(DictSettingsMap, prevName)
+				delete(DictsOrder, prevName)
 				return ds
 			}
 		}

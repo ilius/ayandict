@@ -403,6 +403,7 @@ func (dm *DictManager) addTableItems() {
 func (dm *DictManager) reloadDictsClicked() {
 	slog.Info("Reloading dictionaries")
 	InitDicts(dm.conf, true)
+	dm.infoMap = makeDictInfoMap(dicts.DictList)
 	dm.TableWidget.Clear()
 	dm.setupTableColumns()
 	dm.addTableItems()
