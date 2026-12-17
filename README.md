@@ -134,7 +134,16 @@ ______________________________________________________________________
 <img src="https://raw.githubusercontent.com/wiki/ilius/ayandict/img/v30-linux-dark-misc-empty.png" width="70%" height="70%"/>
 
 Misc tab
+______________________________________________________________________
 
+<img src="https://raw.githubusercontent.com/wiki/ilius/ayandict/img/v30-linux-dark-scan-popup.webp" width="70%" height="70%"/>
+
+Linux - Scan Popup
+______________________________________________________________________
+
+<img src="https://raw.githubusercontent.com/wiki/ilius/ayandict/img/v30-windows-scan-popup.webp" width="70%" height="70%"/>
+
+Windows - Scan Popup
 ______________________________________________________________________
 
 # Configuration
