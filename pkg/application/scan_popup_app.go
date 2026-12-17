@@ -56,6 +56,12 @@ func (app *Application) QueryPopup(query string) {
 		slog.Error("invalid scan_popup_mode", "value", conf.ScanPopupMode)
 	}
 
+	pos := qt.QCursor_Pos()
+	if scanpopup.IsPopupOpenAt(conf, query, pos) {
+		slog.Debug("scan popup already open at same location", "query", query)
+		return
+	}
+
 	p := scanpopup.NewScanPopup(
 		conf,
 		query,
@@ -63,7 +69,7 @@ func (app *Application) QueryPopup(query string) {
 		app.OnScanPopupClose,
 		app,
 	)
-	p.Run(qt.QCursor_Pos(), app.icon)
+	p.Run(pos, app.icon)
 }
 
 func (app *Application) randomFavoritePopupAuto(onClose func()) {

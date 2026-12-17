@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"log/slog"
+	"sync"
 
 	common "codeberg.org/ilius/go-dict-commons"
 	"github.com/ilius/ayandict/v3/pkg/appinfo"
@@ -30,6 +31,63 @@ const resultFlags = uint32(
 type QCloseEventFunc = func(super func(*qt.QCloseEvent), event *qt.QCloseEvent)
 
 var aboutToDragCursor = qt.PointingHandCursor
+
+var (
+	openPopupsMu sync.Mutex
+	openPopups   = map[string][]*ScanPopup{}
+)
+
+func registerPopup(p *ScanPopup) {
+	openPopupsMu.Lock()
+	defer openPopupsMu.Unlock()
+	openPopups[p.query] = append(openPopups[p.query], p)
+}
+
+func unregisterPopup(p *ScanPopup) {
+	openPopupsMu.Lock()
+	defer openPopupsMu.Unlock()
+	popups := openPopups[p.query]
+	for i, other := range popups {
+		if other == p {
+			popups = append(popups[:i], popups[i+1:]...)
+			break
+		}
+	}
+	if len(popups) == 0 {
+		delete(openPopups, p.query)
+	} else {
+		openPopups[p.query] = popups
+	}
+}
+
+func hasOpenPopupAt(query string, x int, y int) bool {
+	openPopupsMu.Lock()
+	defer openPopupsMu.Unlock()
+	for _, p := range openPopups[query] {
+		pos := p.popup.Pos()
+		if pos.X() == x && pos.Y() == y {
+			return true
+		}
+	}
+	return false
+}
+
+func popupPosition(conf *config.Config, pos *qt.QPoint) (int, int) {
+	if pos == nil {
+		screen := qt.QGuiApplication_Screens()[0]
+		ss := screen.Size()
+		return (ss.Width() - conf.ScanPopupWidth) / 2,
+			(ss.Height() - conf.ScanPopupHeight) / 2
+	}
+	systemFont := qt.QApplication_Font()
+	screen := qt.QGuiApplication_ScreenAt(pos)
+	return pos.X(), pos.Y() + int(qtutils.FontPixelSize(systemFont, screen))
+}
+
+func IsPopupOpenAt(conf *config.Config, query string, pos *qt.QPoint) bool {
+	x, y := popupPosition(conf, pos)
+	return hasOpenPopupAt(query, x, y)
+}
 
 type FavoriteButtonInterface interface {
 	SetChecked(bool)
@@ -57,9 +115,6 @@ func NewScanPopup(
 	appIface ScanPopupAppInterface,
 ) *ScanPopup {
 	popup := qt.NewQWidget2()
-	if onCloseEvent != nil {
-		popup.OnCloseEvent(onCloseEvent)
-	}
 
 	p := &ScanPopup{
 		conf:  conf,
@@ -69,6 +124,14 @@ func NewScanPopup(
 		app:   appIface,
 	}
 	p.init()
+	popup.OnCloseEvent(func(super func(*qt.QCloseEvent), e *qt.QCloseEvent) {
+		unregisterPopup(p)
+		if onCloseEvent != nil {
+			onCloseEvent(super, e)
+		} else {
+			super(e)
+		}
+	})
 	p.popup.OnShowEvent(func(super func(*qt.QShowEvent), e *qt.QShowEvent) {
 		appIface.OnScanPopupShow()
 		super(e)
@@ -77,6 +140,10 @@ func NewScanPopup(
 }
 
 func (p *ScanPopup) QueryPopup(query string) {
+	pos := qt.QCursor_Pos()
+	if IsPopupOpenAt(p.conf, query, pos) {
+		return
+	}
 	p2 := NewScanPopup(
 		p.conf,
 		query,
@@ -84,7 +151,7 @@ func (p *ScanPopup) QueryPopup(query string) {
 		p.app.OnScanPopupClose,
 		p.app,
 	)
-	p2.Run(qt.QCursor_Pos(), p.popup.WindowIcon())
+	p2.Run(pos, p.popup.WindowIcon())
 }
 
 type ScanPopup struct {
@@ -117,19 +184,14 @@ type ScanPopup struct {
 }
 
 func (p *ScanPopup) Run(pos *qt.QPoint, icon *qt.QIcon) {
-	if pos == nil {
-		screen := qt.QGuiApplication_Screens()[0]
-		ss := screen.Size()
-		p.popup.Move(
-			(ss.Width()-p.conf.ScanPopupWidth)/2,
-			(ss.Height()-p.conf.ScanPopupHeight)/2,
-		)
-	} else {
-		systemFont := qt.QApplication_Font()
-		screen := qt.QGuiApplication_ScreenAt(pos)
-		p.popup.Move(pos.X(), pos.Y()+int(qtutils.FontPixelSize(systemFont, screen)))
+	x, y := popupPosition(p.conf, pos)
+	if hasOpenPopupAt(p.query, x, y) {
+		p.popup.DeleteLater()
+		return
 	}
+	p.popup.Move(x, y)
 	p.popup.SetWindowIcon(icon)
+	registerPopup(p)
 
 	p.Query(p.query)
 }
