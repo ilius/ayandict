@@ -197,7 +197,7 @@ var samples = []sample{
 		inner: `<k>grammar</k>` + "\n" + `<dtrn>word <c c="blue">colored</c> <gr>gram.</gr> ` + `and <c>default green</c> text</dtrn>`,
 		expected: `<div class="article"><div class="k"><b>grammar</b></div>` +
 			`word <font color="blue">colored</font> ` +
-			`<font color="green">gram.</font><br/>` +
+			`<font color="green">gram.</font> ` +
 			`and <font color="green">default green</font> text</div>`,
 	},
 	{
@@ -230,6 +230,22 @@ var samples = []sample{
 		name:     "br_inline",
 		inner:    "<k>br</k>\n<dtrn>first<br/>second <br/> third</dtrn>",
 		expected: `<div class="article"><div class="k"><b>br</b></div>` + `first<br/>second <br/>third</div>`,
+	},
+	{
+		name: "kref_list_trailing_newline",
+		inner: "<k>w</k><def><def><div class=\"trans\">\n\t" +
+			"<kref k=\"a\">a</kref>\n</div></def><def><div class=\"trans\">\n\t" +
+			"<kref k=\"b\">b</kref>\n</div></def></def>",
+		expected: `<div class="article"><div class="k"><b>w</b></div>` +
+			`<ul><li><div><a class="kref" href="entry://a">a</a></div></li>` +
+			`<li><div><a class="kref" href="entry://b">b</a></div></li></ul></div>`,
+	},
+	{
+		name:  "gr_no_extra_break",
+		inner: "<k>w</k><div dir=\"rtl\"><gr>noun</gr><br/><div class=\"trans\">text</div></div>",
+		expected: `<div class="article"><div class="k"><b>w</b></div>` +
+			`<div dir="rtl"><font color="green">noun</font><br/>` +
+			`<div>text</div></div></div>`,
 	},
 }
 

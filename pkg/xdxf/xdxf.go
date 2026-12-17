@@ -21,7 +21,6 @@ var (
 		"ex":         true,
 		"blockquote": true,
 		"sr":         true,
-		"gr":         true,
 		"tr":         true,
 		"br":         true,
 		"div":        true,
@@ -92,7 +91,7 @@ var (
 		"ex_orig":    "</i>",
 		"ex_tran":    "</i>",
 		"ex_transl":  "</i>",
-		"gr":         "</font><br/>",
+		"gr":         "</font>",
 		"opt":        ")",
 		"tr":         "]<br/>",
 	}
@@ -595,11 +594,17 @@ func (tr *Transformer) walk(node *xmlNode) {
 	if node.text != "" {
 		tr.onText(node.text)
 	}
-	for _, child := range node.children {
+	for i, child := range node.children {
 		tr.walk(child)
-		if child.tail != "" {
-			tr.onText(child.tail)
+		if child.tail == "" {
+			continue
 		}
+		if i == len(node.children)-1 &&
+			strings.TrimSpace(child.tail) == "" &&
+			strings.Contains(child.tail, "\n") {
+			continue
+		}
+		tr.onText(child.tail)
 	}
 	tr.onEnd()
 }
