@@ -5,6 +5,7 @@ package application
 import (
 	"log/slog"
 	"strings"
+	"time"
 	"unsafe"
 
 	"github.com/ilius/ayandict/v3/pkg/hotkey"
@@ -24,10 +25,12 @@ type winMSG struct {
 }
 
 var (
-	scanHotkeyFilter   *qt.QAbstractNativeEventFilter
-	scanHotkeyHandler  *hotkey.Handler
-	scanHotkeyTimer    *qt.QTimer
-	scanHotkeySequence string
+	scanHotkeyFilter          *qt.QAbstractNativeEventFilter
+	scanHotkeyHandler         *hotkey.Handler
+	scanHotkeyTimer           *qt.QTimer
+	scanHotkeyReleaseTimer    *qt.QTimer
+	scanHotkeyReleaseDeadline time.Time
+	scanHotkeySequence        string
 )
 
 func (app *Application) setupScanHotkey() {
@@ -35,6 +38,19 @@ func (app *Application) setupScanHotkey() {
 	scanHotkeyTimer.SetSingleShot(true)
 	scanHotkeyTimer.OnTimeout(func() {
 		app.QueryPopup(qt.QGuiApplication_Clipboard().Text())
+	})
+	scanHotkeyReleaseTimer = qt.NewQTimer()
+	scanHotkeyReleaseTimer.SetSingleShot(true)
+	scanHotkeyReleaseTimer.OnTimeout(func() {
+		handler := scanHotkeyHandler
+		if handler == nil {
+			return
+		}
+		if handler.ChordKeysDown() && time.Now().Before(scanHotkeyReleaseDeadline) {
+			scanHotkeyReleaseTimer.Start(10)
+			return
+		}
+		handler.CompleteScanSelection()
 	})
 	app.reloadScanHotkey()
 }
@@ -67,7 +83,18 @@ func (app *Application) reloadScanHotkey() {
 		if msg.Message != hotkey.WMHotKey {
 			return false
 		}
-		return handler.HandleHotkey(int(msg.WParam))
+		switch handler.HandleHotkey(int(msg.WParam)) {
+		case hotkey.ActionHandled:
+			return true
+		case hotkey.ActionScanSelection:
+			if scanHotkeyReleaseTimer != nil {
+				scanHotkeyReleaseDeadline = time.Now().Add(hotkey.SequenceTimeout)
+				scanHotkeyReleaseTimer.Start(10)
+			}
+			return true
+		default:
+			return false
+		}
 	})
 	app.InstallNativeEventFilter(filter)
 	scanHotkeyFilter = filter
@@ -79,6 +106,9 @@ func (app *Application) reloadScanHotkey() {
 func (app *Application) stopScanHotkey() {
 	if scanHotkeyTimer != nil {
 		scanHotkeyTimer.Stop()
+	}
+	if scanHotkeyReleaseTimer != nil {
+		scanHotkeyReleaseTimer.Stop()
 	}
 	if scanHotkeyFilter != nil {
 		app.RemoveNativeEventFilter(scanHotkeyFilter)

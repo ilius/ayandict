@@ -18,7 +18,7 @@ const (
 	vkLWin          uint32 = 0x5B
 	vkRWin          uint32 = 0x5C
 	keyEventFKeyUp  uint32 = 0x0002
-	sequenceTimeout        = 500 * time.Millisecond
+	SequenceTimeout        = 500 * time.Millisecond
 )
 
 var (
@@ -27,6 +27,14 @@ var (
 	procUnregisterHotKey = user32.NewProc("UnregisterHotKey")
 	procKeybdEvent       = user32.NewProc("keybd_event")
 	procGetAsyncKeyState = user32.NewProc("GetAsyncKeyState")
+)
+
+type Action int
+
+const (
+	ActionNone Action = iota
+	ActionHandled
+	ActionScanSelection
 )
 
 type registeredHotkey struct {
@@ -89,51 +97,48 @@ func (h *Handler) Close() {
 	h.registered = nil
 }
 
-func (h *Handler) HandleHotkey(id int) bool {
+func (h *Handler) HandleHotkey(id int) Action {
 	if h == nil {
-		return false
+		return ActionNone
 	}
 	chordIdx, ok := h.idToChordIdx[id]
 	if !ok {
-		return false
+		return ActionNone
 	}
 	now := time.Now()
 	if len(h.sequence) == 2 {
-		if h.waiting && now.Sub(h.waitingSince) <= sequenceTimeout &&
+		if h.waiting && now.Sub(h.waitingSince) <= SequenceTimeout &&
 			(h.sameDouble || chordIdx == 1) {
 			h.waiting = false
 			h.trigger()
-			return true
+			return ActionHandled
 		}
 		if chordIdx == 0 {
 			h.waiting = true
 			h.waitingSince = now
 			h.passThrough(h.sequence[0])
-			return true
+			return ActionHandled
 		}
 		h.passThrough(h.sequence[1])
-		return true
+		return ActionHandled
 	}
-	h.scanSelection()
-	return true
+	return ActionScanSelection
 }
 
-func (h *Handler) scanSelection() {
-	// Wait for the user to release the hotkey chord before injecting Ctrl+C,
-	// otherwise held Alt/Ctrl/Shift modifiers would affect the injected copy.
-	deadline := time.Now().Add(sequenceTimeout)
-	for time.Now().Before(deadline) {
-		if !h.chordKeysDown(h.sequence[0]) {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
+func (h *Handler) ChordKeysDown() bool {
+	if h == nil || len(h.sequence) == 0 {
+		return false
+	}
+	return h.chordKeysDown(h.sequence[0])
+}
+
+func (h *Handler) CompleteScanSelection() {
+	if h == nil {
+		return
 	}
 	h.suspend()
 	sendKeyChord(Chord{Mods: ModCtrl, VK: 'C'})
 	h.resume()
-	// Do not wait for the clipboard here: the focused application may be
-	// AyanDict itself, whose event loop is blocked while we are in the native
-	// event filter. The caller defers reading the clipboard to a Qt timer.
 	h.trigger()
 }
 
