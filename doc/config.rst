@@ -166,6 +166,12 @@ Scan Popup: activate via API (socket/pipe)
 
 Default value: ``true``
 
+``scan_popup_windows_hotkey``
+-----------------------------
+Scan Popup: global hotkey on Windows (e.g. 'Ctrl+C,Ctrl+C' for double-copy, or 'Ctrl+Alt+Z' to copy and scan selection; empty to disable)
+
+Default value: ``"Ctrl+C,Ctrl+C"``
+
 ``scan_popup_mode``
 -------------------
 Scan Popup: search mode

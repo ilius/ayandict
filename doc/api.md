@@ -172,4 +172,4 @@ Unsupported commands are logged by the application and produce no response.
 
 ### Client timeouts
 
-The built-in client helpers use a 200 ms connection timeout and a 200 ms ping response timeout. The example scripts in `cmd/` (for example `cmd/query-print-json.sh`, `cmd/query-mainwin.sh`, `cmd/ping.sh`, `cmd/linux/scan-*.sh` and `cmd/mac/scan-*.sh`) use `socat` or `nc` with a 5-second timeout for query commands.
+The built-in client helpers use a 200 ms connection timeout and a 200 ms ping response timeout. The example scripts in `cmd/` (for example `cmd/query-print-json.sh`, `cmd/query-mainwin.sh`, `cmd/ping.sh`, `cmd/linux/scan-*.sh`, `cmd/mac/scan-*.sh` and `cmd/windows/scan-*.bat`) use `socat` or `nc` with a 5-second timeout for query commands on Unix, and a PowerShell named pipe client with a 1-second connection timeout on Windows.

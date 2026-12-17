@@ -172,6 +172,7 @@ func (app *Application) OnResultDisplay(terms []string) {
 }
 
 func (app *Application) onExit() {
+	app.stopScanHotkey()
 	network.QLocalServer_RemoveServer(appinfo.LOCAL_SOCKET_NAME)
 }
 
@@ -570,6 +571,7 @@ func (app *Application) Run(query string) {
 	app.setupSettings(mainSplitter)
 
 	app.setupScanPopup()
+	app.setupScanHotkey()
 
 	if conf.DesktopWidget {
 		app.setupDekstopWidget()

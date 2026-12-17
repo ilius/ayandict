@@ -89,6 +89,7 @@ func (app *Application) reloadConfig() {
 
 	app.updateMiscButtonsPadding()
 	app.updateTrayMenu()
+	app.reloadScanHotkey()
 }
 
 func OpenConfig() {

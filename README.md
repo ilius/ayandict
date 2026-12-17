@@ -227,7 +227,7 @@ There are tons of web pages that let you download various usable dictionaries, b
 - automatically when you copy text to clipboard (see `scan_popup_clipboard`)
 - via a keyboard shortcut, using a helper script
 
-On Linux, the keyboard-shortcut approach uses the scripts in `cmd/linux/` (installed to `/usr/lib/ayandict/` in the deb/rpm packages). On macOS, it uses the scripts in `cmd/mac/`. See [Scan Popup on Linux](./doc/linux-scan-popup.md) and [Scan Popup on macOS](./doc/mac-scan-popup.md) for full setup instructions, including the OS-specific shortcut configuration.
+On Linux, the keyboard-shortcut approach uses the scripts in `cmd/linux/` (installed to `/usr/lib/ayandict/` in the deb/rpm packages). On macOS, it uses the scripts in `cmd/mac/`. On Windows, AyanDict registers `scan_popup_windows_hotkey` (default `Ctrl+C,Ctrl+C`) as a built-in global hotkey, and the scripts in `cmd/windows/` are also available. See [Scan Popup on Linux](./doc/linux-scan-popup.md), [Scan Popup on macOS](./doc/mac-scan-popup.md), and [Scan Popup on Windows](./doc/windows-scan-popup.md) for full setup instructions, including the OS-specific shortcut configuration.
 
 # Search Algorithm
 

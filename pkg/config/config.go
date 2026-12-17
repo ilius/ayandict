@@ -76,15 +76,16 @@ type Config struct {
 
 	DesktopWidgetClickTime int `toml:"desktop_widget_click_time" doc:"Desktop Widget: max click time in millisecond"`
 
-	ScanPopupClipboard bool   `toml:"scan_popup_clipboard" doc:"Scan Popup: activate on copy to clipboard"`
-	ScanPopupSelection bool   `toml:"scan_popup_selection" doc:"Scan Popup: activate on selection"`
-	ScanPopupAPI       bool   `toml:"scan_popup_api" doc:"Scan Popup: activate via API (socket/pipe)"`
-	ScanPopupMode      string `toml:"scan_popup_mode" doc:"Scan Popup: search mode"`
-	ScanPopupMinScore  int    `toml:"scan_popup_min_score" doc:"Scan Popup: minimum score (0 to 100)"`
-	ScanPopupWidth     int    `toml:"scan_popup_width" doc:"Scan Popup: window width"`
-	ScanPopupHeight    int    `toml:"scan_popup_height" doc:"Scan Popup: window height"`
-	ScanPopupMaxCount  int32  `toml:"scan_popup_max_count" doc:"Scan Popup: max number of windows"`
-	ScanPopupHistory   bool   `toml:"scan_popup_history" doc:"Scan Popup: add to history"`
+	ScanPopupClipboard     bool   `toml:"scan_popup_clipboard" doc:"Scan Popup: activate on copy to clipboard"`
+	ScanPopupSelection     bool   `toml:"scan_popup_selection" doc:"Scan Popup: activate on selection"`
+	ScanPopupAPI           bool   `toml:"scan_popup_api" doc:"Scan Popup: activate via API (socket/pipe)"`
+	ScanPopupWindowsHotkey string `toml:"scan_popup_windows_hotkey" doc:"Scan Popup: global hotkey on Windows (e.g. 'Ctrl+C,Ctrl+C' for double-copy, or 'Ctrl+Alt+Z' to copy and scan selection; empty to disable)"`
+	ScanPopupMode          string `toml:"scan_popup_mode" doc:"Scan Popup: search mode"`
+	ScanPopupMinScore      int    `toml:"scan_popup_min_score" doc:"Scan Popup: minimum score (0 to 100)"`
+	ScanPopupWidth         int    `toml:"scan_popup_width" doc:"Scan Popup: window width"`
+	ScanPopupHeight        int    `toml:"scan_popup_height" doc:"Scan Popup: window height"`
+	ScanPopupMaxCount      int32  `toml:"scan_popup_max_count" doc:"Scan Popup: max number of windows"`
+	ScanPopupHistory       bool   `toml:"scan_popup_history" doc:"Scan Popup: add to history"`
 
 	ScanPopupHeaderIcons    bool   `toml:"scan_popup_header_icons" doc:"Scan Popup: use icons for header buttons"`
 	ScanPopupHeaderTemplate string `toml:"scan_popup_header_template" doc:"Scan Popup: HTML template for header (dict name and score)"`
@@ -212,15 +213,16 @@ func Default() *Config {
 		DesktopWidget:          true,
 		DesktopWidgetClickTime: 100,
 
-		ScanPopupClipboard: false,
-		ScanPopupSelection: false,
-		ScanPopupAPI:       true,
-		ScanPopupMode:      "fuzzy",
-		ScanPopupMinScore:  0,
-		ScanPopupWidth:     700,
-		ScanPopupHeight:    400,
-		ScanPopupMaxCount:  3,
-		ScanPopupHistory:   true,
+		ScanPopupClipboard:     false,
+		ScanPopupSelection:     false,
+		ScanPopupAPI:           true,
+		ScanPopupWindowsHotkey: "Ctrl+C,Ctrl+C",
+		ScanPopupMode:          "fuzzy",
+		ScanPopupMinScore:      0,
+		ScanPopupWidth:         700,
+		ScanPopupHeight:        400,
+		ScanPopupMaxCount:      3,
+		ScanPopupHistory:       true,
 
 		ScanPopupHeaderIcons:    true,
 		ScanPopupHeaderTemplate: `<span style='font-weight:200;'>{{.DictName}} [Score: %{{.Score}}]</span>`,
