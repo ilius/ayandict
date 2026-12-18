@@ -37,20 +37,17 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Read application version
+      - name: Read artifact version
         shell: pwsh
         run: |
-          $source = Get-Content -Raw "pkg/appinfo/app_info.go"
-          $match = [regex]::Match(
-            $source,
-            '(?m)^\s*VERSION\s*=\s*"(?<version>v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)"'
-          )
-          if (-not $match.Success) {
-            throw "Could not read appinfo.VERSION"
+          $version = (git describe --tags).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$') {
+            throw "Could not read a valid git describe --tags version: $version"
           }
 
-          $version = $match.Groups["version"].Value
           "WINDOWS_ARTIFACT=ayandict-$version-windows-x64" |
             Out-File -FilePath $env:GITHUB_ENV -Append
 
