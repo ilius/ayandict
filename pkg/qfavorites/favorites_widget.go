@@ -49,18 +49,30 @@ func (w *FavoritesWidget) HasFavorite(item string) bool {
 	return ok
 }
 
-func (w *FavoritesWidget) SelectFavorite(item string) {
+func (w *FavoritesWidget) SelectFavorite(item string) bool {
 	index, ok := w.Data.Map[item]
 	if !ok {
-		return
+		w.ClearCursor()
+		return false
 	}
 	// the widget order is reversed, so our widget index
 	// is N-index-1
-	w.SetCurrentRow(w.Count() - index - 1)
+	row := len(w.Data.List) - index - 1
+	if w.CurrentRow() != row {
+		w.SetCurrentRow(row)
+	}
+	return true
+}
+
+func (w *FavoritesWidget) ClearCursor() {
+	if w.CurrentRow() >= 0 {
+		w.ClearSelection()
+		w.SetCurrentRow(-1)
+	}
 }
 
 func (w *FavoritesWidget) AddFavorite(item string) {
-	if config.PrivateMode {
+	if config.PrivateMode || w.HasFavorite(item) {
 		return
 	}
 	w.Data.Add(item)
@@ -89,7 +101,7 @@ func (w *FavoritesWidget) RemoveFavorite(item string) {
 }
 
 func (w *FavoritesWidget) SetFavorite(item string, favorite bool) {
-	if config.PrivateMode {
+	if config.PrivateMode || favorite == w.HasFavorite(item) {
 		return
 	}
 	if favorite {

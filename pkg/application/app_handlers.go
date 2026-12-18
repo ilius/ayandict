@@ -257,6 +257,7 @@ func (app *Application) clearButtonClicked() {
 
 func (app *Application) reloadConfigByShortcut() {
 	app.reloadConfig()
+	app.lastQuery = ""
 	app.onQuery(app.entry.Text())
 }
 
@@ -269,6 +270,7 @@ func (app *Application) reloadAllByShortcut() {
 	slog.Info("Reloading user style")
 	app.LoadUserStyle()
 
+	app.lastQuery = ""
 	app.onQuery(app.entry.Text())
 }
 
@@ -284,5 +286,6 @@ func (app *Application) reloadButtonClicked() {
 		slog.Info("Reloading user style")
 		app.LoadUserStyle()
 	}
+	app.lastQuery = ""
 	app.onQuery(app.entry.Text())
 }

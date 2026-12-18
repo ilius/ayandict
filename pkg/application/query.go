@@ -63,7 +63,7 @@ func (app *Application) SetNoResult(query string) {
 	a.HeaderLabel.SetText("")
 	a.ResultsLabel.SetText("Results: none")
 	app.favoriteButton.Hide()
-	a.AddHistoryAndFrequency(query)
+	app.favoritesWidget.ClearCursor()
 }
 
 func (app *Application) ResultsLabel() *qt.QLabel {
@@ -77,15 +77,24 @@ func (app *Application) SetResults(results []common.SearchResultIface) {
 func (app *Application) onQuery(query string) {
 	args := app.queryArgs
 	if query == "" {
+		app.lastQuery = ""
 		args.ArticleView.SetHtml("")
 		args.HeaderLabel.SetText("")
+		app.favoritesWidget.ClearCursor()
 		return
 	}
 	mode := args.Mode()
+	if query == app.lastQuery && mode == app.lastQueryMode {
+		args.AddHistoryAndFrequency(query)
+		app.postQuery(query)
+		return
+	}
 	startTime := time.Now()
 	results := dictmgr.LookupHTML(query, conf, mode, resultFlags, 0)
 	slog.Debug("LookupHTML running time", "dt", time.Since(startTime), "query", query)
 	app.SetResults(results)
+	app.lastQuery = query
+	app.lastQueryMode = mode
 	if len(results) == 0 {
 		app.SetNoResult(query)
 	}
@@ -106,11 +115,19 @@ func (app *Application) onQueryAuto(query string) {
 	case dictmgr.SearchModeSoundex:
 		return
 	}
+	if query == app.lastQuery && mode == app.lastQueryMode {
+		return
+	}
 	startTime := time.Now()
 	results := dictmgr.LookupHTML(query, conf, mode, resultFlags, 0)
 	slog.Debug("LookupHTML running time", "dt", time.Since(startTime), "query", query)
 	app.SetResults(results)
-	if len(results) > 0 && results[0].Score() > 198 {
+	app.lastQuery = query
+	app.lastQueryMode = mode
+	if len(results) == 0 {
+		app.favoriteButton.Hide()
+		app.favoritesWidget.ClearCursor()
+	} else if results[0].Score() > 198 {
 		app.queryArgs.AddHistoryAndFrequency(query)
 	}
 	app.postQuery(query)

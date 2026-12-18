@@ -116,6 +116,9 @@ type Application struct {
 	trayScanAPI       *qt.QAction
 
 	scanPopupCount atomic.Int32
+
+	lastQuery     string
+	lastQueryMode dictmgr.SearchMode
 }
 
 func (app *Application) init() {
@@ -147,6 +150,7 @@ func (app *Application) runDictManager() bool {
 }
 
 func (app *Application) resetQuery() {
+	app.lastQuery = ""
 	app.entry.SetText("")
 	app.queryArgs.ResultsLabel.SetText("Results")
 	app.resultList.Clear()
@@ -155,6 +159,7 @@ func (app *Application) resetQuery() {
 	app.favoriteButton.Hide()
 	app.queryFavoriteButton.SetChecked(false)
 	app.historyView.ClearCursor()
+	app.favoritesWidget.ClearCursor()
 }
 
 func (app *Application) postQuery(query string) {
@@ -166,8 +171,13 @@ func (app *Application) postQuery(query string) {
 }
 
 func (app *Application) OnResultDisplay(terms []string) {
+	if len(terms) == 0 {
+		app.favoriteButton.Hide()
+		app.favoritesWidget.ClearCursor()
+		return
+	}
 	app.favoriteButton.Show()
-	app.favoriteButton.SetChecked(app.favoritesWidget.HasFavorite(terms[0]))
+	app.favoriteButton.SetChecked(app.favoritesWidget.SelectFavorite(terms[0]))
 	app.favoriteButton.SetTerms(terms)
 }
 

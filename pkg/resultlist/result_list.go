@@ -78,6 +78,7 @@ func (w *ResultList) setResults(results []common.SearchResultIface) {
 	w.QListWidget.Clear()
 	w.results = results
 	if len(results) == 0 {
+		w.currentResult = nil
 		return
 	}
 	for _, res := range results {
@@ -153,6 +154,7 @@ func (w *ResultList) onActivate(row int) {
 func (w *ResultList) Clear() {
 	w.QListWidget.Clear()
 	w.results = nil
+	w.currentResult = nil
 }
 
 func (w *ResultList) GoNext() {

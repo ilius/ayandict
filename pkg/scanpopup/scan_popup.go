@@ -102,7 +102,6 @@ type ScanPopupAppInterface interface {
 	ShowWindowAndQuery(query string)
 	AddHistoryAndFrequency(query string)
 	HasFavorite(term string) bool
-	SelectFavorite(term string)
 	SetFavoriteFromPopup(term string, favorite bool)
 	ShowAbout()
 	AudioCache() *audiocache.AudioCache
@@ -503,7 +502,6 @@ func (p *ScanPopup) gotoPrevResult() {
 func (p *ScanPopup) moveToMainWindow() {
 	p.popup.Close()
 	p.app.ShowWindowAndQuery(p.query)
-	p.app.SelectFavorite(p.query)
 }
 
 func (p *ScanPopup) onKeyPress(super func(*qt.QKeyEvent), event *qt.QKeyEvent) {

@@ -84,6 +84,7 @@ func (w *ResultTree) setResults(results []common.SearchResultIface) {
 	w.QTreeWidget.Clear()
 	w.results = results
 	if len(results) == 0 {
+		w.currentResult = nil
 		return
 	}
 	for _, res := range results {
@@ -182,6 +183,7 @@ func (w *ResultTree) onActivate(resultIndex int, termIndex int) {
 func (w *ResultTree) Clear() {
 	w.QTreeWidget.Clear()
 	w.results = nil
+	w.currentResult = nil
 }
 
 func (w *ResultTree) indexListFromItem(item *qt.QTreeWidgetItem) []int {
