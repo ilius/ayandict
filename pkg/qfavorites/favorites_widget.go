@@ -49,6 +49,16 @@ func (w *FavoritesWidget) HasFavorite(item string) bool {
 	return ok
 }
 
+func (w *FavoritesWidget) SelectFavorite(item string) {
+	index, ok := w.Data.Map[item]
+	if !ok {
+		return
+	}
+	// the widget order is reversed, so our widget index
+	// is N-index-1
+	w.SetCurrentRow(w.Count() - index - 1)
+}
+
 func (w *FavoritesWidget) AddFavorite(item string) {
 	if config.PrivateMode {
 		return

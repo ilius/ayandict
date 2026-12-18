@@ -8,6 +8,10 @@ func (app *Application) HasFavorite(term string) bool {
 	return app.favoritesWidget.HasFavorite(term)
 }
 
+func (app *Application) SelectFavorite(term string) {
+	app.favoritesWidget.SelectFavorite(term)
+}
+
 func (app *Application) SetFavoriteFromPopup(term string, checked bool) {
 	app.favoritesWidget.SetFavorite(term, checked)
 	if term == app.entry.Text() {
