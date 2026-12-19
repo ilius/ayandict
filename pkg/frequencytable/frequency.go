@@ -3,8 +3,10 @@ package frequencytable
 import (
 	"log/slog"
 	"strconv"
+	"time"
 
 	"github.com/ilius/ayandict/v3/pkg/activity"
+	"github.com/ilius/ayandict/v3/pkg/asyncsave"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	qt "github.com/mappu/miqt/qt6"
 )
@@ -20,13 +22,17 @@ func NewFrequencyView(
 		widget.ItemActivated(item)
 	})
 
-	return &FrequencyTable{
+	view := &FrequencyTable{
 		QTableWidget: widget,
 		storage:      storage,
 		maxSize:      maxSize,
 		KeyMap:       map[string]int{},
 		Counts:       map[string]int{},
 	}
+	view.saver = asyncsave.New(500*time.Millisecond, func() {
+		view.SaveNoError()
+	})
+	return view
 }
 
 type FrequencyTable struct {
@@ -39,6 +45,33 @@ type FrequencyTable struct {
 	Counts map[string]int
 	Keys   []string
 	KeyMap map[string]int
+
+	saver *asyncsave.Saver
+}
+
+func (view *FrequencyTable) ScheduleSave() {
+	if config.PrivateMode {
+		return
+	}
+	if view.saver != nil {
+		view.saver.Trigger()
+	}
+}
+
+func (view *FrequencyTable) Flush() {
+	if config.PrivateMode {
+		return
+	}
+	if view.saver != nil {
+		view.saver.Flush()
+	}
+}
+
+func (view *FrequencyTable) SaveChan() chan<- time.Time {
+	if view.saver != nil {
+		return view.saver.SaveChan()
+	}
+	return nil
 }
 
 func (view *FrequencyTable) Clear() {

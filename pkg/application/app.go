@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"runtime"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -119,6 +120,8 @@ type Application struct {
 
 	lastQuery     string
 	lastQueryMode dictmgr.SearchMode
+
+	exitOnce sync.Once
 }
 
 func (app *Application) init() {
@@ -182,8 +185,23 @@ func (app *Application) OnResultDisplay(terms []string) {
 }
 
 func (app *Application) onExit() {
-	app.stopScanHotkey()
-	network.QLocalServer_RemoveServer(appinfo.LOCAL_SOCKET_NAME)
+	app.exitOnce.Do(func() {
+		app.stopScanHotkey()
+		network.QLocalServer_RemoveServer(appinfo.LOCAL_SOCKET_NAME)
+		app.flushPendingSaves()
+	})
+}
+
+func (app *Application) flushPendingSaves() {
+	if app.favoritesWidget != nil {
+		app.favoritesWidget.Flush()
+	}
+	if app.historyView != nil {
+		app.historyView.Flush()
+	}
+	if app.frequencyTable != nil {
+		app.frequencyTable.Flush()
+	}
 }
 
 func (app *Application) Exit() {

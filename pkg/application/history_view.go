@@ -2,8 +2,10 @@ package application
 
 import (
 	"log/slog"
+	"time"
 
 	"github.com/ilius/ayandict/v3/pkg/activity"
+	"github.com/ilius/ayandict/v3/pkg/asyncsave"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	qt "github.com/mappu/miqt/qt6"
 )
@@ -15,6 +17,7 @@ type HistoryView struct {
 	*qt.QListWidget
 
 	doQuery func(string)
+	saver   *asyncsave.Saver
 }
 
 func NewHistoryView(
@@ -29,6 +32,9 @@ func NewHistoryView(
 		QListWidget: widget,
 		doQuery:     doQuery,
 	}
+	h.saver = asyncsave.New(500*time.Millisecond, func() {
+		h.Save()
+	})
 	h.setupCustomHandlers()
 	return h
 }
@@ -52,6 +58,31 @@ func (h *HistoryView) Save() {
 	}
 }
 
+func (h *HistoryView) ScheduleSave() {
+	if config.PrivateMode {
+		return
+	}
+	if h.saver != nil {
+		h.saver.Trigger()
+	}
+}
+
+func (h *HistoryView) Flush() {
+	if config.PrivateMode {
+		return
+	}
+	if h.saver != nil {
+		h.saver.Flush()
+	}
+}
+
+func (h *HistoryView) SaveChan() chan<- time.Time {
+	if h.saver != nil {
+		return h.saver.SaveChan()
+	}
+	return nil
+}
+
 func (h *HistoryView) Add(query string) {
 	if config.PrivateMode {
 		return
@@ -64,7 +95,7 @@ func (h *HistoryView) Add(query string) {
 	h.InsertItem2(0, query)
 	h.TrimHistory(h.maxSize)
 	if conf.HistoryAutoSave {
-		h.Save()
+		h.ScheduleSave()
 	}
 	h.SetCurrentRow(0)
 }

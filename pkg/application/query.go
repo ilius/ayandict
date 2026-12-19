@@ -52,7 +52,7 @@ func (a *QueryArgs) AddHistoryAndFrequency(query string) {
 	if !conf.MostFrequentDisable {
 		a.FrequencyTable.Add(query, 1)
 		if conf.MostFrequentAutoSave {
-			a.FrequencyTable.SaveNoError()
+			a.FrequencyTable.ScheduleSave()
 		}
 	}
 }
