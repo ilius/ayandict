@@ -74,6 +74,30 @@ func (w *ResultList) CurrentResult() common.SearchResultIface {
 	return w.currentResult
 }
 
+func (w *ResultList) itemText(res common.SearchResultIface, isFavorite func(string) bool) string {
+	terms := res.Terms()
+	var text string
+	switch len(terms) {
+	case 0:
+		text = ""
+		slog.Error("empty terms", "res", res)
+	case 1:
+		text = terms[0]
+	case 2:
+		text = strings.Join(terms, ", ")
+	default:
+		text += fmt.Sprintf("%s (+%d)", terms[0], len(terms)-1)
+	}
+	symbol := dictmgr.DictSymbol(dictmgr.ResultDictKey(res))
+	if symbol != "" {
+		text = fmt.Sprintf("%s %s", text, symbol)
+	}
+	if len(terms) > 0 && isFavorite(terms[0]) {
+		text += " ★"
+	}
+	return text
+}
+
 func (w *ResultList) setResults(results []common.SearchResultIface) {
 	w.QListWidget.Clear()
 	w.results = results
@@ -86,27 +110,31 @@ func (w *ResultList) setResults(results []common.SearchResultIface) {
 			slog.Warn("ResultListWidget: SetResults: res == nil")
 			continue
 		}
+		w.AddItem(w.itemText(res, w.app.HasFavorite))
+	}
+}
+
+func (w *ResultList) UpdateFavorite(term string, isFavorite bool) {
+	itemIndex := 0
+	for _, res := range w.results {
+		if res == nil {
+			continue
+		}
+		item := w.Item(itemIndex)
+		itemIndex++
+		if item == nil {
+			continue
+		}
 		terms := res.Terms()
-		var text string
-		switch len(terms) {
-		case 0:
-			text = ""
-			slog.Error("empty terms", "res", res)
-		case 1:
-			text = terms[0]
-		case 2:
-			text = strings.Join(terms, ", ")
-		default:
-			text += fmt.Sprintf("%s (+%d)", terms[0], len(terms)-1)
+		if len(terms) == 0 || terms[0] != term {
+			continue
 		}
-		symbol := dictmgr.DictSymbol(dictmgr.ResultDictKey(res))
-		if symbol != "" {
-			text = fmt.Sprintf("%s %s", text, symbol)
-		}
-		if w.app.HasFavorite(terms[0]) {
-			text += " ★"
-		}
-		w.AddItem(text)
+		item.SetText(w.itemText(res, func(t string) bool {
+			if t == term {
+				return isFavorite
+			}
+			return w.app.HasFavorite(t)
+		}))
 	}
 }
 

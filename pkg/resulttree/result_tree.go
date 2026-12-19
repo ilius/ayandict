@@ -80,6 +80,29 @@ func (w *ResultTree) CurrentResult() common.SearchResultIface {
 	return w.currentResult
 }
 
+func (w *ResultTree) topLevelText(res common.SearchResultIface, isFavorite func(string) bool) string {
+	terms := res.Terms()
+	text := terms[0]
+	if len(terms) > 1 {
+		text = fmt.Sprintf("%s (+%d)", text, len(terms)-1)
+	}
+	symbol := dictmgr.DictSymbol(dictmgr.ResultDictKey(res))
+	if symbol != "" {
+		text = fmt.Sprintf("%s %s", text, symbol)
+	}
+	if isFavorite(terms[0]) {
+		text += " ★"
+	}
+	return text
+}
+
+func (w *ResultTree) childText(term string, isFavorite func(string) bool) string {
+	if isFavorite(term) {
+		return term + " ★"
+	}
+	return term
+}
+
 func (w *ResultTree) setResults(results []common.SearchResultIface) {
 	w.QTreeWidget.Clear()
 	w.results = results
@@ -97,24 +120,49 @@ func (w *ResultTree) setResults(results []common.SearchResultIface) {
 			slog.Error("empty terms", "res", res)
 			continue
 		}
-		text := terms[0]
-		if len(terms) > 1 {
-			text = fmt.Sprintf("%s (+%d)", text, len(terms)-1)
-		}
-		symbol := dictmgr.DictSymbol(dictmgr.ResultDictKey(res))
-		if symbol != "" {
-			text = fmt.Sprintf("%s %s", text, symbol)
-		}
-		if w.app.HasFavorite(terms[0]) {
-			text += " ★"
-		}
+		text := w.topLevelText(res, w.app.HasFavorite)
 		toplevelItem := qt.NewQTreeWidgetItem2([]string{text})
 		w.AddTopLevelItem(toplevelItem)
 		for _, term := range terms[1:] {
-			if w.app.HasFavorite(term) {
-				term += " ★"
+			toplevelItem.AddChild(qt.NewQTreeWidgetItem2([]string{
+				w.childText(term, w.app.HasFavorite),
+			}))
+		}
+	}
+}
+
+func (w *ResultTree) UpdateFavorite(term string, isFavorite bool) {
+	isFav := func(t string) bool {
+		if t == term {
+			return isFavorite
+		}
+		return w.app.HasFavorite(t)
+	}
+	topLevelIndex := 0
+	for _, res := range w.results {
+		if res == nil {
+			continue
+		}
+		terms := res.Terms()
+		if len(terms) == 0 {
+			continue
+		}
+		toplevelItem := w.TopLevelItem(topLevelIndex)
+		topLevelIndex++
+		if toplevelItem == nil {
+			continue
+		}
+		if terms[0] == term {
+			toplevelItem.SetText(0, w.topLevelText(res, isFav))
+		}
+		for i, childTerm := range terms[1:] {
+			if childTerm != term {
+				continue
 			}
-			toplevelItem.AddChild(qt.NewQTreeWidgetItem2([]string{term}))
+			child := toplevelItem.Child(i)
+			if child != nil {
+				child.SetText(0, w.childText(childTerm, isFav))
+			}
 		}
 	}
 }

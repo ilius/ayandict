@@ -42,7 +42,7 @@ func (app *Application) setFavorite(term string, checked bool, selectTerm bool) 
 		}
 	}
 	if active != nil {
-		app.resultList.Reload()
+		app.resultList.UpdateFavorite(term, checked)
 	}
 }
 

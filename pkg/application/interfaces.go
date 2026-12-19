@@ -16,6 +16,7 @@ type ResultsIface interface {
 	CurrentResult() common.SearchResultIface
 	SetCurrentResult(int)
 	Reload()
+	UpdateFavorite(string, bool)
 	OnKeyPressEvent(func(func(*qt.QKeyEvent), *qt.QKeyEvent))
 	GoPrevious()
 	GoNext()
