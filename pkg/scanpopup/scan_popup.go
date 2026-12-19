@@ -34,36 +34,28 @@ var aboutToDragCursor = qt.PointingHandCursor
 
 var (
 	openPopupsMu sync.Mutex
-	openPopups   = map[string][]*ScanPopup{}
+	openPopups   = map[*ScanPopup]struct{}{}
 )
 
 func registerPopup(p *ScanPopup) {
 	openPopupsMu.Lock()
 	defer openPopupsMu.Unlock()
-	openPopups[p.query] = append(openPopups[p.query], p)
+	openPopups[p] = struct{}{}
 }
 
 func unregisterPopup(p *ScanPopup) {
 	openPopupsMu.Lock()
 	defer openPopupsMu.Unlock()
-	popups := openPopups[p.query]
-	for i, other := range popups {
-		if other == p {
-			popups = append(popups[:i], popups[i+1:]...)
-			break
-		}
-	}
-	if len(popups) == 0 {
-		delete(openPopups, p.query)
-	} else {
-		openPopups[p.query] = popups
-	}
+	delete(openPopups, p)
 }
 
 func hasOpenPopupAt(query string, x int, y int) bool {
 	openPopupsMu.Lock()
 	defer openPopupsMu.Unlock()
-	for _, p := range openPopups[query] {
+	for p := range openPopups {
+		if p.query != query {
+			continue
+		}
 		pos := p.popup.Pos()
 		if pos.X() == x && pos.Y() == y {
 			return true
