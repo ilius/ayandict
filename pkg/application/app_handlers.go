@@ -237,7 +237,13 @@ func (app *Application) randomFavoriteClicked() {
 		slog.Error("invalid random_favorite_search_mode", "value", conf.RandomFavoriteSearchMode)
 		mode = dictmgr.SearchModeWordMatch
 	}
-	results := dictmgr.LookupHTML(term, conf, mode, resultFlags, 0)
+	results := dictmgr.LookupHTML(
+		term, // query
+		conf,
+		mode,
+		resultFlags,
+		0, // limit
+	)
 	slog.Debug("LookupHTML running time", "dt", time.Since(t), "query", term)
 	app.SetResults(results)
 	if len(results) == 0 {

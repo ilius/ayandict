@@ -91,7 +91,11 @@ func (s *ActivityStorage) SaveFrequency() error {
 
 	s.saveMutex.Lock()
 	defer s.saveMutex.Unlock()
-	jsonBytes, err := json.MarshalIndent(mapCopy, "", "\t")
+	jsonBytes, err := json.MarshalIndent(
+		mapCopy,
+		"",   // prefix
+		"\t", // indent
+	)
 	if err != nil {
 		return err
 	}
@@ -130,7 +134,11 @@ func (h *ActivityStorage) SaveHistory() error {
 
 	h.saveMutex.Lock()
 	defer h.saveMutex.Unlock()
-	jsonBytes, err := json.MarshalIndent(historyCopy, "", "\t")
+	jsonBytes, err := json.MarshalIndent(
+		historyCopy,
+		"",   // prefix
+		"\t", // indent
+	)
 	if err != nil {
 		return err
 	}

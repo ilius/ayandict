@@ -17,14 +17,14 @@ func main() {
 	// slog uses stdout
 
 	versionFlag := flag.Bool(
-		"version",
-		false,
-		"Show version and exit",
+		"version",               // name
+		false,                   // value
+		"Show version and exit", // usage
 	)
 	createConfigFlag := flag.Bool(
-		"create-config",
-		false,
-		"Create config file (with defaults) if it does not exist",
+		"create-config", // name
+		false,           // value
+		"Create config file (with defaults) if it does not exist", // usage
 	)
 	flag.Parse()
 

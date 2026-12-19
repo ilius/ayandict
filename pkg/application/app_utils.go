@@ -19,9 +19,9 @@ func (app *Application) baseFontPixelSize() float32 {
 func (app *Application) newIconTextButton(label string, pix qt.QStyle__StandardPixmap) *qt.QPushButton {
 	return qt.NewQPushButton4(
 		app.style.StandardIcon(
-			pix,
+			pix, // standardIcon
 			app.bottomBoxStyleOpt.QStyleOption,
-			nil,
+			nil, // widget
 		),
 		label,
 	)

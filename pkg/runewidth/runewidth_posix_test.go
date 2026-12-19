@@ -41,7 +41,11 @@ func TestIsEastAsian(t *testing.T) {
 	for _, tt := range testcases {
 		got := isEastAsian(tt.locale)
 		if got != tt.want {
-			t.Fatalf("isEastAsian(%q) should be %v", tt.locale, tt.want)
+			t.Fatalf(
+				"isEastAsian(%q) should be %v", // format
+				tt.locale,                      // args
+				tt.want,                        // args
+			)
 		}
 	}
 }
@@ -65,7 +69,11 @@ func TestIsEastAsianLCCTYPE(t *testing.T) {
 		os.Setenv("LC_CTYPE", tt.lcctype)
 		got := IsEastAsian()
 		if got != tt.want {
-			t.Fatalf("IsEastAsian() for LC_CTYPE=%v should be %v", tt.lcctype, tt.want)
+			t.Fatalf(
+				"IsEastAsian() for LC_CTYPE=%v should be %v", // format
+				tt.lcctype, // args
+				tt.want,    // args
+			)
 		}
 	}
 }
@@ -91,7 +99,11 @@ func TestIsEastAsianLANG(t *testing.T) {
 		os.Setenv("LANG", tt.lcctype)
 		got := IsEastAsian()
 		if got != tt.want {
-			t.Fatalf("IsEastAsian() for LANG=%v should be %v", tt.lcctype, tt.want)
+			t.Fatalf(
+				"IsEastAsian() for LANG=%v should be %v", // format
+				tt.lcctype,                               // args
+				tt.want,                                  // args
+			)
 		}
 	}
 }

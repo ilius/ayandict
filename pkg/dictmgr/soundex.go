@@ -39,7 +39,11 @@ func LookupSoundexHTML(
 			if dic.Disabled() || !dic.Loaded() {
 				continue
 			}
-			tmpResults := dic.SearchExact(word, workerCount, timeout)
+			tmpResults := dic.SearchExact(
+				word, // query
+				workerCount,
+				timeout,
+			)
 			for _, resLow := range tmpResults {
 				if len(resLow.F_Terms) == 0 {
 					slog.Warn("bad result with no terms", "resLow", resLow)
@@ -53,7 +57,7 @@ func LookupSoundexHTML(
 				score := search_utils.ScoreFuzzy(
 					resLow.F_Terms,
 					args,
-					nil,
+					nil, // buff
 				)
 				if score == 0 {
 					score = score + 10 - uint8(delta)

@@ -44,5 +44,10 @@ func RandomEntry(conf *config.Config, resultFlags uint32) *SearchResult {
 		return nil
 	}
 	entry.F_Score = 200
-	return NewSearchResult(entry, dic, conf, resultFlags)
+	return NewSearchResult(
+		entry, // res
+		dic,
+		conf,
+		resultFlags,
+	)
 }

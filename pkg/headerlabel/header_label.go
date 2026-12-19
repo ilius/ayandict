@@ -40,7 +40,12 @@ func NewHeaderLabel(
 	qLabel := qt.NewQLabel2()
 	qLabel.SetTextInteractionFlags(qt.TextSelectableByMouse)
 	// | qt.TextSelectableByKeyboard
-	qLabel.SetContentsMargins(0, 0, 0, 0)
+	qLabel.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 	qLabel.SetTextFormat(qt.RichText)
 	qLabel.SetWordWrap(conf.HeaderWordWrap)
 	qLabel.SetSizePolicy2(qt.QSizePolicy__Expanding, qt.QSizePolicy__Minimum)
@@ -70,7 +75,11 @@ func (label *HeaderLabel) SetText(text string) {
 
 func (label *HeaderLabel) SetResult(res common.SearchResultIface) {
 	label.result = res
-	header, err := headerlib.GetHeader(label.headerTpl, res, 200)
+	header, err := headerlib.GetHeader(
+		label.headerTpl,
+		res,
+		200, // maxTermsTextLength
+	)
 	if err != nil {
 		slog.Error("error formatting header label: " + err.Error())
 		return

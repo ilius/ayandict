@@ -23,7 +23,12 @@ func LoadHeaderTemplate(conf *config.Config) (*template.Template, error) {
 	// slog.Info("Parsing:", conf.HeaderTemplate)
 	tpl := template.New("header").Funcs(template.FuncMap{
 		"wrapterms": func(terms []string, limit int) [][]string {
-			return wordwrap.WordWrapByWords(terms, limit, " ", " ")
+			return wordwrap.WordWrapByWords(
+				terms, // words
+				limit,
+				" ", // trimLeft
+				" ", // trimRight
+			)
 		},
 	})
 	tpl, err := tpl.Parse(conf.HeaderTemplate)
@@ -39,7 +44,11 @@ func GetHeader(
 	maxTermsTextLength int,
 ) (string, error) {
 	terms := res.Terms()
-	termsJoined, termsCount := joinWithMaxLen(terms, " | ", maxTermsTextLength)
+	termsJoined, termsCount := joinWithMaxLen(
+		terms,              // strs
+		" | ",              // sep
+		maxTermsTextLength, // maxLen
+	)
 	headerBuf := bytes.NewBuffer(nil)
 	dictName := res.DictName()
 	err := headerTpl.Execute(headerBuf, HeaderTemplateInput{

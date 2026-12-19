@@ -762,7 +762,11 @@ func (z *Tokenizer) readStartTag() TokenType {
 	case 'i':
 		raw = z.startTagIn("iframe")
 	case 'n':
-		raw = z.startTagIn("noembed", "noframes", "noscript")
+		raw = z.startTagIn(
+			"noembed",  // ss
+			"noframes", // ss
+			"noscript", // ss
+		)
 	case 'p':
 		raw = z.startTagIn("plaintext")
 	case 's':
@@ -1107,7 +1111,12 @@ func (z *Tokenizer) Text() []byte {
 		z.data.end = z.raw.end
 		s = convertNewlines(s)
 		if (z.convertNUL || z.tt == CommentToken) && bytes.Contains(s, nul) {
-			s = bytes.Replace(s, nul, replacement, -1)
+			s = bytes.Replace(
+				s,
+				nul,         // old
+				replacement, // new
+				-1,          // n
+			)
 		}
 		if !z.textIsRaw {
 			s = unescape(s, false)

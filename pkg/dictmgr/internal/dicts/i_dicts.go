@@ -95,7 +95,11 @@ func loadDictsSettings() (map[string]*DictionarySettings, error) {
 }
 
 func SaveDictsSettings(settingsMap map[string]*DictionarySettings) error {
-	jsonBytes, err := json.MarshalIndent(settingsMap, "", "\t")
+	jsonBytes, err := json.MarshalIndent(
+		settingsMap,
+		"",   // prefix
+		"\t", // indent
+	)
 	if err != nil {
 		return err
 	}
@@ -230,7 +234,11 @@ func InitDicts(conf *config.Config) {
 		hash := ""
 		if ds == nil {
 			hash = Hash(dic)
-			oldKey := findSettingsKeyByHash(rawSettings, hash, currentKeys)
+			oldKey := findSettingsKeyByHash(
+				rawSettings, // settingsMap
+				hash,
+				currentKeys,
+			)
 			if oldKey != "" {
 				slog.Info("init: found renamed dict", "dictName", dictName, "prevKey", oldKey)
 				ds = rawSettings[oldKey]

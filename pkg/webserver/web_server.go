@@ -71,7 +71,11 @@ func (srv *webServer) encodeResults(
 ) []jsonapi.Result {
 	results := make([]jsonapi.Result, len(raw_results))
 	for i, res := range raw_results {
-		header, err := headerlib.GetHeader(srv.headerTpl, res, 200)
+		header, err := headerlib.GetHeader(
+			srv.headerTpl,
+			res,
+			200, // maxTermsTextLength
+		)
 		if err != nil {
 			logger.Error("Error formatting header label", "err", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -130,7 +134,13 @@ func (srv *webServer) api_query(w http.ResponseWriter, r *http.Request) {
 		limit = int(limitI64)
 	}
 
-	raw_results := dictmgr.LookupHTML(query, srv.conf, mode, flags, limit)
+	raw_results := dictmgr.LookupHTML(
+		query,
+		srv.conf,
+		mode,
+		flags, // resultFlags
+		limit,
+	)
 	// pass resultFlags to LookupHTML
 	results := srv.encodeResults(w, raw_results)
 	if results == nil {
@@ -215,7 +225,13 @@ func dictRes(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	http.ServeContent(w, r, "", time.Now(), file)
+	http.ServeContent(
+		w,
+		r,          // req
+		"",         // name
+		time.Now(), // modtime
+		file,       // content
+	)
 }
 
 func (srv *webServer) addWebHandlers(mux *http.ServeMux) {

@@ -2,8 +2,8 @@ package qtutils
 
 import qt "github.com/mappu/miqt/qt6"
 
-func HSVString(h int, s int, v int) string {
+func HSVString(hue int, sat int, value int) string {
 	color := qt.NewQColor()
-	color.SetHsv(h, s, v)
+	color.SetHsv(hue, sat, value)
 	return color.ToQVariant().ToString()
 }

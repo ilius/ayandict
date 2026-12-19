@@ -30,7 +30,12 @@ func (view *SearchableQTextBrowser) init() {
 
 	// default ContentsMargins:
 	// QFrame: 0, QVBoxLayout: 11, QTextBrowser: 1
-	mainLayout.SetContentsMargins(0, 0, 0, 0)
+	mainLayout.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 
 	searchLayout := qt.NewQHBoxLayout2()
 	searchFrame.SetLayout(searchLayout.Layout())
@@ -45,8 +50,16 @@ func (view *SearchableQTextBrowser) init() {
 	searchLayout.AddWidget2(searchEntry.QWidget, 1)
 	searchLayout.AddWidget2(findButton.QWidget, 0)
 
-	mainLayout.AddWidget3(textBrowser.QWidget, 1, 0)
-	mainLayout.AddWidget3(searchFrame.QWidget, 0, 0)
+	mainLayout.AddWidget3(
+		textBrowser.QWidget,
+		1, // stretch
+		0, // alignment
+	)
+	mainLayout.AddWidget3(
+		searchFrame.QWidget,
+		0, // stretch
+		0, // alignment
+	)
 
 	searchFrame.SetVisible(false)
 
@@ -66,10 +79,14 @@ func (view *SearchableQTextBrowser) findAll(query string) []*qt.QTextCursor {
 	doc := view.Browser.Document()
 	cursor := qt.NewQTextCursor2(doc)
 	cursors := []*qt.QTextCursor{}
-	flags := qt.QTextDocument__FindFlag(0)
-	// flags |= qt.QTextDocument__FindCaseSensitively // TODO: add a checkbox
+	options := qt.QTextDocument__FindFlag(0)
+	// options |= qt.QTextDocument__FindCaseSensitively // TODO: add a checkbox
 	for {
-		cursor = doc.Find6(query, cursor, flags)
+		cursor = doc.Find6(
+			query, // subString
+			cursor,
+			options,
+		)
 		if cursor.IsNull() {
 			break
 		}
@@ -154,7 +171,11 @@ func (view *SearchableQTextBrowser) findNext() {
 	found := view.Browser.Find2(query, flags)
 	if !found {
 		cursor := qt.NewQTextCursor2(view.Browser.Document())
-		cursor.MovePosition3(qt.QTextCursor__Start, qt.QTextCursor__MoveAnchor, 0)
+		cursor.MovePosition3(
+			qt.QTextCursor__Start,      // op
+			qt.QTextCursor__MoveAnchor, // param2
+			0,                          // n
+		)
 		view.Browser.SetTextCursor(cursor)
 		view.Browser.Find2(query, flags)
 	}

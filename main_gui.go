@@ -38,29 +38,29 @@ func runServerOnly(createConfig bool) {
 
 func main() {
 	versionFlag := flag.Bool(
-		"version",
-		false,
-		"Show version and exit",
+		"version",               // name
+		false,                   // value
+		"Show version and exit", // usage
 	)
 	noGuiFlag := flag.Bool(
-		"no-gui",
-		false,
-		"Do not launch GUI",
+		"no-gui",            // name
+		false,               // value
+		"Do not launch GUI", // usage
 	)
 	createConfigFlag := flag.Bool(
-		"create-config",
-		false,
-		"With --no-gui: create config file (with defaults) if it does not exist",
+		"create-config", // name
+		false,           // value
+		"With --no-gui: create config file (with defaults) if it does not exist", // usage
 	)
 	privateFlag := flag.Bool(
-		"private",
-		false,
-		"Enable private mode: do not save activity (history, most frequent, favorites)",
+		"private", // name
+		false,     // value
+		"Enable private mode: do not save activity (history, most frequent, favorites)", // usage
 	)
 	queryFlag := flag.String(
-		"query",
-		"",
-		"Open "+appinfo.APP_DESC+" with given query",
+		"query", // name
+		"",      // value
+		"Open "+appinfo.APP_DESC+" with given query", // usage
 	)
 	flag.Parse()
 

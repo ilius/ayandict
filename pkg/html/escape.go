@@ -162,7 +162,12 @@ func unescapeEntity(b []byte, dst, src int, attribute bool) (dst1, src1 int) {
 func unescape(b []byte, attribute bool) []byte {
 	for i, c := range b {
 		if c == '&' {
-			dst, src := unescapeEntity(b, i, i, attribute)
+			dst, src := unescapeEntity(
+				b,
+				i, // dst
+				i, // src
+				attribute,
+			)
 			for src < len(b) {
 				c := b[src]
 				if c == '&' {

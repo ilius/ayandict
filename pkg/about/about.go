@@ -38,7 +38,11 @@ func addTabWithIcon(
 
 func ShowAbout(widget *qt.QWidget, icon *qt.QIcon) {
 	widget.SetWindowTitle(fmt.Sprintf("About %s", appinfo.APP_DESC))
-	qtutils.SetWinSize(widget, 700, 500)
+	qtutils.SetWinSize(
+		widget, // window
+		700,    // width
+		500,    // height
+	)
 	widget.SetWindowIcon(icon)
 
 	topHBox := qt.NewQFrame(nil)
@@ -52,7 +56,11 @@ func ShowAbout(widget *qt.QWidget, icon *qt.QIcon) {
 			label := qt.NewQLabel2()
 			label.SetPixmap(pixmap)
 			label.SetMinimumWidth(80)
-			topHBoxLayout.AddWidget3(label.QWidget, 0, qt.AlignCenter)
+			topHBoxLayout.AddWidget3(
+				label.QWidget,
+				0,              // stretch
+				qt.AlignCenter, // alignment
+			)
 		}
 	}
 
@@ -82,17 +90,32 @@ func ShowAbout(widget *qt.QWidget, icon *qt.QIcon) {
 	aboutLabel.SetTextInteractionFlags(qt.TextSelectableByMouse)
 	aboutLabel.SetAlignment(qt.AlignTop)
 	aboutLabel.SetWordWrap(true)
-	addTabWithIcon(tabWidget, aboutLabel.QWidget, "About", "dialog-information-22.png")
+	addTabWithIcon(
+		tabWidget,
+		aboutLabel.QWidget,
+		"About",                     // label
+		"dialog-information-22.png", // filename
+	)
 
 	authorsLabel := qt.NewQLabel3(appinfo.AUTHORS)
 	authorsLabel.SetTextInteractionFlags(qt.TextSelectableByMouse)
 	authorsLabel.SetAlignment(qt.AlignTop)
-	addTabWithIcon(tabWidget, authorsLabel.QWidget, "Authors", "author-22.png")
+	addTabWithIcon(
+		tabWidget,
+		authorsLabel.QWidget,
+		"Authors",       // label
+		"author-22.png", // filename
+	)
 
 	licenseWidget := qt.NewQTextEdit2()
 	licenseWidget.SetReadOnly(true)
 	licenseWidget.SetPlainText(appinfo.LICENSE)
-	addTabWithIcon(tabWidget, licenseWidget.QWidget, "License", "license-22.png")
+	addTabWithIcon(
+		tabWidget,
+		licenseWidget.QWidget,
+		"License",        // label
+		"license-22.png", // filename
+	)
 
 	buttonBox := qt.NewQDialogButtonBox2()
 	buttonBox.AddButton2("Keyboard Shortcuts", qt.QDialogButtonBox__AcceptRole).OnClicked(func() {

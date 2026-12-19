@@ -58,7 +58,11 @@ func (w *DictFlagsCheckboxes) addCheckBox(label string, flag uint16) {
 	check := qt.NewQCheckBox3(label)
 	check.SetChecked(true)
 	makeCheckMarkBig(check)
-	w.hbox.AddWidget3(check.QWidget, 1, 0)
+	w.hbox.AddWidget3(
+		check.QWidget,
+		1, // stretch
+		0, // alignment
+	)
 	w.checkList = append(w.checkList, check)
 	w.checkConnectClicked(check, flag)
 }

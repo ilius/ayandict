@@ -47,11 +47,19 @@ func (app *Application) setFavorite(term string, checked bool, selectTerm bool) 
 }
 
 func (app *Application) SetFavoriteFromPopup(term string, checked bool) {
-	app.setFavorite(term, checked, false)
+	app.setFavorite(
+		term,
+		checked,
+		false, // selectTerm
+	)
 }
 
 func (app *Application) SetFavoriteFromFavoriteButtonMenu(term string, checked bool) {
-	app.setFavorite(term, checked, true)
+	app.setFavorite(
+		term,
+		checked,
+		true, // selectTerm
+	)
 }
 
 func (app *Application) queryFavoriteButtonClicked(checked bool) {
@@ -60,7 +68,11 @@ func (app *Application) queryFavoriteButtonClicked(checked bool) {
 		app.queryFavoriteButton.SetChecked(false)
 		return
 	}
-	app.setFavorite(term, checked, true)
+	app.setFavorite(
+		term,
+		checked,
+		true, // selectTerm
+	)
 }
 
 func (app *Application) favoriteButtonClicked(checked bool) {
@@ -69,5 +81,9 @@ func (app *Application) favoriteButtonClicked(checked bool) {
 		app.favoriteButton.SetChecked(false)
 		return
 	}
-	app.setFavorite(result.Terms()[0], checked, true)
+	app.setFavorite(
+		result.Terms()[0],
+		checked,
+		true, // selectTerm
+	)
 }

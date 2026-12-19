@@ -90,7 +90,13 @@ func (app *Application) onQuery(query string) {
 		return
 	}
 	startTime := time.Now()
-	results := dictmgr.LookupHTML(query, conf, mode, resultFlags, 0)
+	results := dictmgr.LookupHTML(
+		query,
+		conf,
+		mode,
+		resultFlags,
+		0, // limit
+	)
 	slog.Debug("LookupHTML running time", "dt", time.Since(startTime), "query", query)
 	app.SetResults(results)
 	app.lastQuery = query
@@ -119,7 +125,13 @@ func (app *Application) onQueryAuto(query string) {
 		return
 	}
 	startTime := time.Now()
-	results := dictmgr.LookupHTML(query, conf, mode, resultFlags, 0)
+	results := dictmgr.LookupHTML(
+		query,
+		conf,
+		mode,
+		resultFlags,
+		0, // limit
+	)
 	slog.Debug("LookupHTML running time", "dt", time.Since(startTime), "query", query)
 	app.SetResults(results)
 	app.lastQuery = query

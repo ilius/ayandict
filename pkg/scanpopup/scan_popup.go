@@ -104,7 +104,7 @@ func NewScanPopup(
 	query string,
 	mode dictmgr.SearchMode,
 	onCloseEvent QCloseEventFunc,
-	appIface ScanPopupAppInterface,
+	app ScanPopupAppInterface,
 ) *ScanPopup {
 	popup := qt.NewQWidget2()
 
@@ -113,7 +113,7 @@ func NewScanPopup(
 		query: query,
 		mode:  mode,
 		popup: popup,
-		app:   appIface,
+		app:   app,
 	}
 	p.init()
 	popup.OnCloseEvent(func(super func(*qt.QCloseEvent), e *qt.QCloseEvent) {
@@ -125,7 +125,7 @@ func NewScanPopup(
 		}
 	})
 	p.popup.OnShowEvent(func(super func(*qt.QShowEvent), e *qt.QShowEvent) {
-		appIface.OnScanPopupShow()
+		app.OnScanPopupShow()
 		super(e)
 	})
 	return p
@@ -140,7 +140,7 @@ func (p *ScanPopup) QueryPopup(query string) {
 		p.conf,
 		query,
 		p.mode,
-		p.app.OnScanPopupClose,
+		p.app.OnScanPopupClose, // onCloseEvent
 		p.app,
 	)
 	p2.Run(pos, p.popup.WindowIcon())
@@ -312,9 +312,17 @@ func (p *ScanPopup) init() {
 		fg := p.popup.Palette().Color(qt.QPalette__Normal, qt.QPalette__ButtonText)
 		c := qt.NewQColor()
 		if bg.Value() < 130 { // dark BG
-			c.SetHsv(0, 0, fg.Value()*92/100)
+			c.SetHsv(
+				0,                 // hue
+				0,                 // saturation
+				fg.Value()*92/100, // value
+			)
 		} else {
-			c.SetHsv(0, 0, bg.Value()/2)
+			c.SetHsv(
+				0,            // hue
+				0,            // saturation
+				bg.Value()/2, // value
+			)
 		}
 		nextButton.SetText("")
 		prevButton.SetText("")
@@ -350,9 +358,19 @@ func (p *ScanPopup) init() {
 		headerBox.AddWidget(button)
 	}
 
-	popupLayout.SetContentsMargins(5, 0, 5, 5)
+	popupLayout.SetContentsMargins(
+		5, // left
+		0, // top
+		5, // right
+		5, // bottom
+	)
 	popupLayout.SetSpacing(0)
-	headerBox.SetContentsMargins(0, 0, 0, 0)
+	headerBox.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 	headerBox.SetSpacing(0)
 
 	popupLayout.AddWidget(p.outlineHeaderLayout(headerBox.QLayout))
@@ -377,10 +395,20 @@ func (p *ScanPopup) outlineHeaderLayout(layout *qt.QLayout) *qt.QWidget {
 	frame := qt.NewQFrame2()
 	frame.SetFrameShape(qt.QFrame__Box)
 	frame.SetFrameShadow(qt.QFrame__Sunken)
-	frame.SetContentsMargins(1, 1, 1, 1)
+	frame.SetContentsMargins(
+		1, // left
+		1, // top
+		1, // right
+		1, // bottom
+	)
 	frameLayout := qt.NewQHBoxLayout(frame.QWidget)
 	frameLayout.AddLayout2(layout, 1)
-	frameLayout.SetContentsMargins(0, 0, 0, 0)
+	frameLayout.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 	return frame.QWidget
 }
 
@@ -426,7 +454,13 @@ func (p *ScanPopup) Query(query string) {
 	p.query = query
 	p.popup.SetWindowTitle(query)
 
-	results := dictmgr.LookupHTML(query, p.conf, p.mode, resultFlags, 0)
+	results := dictmgr.LookupHTML(
+		query,
+		p.conf,
+		p.mode,
+		resultFlags,
+		0, // limit
+	)
 	if len(results) == 0 {
 		slog.Info("scan popup", "min_score", p.conf.ScanPopupMinScore, "score", 0, "query", query)
 		p.onQueryNoResult("No results for %#v", query)
@@ -438,8 +472,9 @@ func (p *ScanPopup) Query(query string) {
 	slog.Info("scan popup", "min_score", p.conf.ScanPopupMinScore, "score", res.Score()/2, "query", query)
 	if p.conf.ScanPopupMinScore > int(res.Score())/2 {
 		p.onQueryNoResult(
-			"Top result for %#v has score of %%%v",
-			query, res.Score()/2,
+			"Top result for %#v has score of %%%v", // message
+			query,                                  // args
+			res.Score()/2,                          // args
 		)
 		return
 	}
@@ -569,5 +604,9 @@ func (p *ScanPopup) onMouseRelease(super func(*qt.QMouseEvent), event *qt.QMouse
 }
 
 func (p *ScanPopup) autoResize() {
-	qtutils.SetWinSize(p.popup, p.conf.ScanPopupWidth, p.conf.ScanPopupHeight)
+	qtutils.SetWinSize(
+		p.popup, // window
+		p.conf.ScanPopupWidth,
+		p.conf.ScanPopupHeight,
+	)
 }

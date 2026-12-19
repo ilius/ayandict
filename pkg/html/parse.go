@@ -554,7 +554,11 @@ func beforeHTMLIM(p *parser) bool {
 	case EndTagToken:
 		switch p.tok.DataAtom {
 		case a.Head, a.Body, a.Html, a.Br:
-			p.parseImpliedToken(StartTagToken, a.Html, a.Html.String())
+			p.parseImpliedToken(
+				StartTagToken,
+				a.Html,          // dataAtom
+				a.Html.String(), // data
+			)
 			return false
 		default:
 			// Ignore the token.
@@ -567,7 +571,11 @@ func beforeHTMLIM(p *parser) bool {
 		})
 		return true
 	}
-	p.parseImpliedToken(StartTagToken, a.Html, a.Html.String())
+	p.parseImpliedToken(
+		StartTagToken,
+		a.Html,          // dataAtom
+		a.Html.String(), // data
+	)
 	return false
 }
 
@@ -593,7 +601,11 @@ func beforeHeadIM(p *parser) bool {
 	case EndTagToken:
 		switch p.tok.DataAtom {
 		case a.Head, a.Body, a.Html, a.Br:
-			p.parseImpliedToken(StartTagToken, a.Head, a.Head.String())
+			p.parseImpliedToken(
+				StartTagToken,
+				a.Head,          // dataAtom
+				a.Head.String(), // data
+			)
 			return false
 		default:
 			// Ignore the token.
@@ -610,7 +622,11 @@ func beforeHeadIM(p *parser) bool {
 		return true
 	}
 
-	p.parseImpliedToken(StartTagToken, a.Head, a.Head.String())
+	p.parseImpliedToken(
+		StartTagToken,
+		a.Head,          // dataAtom
+		a.Head.String(), // data
+	)
 	return false
 }
 
@@ -690,7 +706,11 @@ func inHeadIM(p *parser) bool {
 			p.im = afterHeadIM
 			return true
 		case a.Body, a.Html, a.Br:
-			p.parseImpliedToken(EndTagToken, a.Head, a.Head.String())
+			p.parseImpliedToken(
+				EndTagToken,
+				a.Head,          // dataAtom
+				a.Head.String(), // data
+			)
 			return false
 		case a.Template:
 			if !p.oe.contains(a.Template) {
@@ -725,7 +745,11 @@ func inHeadIM(p *parser) bool {
 		return true
 	}
 
-	p.parseImpliedToken(EndTagToken, a.Head, a.Head.String())
+	p.parseImpliedToken(
+		EndTagToken,
+		a.Head,          // dataAtom
+		a.Head.String(), // data
+	)
 	return false
 }
 
@@ -830,7 +854,11 @@ func afterHeadIM(p *parser) bool {
 		return true
 	}
 
-	p.parseImpliedToken(StartTagToken, a.Body, a.Body.String())
+	p.parseImpliedToken(
+		StartTagToken,
+		a.Body,          // dataAtom
+		a.Body.String(), // data
+	)
 	p.framesetOK = true
 	if p.tok.Type == ErrorToken {
 		// Stop parsing.
@@ -873,7 +901,12 @@ func inBodyIM(p *parser) bool {
 				}
 			}
 		}
-		d = strings.Replace(d, "\x00", "", -1)
+		d = strings.Replace(
+			d,      // s
+			"\x00", // old
+			"",     // new
+			-1,     // n
+		)
 		if d == "" {
 			return true
 		}
@@ -1124,7 +1157,11 @@ func inBodyIM(p *parser) bool {
 			}
 		case a.Html:
 			if p.elementInScope(defaultScope, a.Body) {
-				p.parseImpliedToken(EndTagToken, a.Body, a.Body.String())
+				p.parseImpliedToken(
+					EndTagToken,
+					a.Body,          // dataAtom
+					a.Body.String(), // data
+				)
 				return false
 			}
 			return true
@@ -1156,7 +1193,11 @@ func inBodyIM(p *parser) bool {
 			}
 		case a.P:
 			if !p.elementInScope(buttonScope, a.P) {
-				p.parseImpliedToken(StartTagToken, a.P, a.P.String())
+				p.parseImpliedToken(
+					StartTagToken,
+					a.P,          // dataAtom
+					a.P.String(), // data
+				)
 			}
 			p.popUntil(buttonScope, a.P)
 		case a.Li:
@@ -1164,7 +1205,15 @@ func inBodyIM(p *parser) bool {
 		case a.Dd, a.Dt:
 			p.popUntil(defaultScope, p.tok.DataAtom)
 		case a.H1, a.H2, a.H3, a.H4, a.H5, a.H6:
-			p.popUntil(defaultScope, a.H1, a.H2, a.H3, a.H4, a.H5, a.H6)
+			p.popUntil(
+				defaultScope,
+				a.H1, // matchTags
+				a.H2, // matchTags
+				a.H3, // matchTags
+				a.H4, // matchTags
+				a.H5, // matchTags
+				a.H6, // matchTags
+			)
 		case a.A, a.B, a.Big, a.Code, a.Em, a.Font, a.I, a.Nobr, a.S, a.Small, a.Strike, a.Strong, a.Tt, a.U:
 			p.inBodyEndTagFormatting(p.tok.DataAtom, p.tok.Data)
 		case a.Applet, a.Marquee, a.Object:
@@ -1412,7 +1461,12 @@ func textIM(p *parser) bool {
 func inTableIM(p *parser) bool {
 	switch p.tok.Type {
 	case TextToken:
-		p.tok.Data = strings.Replace(p.tok.Data, "\x00", "", -1)
+		p.tok.Data = strings.Replace(
+			p.tok.Data, // s
+			"\x00",     // old
+			"",         // new
+			-1,         // n
+		)
 		switch p.oe.top().DataAtom {
 		case a.Table, a.Tbody, a.Tfoot, a.Thead, a.Tr:
 			if strings.Trim(p.tok.Data, whitespace) == "" {
@@ -1434,7 +1488,11 @@ func inTableIM(p *parser) bool {
 			p.im = inColumnGroupIM
 			return true
 		case a.Col:
-			p.parseImpliedToken(StartTagToken, a.Colgroup, a.Colgroup.String())
+			p.parseImpliedToken(
+				StartTagToken,
+				a.Colgroup,          // dataAtom
+				a.Colgroup.String(), // data
+			)
 			return false
 		case a.Tbody, a.Tfoot, a.Thead:
 			p.clearStackToContext(tableScope)
@@ -1442,7 +1500,11 @@ func inTableIM(p *parser) bool {
 			p.im = inTableBodyIM
 			return true
 		case a.Td, a.Th, a.Tr:
-			p.parseImpliedToken(StartTagToken, a.Tbody, a.Tbody.String())
+			p.parseImpliedToken(
+				StartTagToken,
+				a.Tbody,          // dataAtom
+				a.Tbody.String(), // data
+			)
 			return false
 		case a.Table:
 			if p.popUntil(tableScope, a.Table) {
@@ -1629,10 +1691,19 @@ func inTableBodyIM(p *parser) bool {
 			p.im = inRowIM
 			return true
 		case a.Td, a.Th:
-			p.parseImpliedToken(StartTagToken, a.Tr, a.Tr.String())
+			p.parseImpliedToken(
+				StartTagToken,
+				a.Tr,          // dataAtom
+				a.Tr.String(), // data
+			)
 			return false
 		case a.Caption, a.Col, a.Colgroup, a.Tbody, a.Tfoot, a.Thead:
-			if p.popUntil(tableScope, a.Tbody, a.Thead, a.Tfoot) {
+			if p.popUntil(
+				tableScope,
+				a.Tbody, // matchTags
+				a.Thead, // matchTags
+				a.Tfoot, // matchTags
+			) {
 				p.im = inTableIM
 				return false
 			}
@@ -1649,7 +1720,12 @@ func inTableBodyIM(p *parser) bool {
 			}
 			return true
 		case a.Table:
-			if p.popUntil(tableScope, a.Tbody, a.Thead, a.Tfoot) {
+			if p.popUntil(
+				tableScope,
+				a.Tbody, // matchTags
+				a.Thead, // matchTags
+				a.Tfoot, // matchTags
+			) {
 				p.im = inTableIM
 				return false
 			}
@@ -1707,7 +1783,11 @@ func inRowIM(p *parser) bool {
 			return true
 		case a.Tbody, a.Tfoot, a.Thead:
 			if p.elementInScope(tableScope, p.tok.DataAtom) {
-				p.parseImpliedToken(EndTagToken, a.Tr, a.Tr.String())
+				p.parseImpliedToken(
+					EndTagToken,
+					a.Tr,          // dataAtom
+					a.Tr.String(), // data
+				)
 				return false
 			}
 			// Ignore the token.
@@ -1727,7 +1807,11 @@ func inCellIM(p *parser) bool {
 	case StartTagToken:
 		switch p.tok.DataAtom {
 		case a.Caption, a.Col, a.Colgroup, a.Tbody, a.Td, a.Tfoot, a.Th, a.Thead, a.Tr:
-			if p.popUntil(tableScope, a.Td, a.Th) {
+			if p.popUntil(
+				tableScope,
+				a.Td, // matchTags
+				a.Th, // matchTags
+			) {
 				// Close the cell and reprocess.
 				p.clearActiveFormattingElements()
 				p.im = inRowIM
@@ -1761,7 +1845,11 @@ func inCellIM(p *parser) bool {
 				return true
 			}
 			// Close the cell and reprocess.
-			if p.popUntil(tableScope, a.Td, a.Th) {
+			if p.popUntil(
+				tableScope,
+				a.Td, // matchTags
+				a.Th, // matchTags
+			) {
 				p.clearActiveFormattingElements()
 			}
 			p.im = inRowIM
@@ -1775,7 +1863,12 @@ func inCellIM(p *parser) bool {
 func inSelectIM(p *parser) bool {
 	switch p.tok.Type {
 	case TextToken:
-		p.addText(strings.Replace(p.tok.Data, "\x00", "", -1))
+		p.addText(strings.Replace(
+			p.tok.Data, // s
+			"\x00",     // old
+			"",         // new
+			-1,         // n
+		))
 	case StartTagToken:
 		switch p.tok.DataAtom {
 		case a.Html:
@@ -1801,7 +1894,11 @@ func inSelectIM(p *parser) bool {
 			p.resetInsertionMode()
 		case a.Input, a.Keygen, a.Textarea:
 			if p.elementInScope(selectScope, a.Select) {
-				p.parseImpliedToken(EndTagToken, a.Select, a.Select.String())
+				p.parseImpliedToken(
+					EndTagToken,
+					a.Select,          // dataAtom
+					a.Select.String(), // data
+				)
 				return false
 			}
 			// In order to properly ignore <textarea>, we need to change the tokenizer mode.
@@ -2154,7 +2251,12 @@ func parseForeignContent(p *parser) bool {
 		if p.framesetOK {
 			p.framesetOK = strings.TrimLeft(p.tok.Data, whitespaceOrNUL) == ""
 		}
-		p.tok.Data = strings.Replace(p.tok.Data, "\x00", "\ufffd", -1)
+		p.tok.Data = strings.Replace(
+			p.tok.Data, // s
+			"\x00",     // old
+			"\ufffd",   // new
+			-1,         // n
+		)
 		p.addText(p.tok.Data)
 	case CommentToken:
 		p.addChild(&Node{

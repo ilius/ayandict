@@ -33,7 +33,12 @@ func TestXDXFDefinition(t *testing.T) {
 			}
 		},
 	}
-	res := NewSearchResult(low, fakeDict{}, conf, 0)
+	res := NewSearchResult(
+		low, // res
+		fakeDict{},
+		conf,
+		0, // flags
+	)
 	defs := res.DefinitionsHTML()
 	if len(defs) != 1 {
 		t.Fatalf("got %d definitions", len(defs))
@@ -41,6 +46,10 @@ func TestXDXFDefinition(t *testing.T) {
 	want := `<div class="article"><div class="k"><b>w</b></div>` +
 		`/<font color="blue">t</font>/<br/></div><br/>` + "\n"
 	if defs[0] != want {
-		t.Errorf("got:\n%s\nwant:\n%s", defs[0], want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			defs[0],               // args
+			want,                  // args
+		)
 	}
 }

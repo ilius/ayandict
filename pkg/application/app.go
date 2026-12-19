@@ -147,7 +147,11 @@ func (app *Application) Query(query string) {
 
 func (app *Application) runDictManager() bool {
 	if app.dictManager == nil {
-		app.dictManager = qdictmgr.NewDictManager(app.QApplication, app.window.QWidget, conf)
+		app.dictManager = qdictmgr.NewDictManager(
+			app.QApplication,
+			app.window.QWidget, // parent
+			conf,
+		)
 	}
 	return app.dictManager.Run()
 }
@@ -227,8 +231,8 @@ func (app *Application) Run(query string) {
 	startSocketServer := func() bool {
 		return qlocalserver.StartLocalSocketServer(
 			conf,
-			app.ShowWindowAndQuery,
-			app.QueryPopup,
+			app.ShowWindowAndQuery, // queryMain
+			app.QueryPopup,         // scanPopup
 			app.statusIconActivate,
 		)
 	}
@@ -331,12 +335,21 @@ func (app *Application) Run(query string) {
 		}
 	}
 
-	qtutils.SetWinSize(window.QWidget, 600, 400)
+	qtutils.SetWinSize(
+		window.QWidget,
+		600, // width
+		400, // height
+	)
 
 	entry := qt.NewQLineEdit2()
 	app.entry = entry
 	entry.SetPlaceholderText("Type search query and press Enter")
-	entry.SetTextMargins(0, -3, 0, -3) // to reduce inner margins
+	entry.SetTextMargins(
+		0,  // left
+		-3, // top
+		0,  // right
+		-3, // bottom
+	) // to reduce inner margins
 
 	searchModeCombo := qt.NewQComboBox2()
 	app.searchModeCombo = searchModeCombo
@@ -376,7 +389,12 @@ func (app *Application) Run(query string) {
 	queryLabel := qt.NewQLabel3("Query:")
 	queryBox := qt.NewQFrame(nil)
 	queryBoxLayout := qt.NewQHBoxLayout(queryBox.QWidget)
-	queryBoxLayout.SetContentsMargins(basePxHalf, basePxHalf, basePxHalf, 0)
+	queryBoxLayout.SetContentsMargins(
+		basePxHalf, // left
+		basePxHalf, // top
+		basePxHalf, // right
+		0,          // bottom
+	)
 	queryBoxLayout.SetSpacing(basePxI)
 	queryBoxLayout.AddWidget(queryLabel.QWidget)
 	queryBoxLayout.AddWidget(entry.QWidget)
@@ -384,7 +402,11 @@ func (app *Application) Run(query string) {
 	queryBoxLayout.AddWidget(app.queryFavoriteButton.QWidget())
 	queryBoxLayout.AddWidget(okButton.QWidget)
 
-	headerLabel := headerlabel.NewHeaderLabel(conf, app, headerTpl)
+	headerLabel := headerlabel.NewHeaderLabel(
+		conf,
+		app, // owner
+		headerTpl,
+	)
 	app.headerLabel = headerLabel
 	app.headerLabel.SetAlignment(qt.AlignLeft)
 
@@ -392,11 +414,24 @@ func (app *Application) Run(query string) {
 	headerBox.SetSizePolicy2(qt.QSizePolicy__Preferred, qt.QSizePolicy__Minimum)
 	headerBoxLayout := qt.NewQHBoxLayout(headerBox)
 	// headerBoxLayout.SetSizeConstraint(qt.QLayout__SetMinimumSize)
-	headerBoxLayout.SetContentsMargins(0, 0, 0, 0)
+	headerBoxLayout.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 	headerBoxLayout.AddSpacing(basePxHalf)
-	headerBoxLayout.AddWidget3(headerLabel.QWidget, 1, 0)
+	headerBoxLayout.AddWidget3(
+		headerLabel.QWidget,
+		1, // stretch
+		0, // alignment
+	)
 	// headerBoxLayout.AddLayout(favoriteButtonVBox, 0)
-	headerBoxLayout.AddWidget3(app.favoriteButton.QWidget(), 0, qt.AlignRight)
+	headerBoxLayout.AddWidget3(
+		app.favoriteButton.QWidget(),
+		0,             // stretch
+		qt.AlignRight, // alignment
+	)
 	headerBoxLayout.AddSpacing(int(basePx * 1.5))
 	headerBox.SetSizePolicy2(expanding, qt.QSizePolicy__Minimum)
 
@@ -406,7 +441,7 @@ func (app *Application) Run(query string) {
 	historyView := NewHistoryView(
 		activityStorage,
 		conf.HistoryMaxSize,
-		app.Query,
+		app.Query, // doQuery
 	)
 	app.historyView = historyView
 	if !conf.HistoryDisable {
@@ -446,7 +481,12 @@ func (app *Application) Run(query string) {
 
 	miscBox := qt.NewQFrame(nil)
 	miscLayout := qt.NewQVBoxLayout(miscBox.QWidget)
-	miscLayout.SetContentsMargins(0, 0, 0, 0)
+	miscLayout.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 
 	app.saveHistoryButton = qt.NewQPushButton3("Save History")
 	miscLayout.AddWidget(app.saveHistoryButton.QWidget)
@@ -464,7 +504,12 @@ func (app *Application) Run(query string) {
 	app.updateMiscButtonsPadding()
 
 	buttonBox := qt.NewQHBoxLayout2()
-	buttonBox.SetContentsMargins(0, 0, 0, 0)
+	buttonBox.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 	buttonBox.SetSpacing(basePxHalf)
 
 	dictsButtonLabel := "Dictionaries"
@@ -472,24 +517,40 @@ func (app *Application) Run(query string) {
 		dictsButtonLabel = "Dicts"
 	}
 	app.dictsButton = app.newIconTextButton(dictsButtonLabel, qt.QStyle__SP_FileDialogDetailedView)
-	buttonBox.AddWidget3(app.dictsButton.QWidget, 0, qt.AlignLeft)
+	buttonBox.AddWidget3(
+		app.dictsButton.QWidget,
+		0,            // stretch
+		qt.AlignLeft, // alignment
+	)
 	app.dictsButton.SetToolTip(fmt.Sprintf("Manage Dictionaries (%sD)", tipCtrlPlus))
 	app.dictsButton.SetFocusPolicy(qt.NoFocus)
 
 	aboutButton := app.makeAboutButton(conf)
-	buttonBox.AddWidget3(aboutButton.QWidget, 0, qt.AlignLeft)
+	buttonBox.AddWidget3(
+		aboutButton.QWidget,
+		0,            // stretch
+		qt.AlignLeft, // alignment
+	)
 	aboutButton.SetToolTip("Show About window")
 	aboutButton.SetFocusPolicy(qt.NoFocus)
 
 	buttonBox.AddStretch()
 
 	app.openConfigButton = NewPNGIconTextButton("Config", "preferences-system-22.png")
-	buttonBox.AddWidget3(app.openConfigButton.QWidget, 0, 0)
+	buttonBox.AddWidget3(
+		app.openConfigButton.QWidget,
+		0, // stretch
+		0, // alignment
+	)
 	app.openConfigButton.SetToolTip("Open config file in your default editor")
 	app.openConfigButton.SetFocusPolicy(qt.NoFocus)
 
 	app.reloadButton = app.newIconTextButton("Reload", qt.QStyle__SP_BrowserReload)
-	buttonBox.AddWidget3(app.reloadButton.QWidget, 0, 0)
+	buttonBox.AddWidget3(
+		app.reloadButton.QWidget,
+		0, // stretch
+		0, // alignment
+	)
 	app.reloadButton.SetToolTip(
 		"Reload config file" +
 			"\nHold " + tipCtrl + " to also reload dictionaries and style" +
@@ -504,18 +565,39 @@ func (app *Application) Run(query string) {
 		"Clear query and results\nHold %s to also clear history",
 		tipCtrl,
 	))
-	buttonBox.AddWidget3(app.clearButton.QWidget, 0, qt.AlignRight)
+	buttonBox.AddWidget3(
+		app.clearButton.QWidget,
+		0,             // stretch
+		qt.AlignRight, // alignment
+	)
 	app.clearButton.SetFocusPolicy(qt.NoFocus)
 
 	leftMainWidget := qt.NewQWidget(nil)
 	leftMainLayout := qt.NewQVBoxLayout(leftMainWidget)
-	leftMainLayout.SetContentsMargins(0, 0, 0, 0)
+	leftMainLayout.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 	leftMainLayout.SetSpacing(0)
-	leftMainLayout.AddWidget3(queryBox.QWidget, 0, 0)
+	leftMainLayout.AddWidget3(
+		queryBox.QWidget,
+		0, // stretch
+		0, // alignment
+	)
 	leftMainLayout.AddSpacing(basePxHalf)
-	leftMainLayout.AddWidget3(headerBox, 0, 0)
+	leftMainLayout.AddWidget3(
+		headerBox,
+		0, // stretch
+		0, // alignment
+	)
 	leftMainLayout.AddSpacing(basePxHalf)
-	leftMainLayout.AddWidget3(app.articleView.Widget, 0, 0)
+	leftMainLayout.AddWidget3(
+		app.articleView.Widget,
+		0, // stretch
+		0, // alignment
+	)
 	leftMainLayout.AddSpacing(basePxHalf)
 	leftMainLayout.AddLayout(buttonBox.Layout())
 
@@ -532,7 +614,12 @@ func (app *Application) Run(query string) {
 
 	activityWidget := qt.NewQWidget(nil)
 	activityLayout := qt.NewQVBoxLayout(activityWidget)
-	activityLayout.SetContentsMargins(5, 5, 5, 5)
+	activityLayout.SetContentsMargins(
+		5, // left
+		5, // top
+		5, // right
+		5, // bottom
+	)
 	activityLayout.AddWidget(activityTypeCombo.QWidget)
 	activityLayout.AddWidget(historyView.QWidget)
 	activityLayout.AddWidget(frequencyTable.QWidget)

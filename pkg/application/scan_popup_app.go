@@ -66,7 +66,7 @@ func (app *Application) QueryPopup(query string) {
 		conf,
 		query,
 		mode,
-		app.OnScanPopupClose,
+		app.OnScanPopupClose, // onCloseEvent
 		app,
 	)
 	p.Run(pos, app.icon)
@@ -89,9 +89,9 @@ func (app *Application) randomFavoritePopupAuto(onClose func()) {
 
 	p := scanpopup.NewScanPopup(
 		conf,
-		term,
+		term, // query
 		dictmgr.SearchModeStartWith,
-		onCloseNew,
+		onCloseNew, // onCloseEvent
 		app,
 	)
 	p.Run(nil, app.icon) // on center of primary screen
@@ -105,9 +105,9 @@ func (app *Application) randomFavoritePopupManual() {
 	}
 	p := scanpopup.NewScanPopup(
 		conf,
-		term,
+		term, // query
 		dictmgr.SearchModeStartWith,
-		nil,
+		nil, // onCloseEvent
 		app,
 	)
 	p.Run(nil, app.icon) // on center of primary screen
@@ -121,9 +121,9 @@ func (app *Application) randomEntryPopupManual() {
 	term := res.F_Terms[0]
 	p := scanpopup.NewScanPopup(
 		conf,
-		term,
+		term, // query
 		dictmgr.SearchModeStartWith,
-		nil,
+		nil, // onCloseEvent
 		app,
 	)
 	p.Run(nil, app.icon) // on center of primary screen

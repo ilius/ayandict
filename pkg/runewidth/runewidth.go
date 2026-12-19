@@ -124,7 +124,11 @@ func (c *Condition) RuneWidth(r rune) int {
 			return 1
 		case inTable(r, narrow):
 			return 1
-		case inTables(r, nonprint, combining):
+		case inTables(
+			r,
+			nonprint,  // ts
+			combining, // ts
+		):
 			return 0
 		case inTable(r, doublewidth):
 			return 2
@@ -133,13 +137,26 @@ func (c *Condition) RuneWidth(r rune) int {
 		}
 	} else {
 		switch {
-		case inTables(r, nonprint, combining):
+		case inTables(
+			r,
+			nonprint,  // ts
+			combining, // ts
+		):
 			return 0
 		case inTable(r, narrow):
 			return 1
-		case inTables(r, ambiguous, doublewidth):
+		case inTables(
+			r,
+			ambiguous,   // ts
+			doublewidth, // ts
+		):
 			return 2
-		case !c.StrictEmojiNeutral && inTables(r, ambiguous, emoji, narrow):
+		case !c.StrictEmojiNeutral && inTables(
+			r,
+			ambiguous, // ts
+			emoji,     // ts
+			narrow,    // ts
+		):
 			return 2
 		default:
 			return 1

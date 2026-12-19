@@ -142,8 +142,14 @@ func parseFrameHeader(header []byte) *frame {
 	return &frame{
 		bitRate:    bitRate,
 		sampleRate: sampleRate,
-		frameSize:  frameSize(sample, layer, bitRate, sampleRate, int(paddingBit)),
-		sample:     sample,
+		frameSize: frameSize(
+			sample, // samples
+			layer,
+			bitRate,
+			sampleRate,
+			int(paddingBit),
+		),
+		sample: sample,
 	}
 }
 

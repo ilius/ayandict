@@ -255,7 +255,11 @@ func TestSamples(t *testing.T) {
 			tr := NewTransformer(DefaultConfig())
 			got := tr.TransformByInnerString(tc.inner)
 			if got != tc.expected {
-				t.Errorf("got:\n%s\nwant:\n%s", got, tc.expected)
+				t.Errorf(
+					"got:\n%s\nwant:\n%s", // format
+					got,                   // args
+					tc.expected,           // args
+				)
 			}
 		})
 	}
@@ -271,7 +275,11 @@ func TestWhitespace(t *testing.T) {
 		`<br/> def <span class="abr"><font color="green"><i>m</i>` +
 		`</font></span> text</div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	got = tr.TransformByInnerString(
@@ -281,7 +289,11 @@ func TestWhitespace(t *testing.T) {
 		`See: <a class="kref" href="entry://asymmetrical%20digital%20subscriber%20line">` +
 		`asymmetrical digital subscriber line</a></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 }
 
@@ -292,7 +304,11 @@ func TestConfigOptions(t *testing.T) {
 	want := `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div class="example" style="padding: 25px 0px;">example</div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	conf = DefaultConfig()
@@ -301,7 +317,11 @@ func TestConfigOptions(t *testing.T) {
 	want = `<div class="article"><div class="k"><b>x</b></div>` +
 		`/<font color="blue">wɜːd</font>/<br/></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	conf = DefaultConfig()
@@ -309,7 +329,11 @@ func TestConfigOptions(t *testing.T) {
 	got = NewTransformer(conf).TransformByInnerString("<k>x</k><tr>wɜːd</tr>")
 	want = `<div class="article"><div class="k"><b>x</b></div>/wɜːd/<br/></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	conf = DefaultConfig()
@@ -319,7 +343,11 @@ func TestConfigOptions(t *testing.T) {
 		`<span class="pos"><font color="red"><i>noun</i></font></span>` +
 		`<font color="red">text</font></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	conf = DefaultConfig()
@@ -336,7 +364,11 @@ func TestConfigOptions(t *testing.T) {
 		`padding-left:3px;padding-right:3px;border-radius:0.5ex;">` +
 		`[abbr]</span></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	conf = DefaultConfig()
@@ -353,7 +385,11 @@ func TestConfigOptions(t *testing.T) {
 		`padding-left:3px;padding-right:3px;border-radius:0.5ex;">` +
 		`[abbr]</span></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 }
 
@@ -363,7 +399,11 @@ func TestAutoRTL(t *testing.T) {
 	want := `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div lang="fa" dir="rtl">سلام</div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	for _, tc := range []struct {
@@ -379,7 +419,11 @@ func TestAutoRTL(t *testing.T) {
 			`<k>x</k><def xml:lang="` + tc.lang + `">text</def>`,
 		)
 		if !contains(got, ` lang="`+tc.lang+`" dir="`+tc.dir+`"`) {
-			t.Errorf("lang %q: got %s", tc.lang, got)
+			t.Errorf(
+				"lang %q: got %s", // format
+				tc.lang,           // args
+				got,               // args
+			)
 		}
 	}
 
@@ -389,7 +433,11 @@ func TestAutoRTL(t *testing.T) {
 	want = `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div lang="fa">سلام</div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	got = tr.TransformByInnerString(
@@ -399,28 +447,44 @@ func TestAutoRTL(t *testing.T) {
 		`<ul lang="fa" dir="rtl"><li lang="fa" dir="rtl">a</li>` +
 		`<li lang="en" dir="ltr">b</li></ul></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	got = tr.TransformByInnerString(`<k>x</k><def><div dir="rtl">سلام</div></def>`)
 	want = `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div><div dir="rtl">سلام</div></div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	got = tr.TransformByInnerString(`<k>x</k><def><div lang="fa">سلام</div></def>`)
 	want = `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div><div lang="fa" dir="rtl">سلام</div></div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	got = tr.TransformByInnerString(`<k>x</k><def><div xml:lang="en" dir="rtl">a</div></def>`)
 	want = `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div><div lang="en" dir="rtl">a</div></div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 
 	got = tr.TransformByInnerString(
@@ -429,7 +493,11 @@ func TestAutoRTL(t *testing.T) {
 	want = `<div class="article"><div class="k"><b>x</b></div>` +
 		`<div><div dir="rtl"><ul><li>a</li><li>b</li></ul></div></div></div>`
 	if got != want {
-		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+		t.Errorf(
+			"got:\n%s\nwant:\n%s", // format
+			got,                   // args
+			want,                  // args
+		)
 	}
 }
 
@@ -437,7 +505,11 @@ func TestBadInner(t *testing.T) {
 	tr := NewTransformer(DefaultConfig())
 	inner := "<k>broken</k"
 	if got := tr.TransformByInnerString(inner); got != inner {
-		t.Errorf("got %q, want %q", got, inner)
+		t.Errorf(
+			"got %q, want %q", // format
+			got,               // args
+			inner,             // args
+		)
 	}
 }
 

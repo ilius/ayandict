@@ -60,7 +60,11 @@ func NewDictManager(
 ) *DictManager {
 	window := qt.NewQDialog(parent)
 	window.SetWindowTitle("Dictionaries")
-	qtutils.SetWinSize(window.QWidget, 900, 800)
+	qtutils.SetWinSize(
+		window.QWidget,
+		900, // width
+		800, // height
+	)
 
 	infoMap := makeDictInfoMap(dicts.DictList)
 
@@ -123,7 +127,11 @@ func (dm *DictManager) setItem(
 	} else {
 		enabledItem.SetCheckState(qt.Checked)
 	}
-	table.SetItem(index, dm_col_enable, enabledItem)
+	table.SetItem(
+		index,         // row
+		dm_col_enable, // column
+		enabledItem,
+	)
 
 	headerItem := qt.NewQTableWidgetItem()
 	if ds.HideTermsHeader {
@@ -131,13 +139,21 @@ func (dm *DictManager) setItem(
 	} else {
 		headerItem.SetCheckState(qt.Checked)
 	}
-	table.SetItem(index, dm_col_header, headerItem)
+	table.SetItem(
+		index,         // row
+		dm_col_header, // column
+		headerItem,
+	)
 
 	symbolItem := dm.newItem(ds.Symbol)
 	symbolItem.SetFlags(qt.ItemIsEnabled |
 		qt.ItemIsSelectable |
 		qt.ItemIsEditable)
-	table.SetItem(index, dm_col_symbol, symbolItem)
+	table.SetItem(
+		index,         // row
+		dm_col_symbol, // column
+		symbolItem,
+	)
 
 	entries, err := info.EntryCount()
 	if err != nil {
@@ -145,12 +161,17 @@ func (dm *DictManager) setItem(
 		return
 	}
 	table.SetItem(
-		index, dm_col_entries,
+		index,          // row
+		dm_col_entries, // column
 		dm.newItem(strconv.FormatInt(int64(entries), 10)),
 	)
 	nameItem := dm.newItem(dictName)
 	nameItem.SetData(int(qt.UserRole), qt.NewQVariant14(dictKey))
-	table.SetItem(index, dm_col_dictName, nameItem)
+	table.SetItem(
+		index,           // row
+		dm_col_dictName, // column
+		nameItem,
+	)
 }
 
 func (dm *DictManager) toolbarUp() {
@@ -163,8 +184,16 @@ func (dm *DictManager) toolbarUp() {
 	for col := range columns {
 		item1 := table.TakeItem(row, col)
 		item2 := table.TakeItem(row-1, col)
-		table.SetItem(row-1, col, item1)
-		table.SetItem(row, col, item2)
+		table.SetItem(
+			row-1,
+			col, // column
+			item1,
+		)
+		table.SetItem(
+			row,
+			col, // column
+			item2,
+		)
 	}
 	table.SetCurrentCell(row-1, table.CurrentColumn())
 }
@@ -178,8 +207,16 @@ func (dm *DictManager) toolbarDown() {
 	for col := range columns {
 		item1 := table.TakeItem(row, col)
 		item2 := table.TakeItem(row+1, col)
-		table.SetItem(row+1, col, item1)
-		table.SetItem(row, col, item2)
+		table.SetItem(
+			row+1,
+			col, // column
+			item1,
+		)
+		table.SetItem(
+			row,
+			col, // column
+			item2,
+		)
 	}
 	table.SetCurrentCell(row+1, table.CurrentColumn())
 }
@@ -309,8 +346,16 @@ func (dm *DictManager) prepareWidgets() {
 	})
 
 	mainVBox := qt.NewQVBoxLayout2()
-	mainVBox.AddWidget3(table.QWidget, 3, 0)
-	mainVBox.AddWidget3(extraOptionsWidget, 1, 0)
+	mainVBox.AddWidget3(
+		table.QWidget,
+		3, // stretch
+		0, // alignment
+	)
+	mainVBox.AddWidget3(
+		extraOptionsWidget,
+		1, // stretch
+		0, // alignment
+	)
 
 	mainHBox := qt.NewQHBoxLayout2()
 	mainHBox.AddLayout2(mainVBox.Layout(), 1)
@@ -319,7 +364,12 @@ func (dm *DictManager) prepareWidgets() {
 	toolbarVBox := qt.NewQVBoxLayout2()
 	toolbarVBox.AddSpacing(80)
 	toolbarVBox.AddWidget(toolbar.QWidget)
-	toolbarVBox.SetContentsMargins(0, 0, 0, 0)
+	toolbarVBox.SetContentsMargins(
+		0, // left
+		0, // top
+		0, // right
+		0, // bottom
+	)
 
 	mainHBox.AddLayout(toolbarVBox.Layout())
 	toolbar.SetOrientation(qt.Vertical)
@@ -329,37 +379,61 @@ func (dm *DictManager) prepareWidgets() {
 	toolbar.SetIconSize(qt.NewQSize2(48, 48))
 
 	{
-		icon := style.StandardIcon(qt.QStyle__SP_ArrowUp, tbOpt.QStyleOption, nil)
+		icon := style.StandardIcon(
+			qt.QStyle__SP_ArrowUp, // standardIcon
+			tbOpt.QStyleOption,
+			nil, // widget
+		)
 		action := toolbar.AddAction2(icon, "Up")
 		action.OnTriggered(dm.toolbarUp)
 	}
 	_ = toolbar.AddSeparator()
 	{
-		icon := style.StandardIcon(qt.QStyle__SP_ArrowDown, tbOpt.QStyleOption, nil)
+		icon := style.StandardIcon(
+			qt.QStyle__SP_ArrowDown, // standardIcon
+			tbOpt.QStyleOption,
+			nil, // widget
+		)
 		action := toolbar.AddAction2(icon, "Down")
 		action.OnTriggered(dm.toolbarDown)
 	}
 	_ = toolbar.AddSeparator()
 	{
-		icon := style.StandardIcon(qt.QStyle__SP_FileIcon, tbOpt.QStyleOption, nil)
+		icon := style.StandardIcon(
+			qt.QStyle__SP_FileIcon, // standardIcon
+			tbOpt.QStyleOption,
+			nil, // widget
+		)
 		action := toolbar.AddAction2(icon, "Open Info File")
 		action.OnTriggered(dm.openInfoFile)
 	}
 	_ = toolbar.AddSeparator()
 	{
-		icon := style.StandardIcon(qt.QStyle__SP_DirOpenIcon, tbOpt.QStyleOption, nil)
+		icon := style.StandardIcon(
+			qt.QStyle__SP_DirOpenIcon, // standardIcon
+			tbOpt.QStyleOption,
+			nil, // widget
+		)
 		action := toolbar.AddAction2(icon, "Open Directories")
 		action.OnTriggered(dm.openFolder)
 	}
 	_ = toolbar.AddSeparator()
 	{
-		icon := style.StandardIcon(qt.QStyle__SP_BrowserReload, tbOpt.QStyleOption, nil)
+		icon := style.StandardIcon(
+			qt.QStyle__SP_BrowserReload, // standardIcon
+			tbOpt.QStyleOption,
+			nil, // widget
+		)
 		action := toolbar.AddAction2(icon, "Reload Dictionaries")
 		action.OnTriggered(dm.reloadDictsClicked)
 	}
 	_ = toolbar.AddSeparator()
 	{
-		icon := style.StandardIcon(qt.QStyle__SP_DialogCloseButton, tbOpt.QStyleOption, nil)
+		icon := style.StandardIcon(
+			qt.QStyle__SP_DialogCloseButton, // standardIcon
+			tbOpt.QStyleOption,
+			nil, // widget
+		)
 		action := toolbar.AddAction2(icon, "Close All Dictionaries")
 		action.OnTriggered(dictmgr.CloseDicts)
 	}

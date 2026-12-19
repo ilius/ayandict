@@ -10,9 +10,9 @@ import (
 
 func loadingDictsPopup(conf *config.Config) *qt.QLabel {
 	popup := qt.NewQLabel6(
-		`<span style="font-size:xx-large;">Loading dictionaries</span>`,
-		nil,
-		qt.SplashScreen,
+		`<span style="font-size:xx-large;">Loading dictionaries</span>`, // text
+		nil,             // parent
+		qt.SplashScreen, // f
 	)
 	// Qt__SplashScreen makes it centered on screen
 	popup.SetFrameStyle(int(qt.QFrame__Raised | qt.QFrame__Shadow(qt.QFrame__Panel)))

@@ -9,25 +9,123 @@ func Test_joinWithMaxLen(t *testing.T) {
 	test := func(maxLen int, sep string, out string, strs ...string) {
 		actual, usedCount := joinWithMaxLen(strs, sep, maxLen)
 		if actual != out {
-			t.Fatalf("expected %#v, actual %#v", out, actual)
+			t.Fatalf(
+				"expected %#v, actual %#v", // format
+				out,                        // args
+				actual,                     // args
+			)
 		}
 		if strings.Join(strs[:usedCount], sep) != out {
 			t.Fatalf("bad usedStrs with %d items", usedCount)
 		}
 	}
-	test(0, "|", "a", "a")
-	test(20, "|", "a", "a")
-	test(20, " | ", "a", "a")
-	test(20, " | ", "a | b", "a", "b")
-	test(1, " | ", "a", "a", "b")
-	test(2, " | ", "a", "a", "b")
-	test(3, " | ", "a", "a", "b")
-	test(4, " | ", "a", "a", "b")
-	test(5, " | ", "a | b", "a", "b")
-	test(5, " | ", "a | b", "a", "b", "c")
-	test(5, " | ", "a | b", "a", "b", "c", "d")
-	test(6, " | ", "a | b", "a", "b", "c")
-	test(7, " | ", "a | b", "a", "b", "c")
-	test(8, " | ", "a | b", "a", "b", "c")
-	test(9, " | ", "a | b | c", "a", "b", "c")
+	test(
+		0,   // maxLen
+		"|", // sep
+		"a", // out
+		"a", // strs
+	)
+	test(
+		20,  // maxLen
+		"|", // sep
+		"a", // out
+		"a", // strs
+	)
+	test(
+		20,    // maxLen
+		" | ", // sep
+		"a",   // out
+		"a",   // strs
+	)
+	test(
+		20,      // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+	)
+	test(
+		1,     // maxLen
+		" | ", // sep
+		"a",   // out
+		"a",   // strs
+		"b",   // strs
+	)
+	test(
+		2,     // maxLen
+		" | ", // sep
+		"a",   // out
+		"a",   // strs
+		"b",   // strs
+	)
+	test(
+		3,     // maxLen
+		" | ", // sep
+		"a",   // out
+		"a",   // strs
+		"b",   // strs
+	)
+	test(
+		4,     // maxLen
+		" | ", // sep
+		"a",   // out
+		"a",   // strs
+		"b",   // strs
+	)
+	test(
+		5,       // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+	)
+	test(
+		5,       // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+		"c",     // strs
+	)
+	test(
+		5,       // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+		"c",     // strs
+		"d",     // strs
+	)
+	test(
+		6,       // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+		"c",     // strs
+	)
+	test(
+		7,       // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+		"c",     // strs
+	)
+	test(
+		8,       // maxLen
+		" | ",   // sep
+		"a | b", // out
+		"a",     // strs
+		"b",     // strs
+		"c",     // strs
+	)
+	test(
+		9,           // maxLen
+		" | ",       // sep
+		"a | b | c", // out
+		"a",         // strs
+		"b",         // strs
+		"c",         // strs
+	)
 }

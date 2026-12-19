@@ -60,7 +60,11 @@ func printStruct(typ reflect.Type, val reflect.Value, keyPrefix string) {
 		)
 		fieldType := field.Type
 		if fieldType.Kind() == reflect.Struct {
-			printStruct(fieldType, fieldVal, key+".")
+			printStruct(
+				fieldType,
+				fieldVal,
+				key+".", // keyPrefix
+			)
 		}
 	}
 }
@@ -69,7 +73,11 @@ func printAll() {
 	conf := config.Default()
 	typ := reflect.TypeFor[config.Config]()
 	val := reflect.ValueOf(conf).Elem()
-	printStruct(typ, val, "")
+	printStruct(
+		typ,
+		val,
+		"", // keyPrefix
+	)
 }
 
 type ConfigStructSpec struct {

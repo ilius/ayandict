@@ -87,27 +87,27 @@ func getButtonColors(button *qt.QWidget, activeHue int) (*qt.QColor, *qt.QColor)
 	inactive := qt.NewQColor()
 	if bg.Value() < 130 { // dark BG
 		active.SetHsv(
-			activeHue,
-			110,
-			255-bg.Value()/6,
+			activeHue,        // hue
+			110,              // saturation
+			255-bg.Value()/6, // value
 		)
 		inactive.SetHsv(
-			0,
-			0,
-			fg.Value()*94/100,
+			0,                 // hue
+			0,                 // saturation
+			fg.Value()*94/100, // value
 		)
 		return active, inactive
 	}
 	// light BG
 	active.SetHsv(
-		activeHue,
-		100,
-		bg.Value()*3/4,
+		activeHue,      // hue
+		100,            // saturation
+		bg.Value()*3/4, // value
 	)
 	inactive.SetHsv(
-		0,
-		0,
-		bg.Value()/2,
+		0,            // hue
+		0,            // saturation
+		bg.Value()/2, // value
 	)
 	return active, inactive
 }

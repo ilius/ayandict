@@ -116,10 +116,18 @@ func (view *FrequencyTable) moveUp(key string) int {
 }
 
 func (view *FrequencyTable) setItemForKey(index int, key string) {
-	view.SetItem(index, 0, view.newItem(key))
-	view.SetItem(index, 1, view.newItem(
-		strconv.FormatInt(int64(view.Counts[key]), 10),
-	))
+	view.SetItem(
+		index, // row
+		0,     // column
+		view.newItem(key),
+	)
+	view.SetItem(
+		index, // row
+		1,     // column
+		view.newItem(
+			strconv.FormatInt(int64(view.Counts[key]), 10),
+		),
+	)
 }
 
 func (view *FrequencyTable) Add(key string, plus int) {

@@ -77,14 +77,29 @@ func TestParse(t *testing.T) {
 	for _, tc := range tests {
 		got, err := Parse(tc.input)
 		if err != nil {
-			t.Fatalf("Parse(%q) error: %v", tc.input, err)
+			t.Fatalf(
+				"Parse(%q) error: %v", // format
+				tc.input,              // args
+				err,                   // args
+			)
 		}
 		if len(got) != len(tc.want) {
-			t.Fatalf("Parse(%q) = %#v, want %#v", tc.input, got, tc.want)
+			t.Fatalf(
+				"Parse(%q) = %#v, want %#v", // format
+				tc.input,                    // args
+				got,                         // args
+				tc.want,                     // args
+			)
 		}
 		for i := range got {
 			if got[i] != tc.want[i] {
-				t.Fatalf("Parse(%q)[%d] = %#v, want %#v", tc.input, i, got[i], tc.want[i])
+				t.Fatalf(
+					"Parse(%q)[%d] = %#v, want %#v", // format
+					tc.input,                        // args
+					i,                               // args
+					got[i],                          // args
+					tc.want[i],                      // args
+				)
 			}
 		}
 	}

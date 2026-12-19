@@ -7,7 +7,11 @@ import (
 	qt "github.com/mappu/miqt/qt6"
 )
 
-var stdLogger = log.New(os.Stderr, "", log.LstdFlags)
+var stdLogger = log.New(
+	os.Stderr, // out
+	"",        // prefix
+	log.LstdFlags,
+)
 
 func showErrorMessage(msg string) {
 	defer func() {

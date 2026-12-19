@@ -24,8 +24,14 @@ func TestWordLinkTerm(t *testing.T) {
 	for _, test := range tests {
 		term, ok := WordLinkTerm(test.url)
 		if term != test.term || ok != test.ok {
-			t.Errorf("WordLinkTerm(%q) = (%q, %v), want (%q, %v)",
-				test.url, term, ok, test.term, test.ok)
+			t.Errorf(
+				"WordLinkTerm(%q) = (%q, %v), want (%q, %v)", // format
+				test.url,  // args
+				term,      // args
+				ok,        // args
+				test.term, // args
+				test.ok,   // args
+			)
 		}
 	}
 }
@@ -76,7 +82,12 @@ func TestHrefWordLinkSub(t *testing.T) {
 	for _, test := range tests {
 		got := hrefWordLinkRE.ReplaceAllStringFunc(test.in, p.hrefWordLinkSub)
 		if got != test.out {
-			t.Errorf("in=%q got=%q want=%q", test.in, got, test.out)
+			t.Errorf(
+				"in=%q got=%q want=%q", // format
+				test.in,                // args
+				got,                    // args
+				test.out,               // args
+			)
 		}
 	}
 }

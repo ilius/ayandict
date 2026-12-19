@@ -12,7 +12,12 @@ import (
 func TestKnown(t *testing.T) {
 	for _, s := range testAtomList {
 		if atom := Lookup([]byte(s)); atom.String() != s {
-			t.Errorf("Lookup(%q) = %#x (%q)", s, uint32(atom), atom.String())
+			t.Errorf(
+				"Lookup(%q) = %#x (%q)", // format
+				s,                       // args
+				uint32(atom),            // args
+				atom.String(),           // args
+			)
 		}
 	}
 }
@@ -24,7 +29,12 @@ func TestHits(t *testing.T) {
 		}
 		got := Lookup([]byte(a.String()))
 		if got != a {
-			t.Errorf("Lookup(%q) = %#x, want %#x", a.String(), uint32(got), uint32(a))
+			t.Errorf(
+				"Lookup(%q) = %#x, want %#x", // format
+				a.String(),                   // args
+				uint32(got),                  // args
+				uint32(a),                    // args
+			)
 		}
 	}
 }
@@ -60,7 +70,11 @@ func TestMisses(t *testing.T) {
 	for _, tc := range testCases {
 		got := Lookup([]byte(tc))
 		if got != 0 {
-			t.Errorf("Lookup(%q): got %d, want 0", tc, got)
+			t.Errorf(
+				"Lookup(%q): got %d, want 0", // format
+				tc,                           // args
+				got,                          // args
+			)
 		}
 	}
 }
@@ -73,16 +87,36 @@ func TestForeignObject(t *testing.T) {
 		sfO = "foreignObject"
 	)
 	if got := Lookup([]byte(sfo)); got != afo {
-		t.Errorf("Lookup(%q): got %#v, want %#v", sfo, got, afo)
+		t.Errorf(
+			"Lookup(%q): got %#v, want %#v", // format
+			sfo,                             // args
+			got,                             // args
+			afo,                             // args
+		)
 	}
 	if got := Lookup([]byte(sfO)); got != afO {
-		t.Errorf("Lookup(%q): got %#v, want %#v", sfO, got, afO)
+		t.Errorf(
+			"Lookup(%q): got %#v, want %#v", // format
+			sfO,                             // args
+			got,                             // args
+			afO,                             // args
+		)
 	}
 	if got := afo.String(); got != sfo {
-		t.Errorf("Atom(%#v).String(): got %q, want %q", afo, got, sfo)
+		t.Errorf(
+			"Atom(%#v).String(): got %q, want %q", // format
+			afo,                                   // args
+			got,                                   // args
+			sfo,                                   // args
+		)
 	}
 	if got := afO.String(); got != sfO {
-		t.Errorf("Atom(%#v).String(): got %q, want %q", afO, got, sfO)
+		t.Errorf(
+			"Atom(%#v).String(): got %q, want %q", // format
+			afO,                                   // args
+			got,                                   // args
+			sfO,                                   // args
+		)
 	}
 }
 
