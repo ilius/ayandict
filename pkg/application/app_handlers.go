@@ -206,6 +206,7 @@ func (app *Application) clearHistoryClicked() {
 
 func (app *Application) dictsButtonClicked() {
 	if app.runDictManager() {
+		app.lastQuery = ""
 		app.onQuery(app.entry.Text())
 	}
 }
