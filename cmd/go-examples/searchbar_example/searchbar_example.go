@@ -105,13 +105,15 @@ func (view *SearchableQTextBrowser) clearHighlights() {
 		cc.Cursor.ClearSelection()
 	}
 	activeCursor := view.Browser.TextCursor()
-	if !activeCursor.IsNull() {
+	if !activeCursor.IsNull() && activeCursor.HasSelection() {
 		activeCursor.ClearSelection()
+		view.Browser.SetTextCursor(activeCursor)
 	}
 	view.lastFormats = nil
 }
 
 func (view *SearchableQTextBrowser) highlightAll(query string) {
+	activeCursor := view.Browser.TextCursor()
 	view.clearHighlights()
 	if query == "" {
 		return
@@ -132,9 +134,6 @@ func (view *SearchableQTextBrowser) highlightAll(query string) {
 	formatCurrent.SetForeground(qt.NewQBrush3(currentFg))
 	formatCurrent.SetFontWeight(int(qt.QFont__Bold))
 
-	// Apply new highlights
-	activeCursor := view.Browser.TextCursor()
-
 	cursors := view.findAll(query)
 	lastFormats := []CursorAndCharFormat{}
 	for _, cursor := range cursors {
@@ -143,7 +142,18 @@ func (view *SearchableQTextBrowser) highlightAll(query string) {
 			Format: cursor.CharFormat(),
 		})
 	}
-	if !activeCursor.IsNull() {
+	currentMatch := false
+	if !activeCursor.IsNull() && activeCursor.HasSelection() {
+		start := activeCursor.SelectionStart()
+		end := activeCursor.SelectionEnd()
+		for _, cursor := range cursors {
+			if cursor.SelectionStart() == start && cursor.SelectionEnd() == end {
+				currentMatch = true
+				break
+			}
+		}
+	}
+	if currentMatch {
 		lastFormats = append(lastFormats, CursorAndCharFormat{
 			Cursor: activeCursor,
 			Format: activeCursor.CharFormat(),
@@ -152,7 +162,8 @@ func (view *SearchableQTextBrowser) highlightAll(query string) {
 	for _, cursor := range cursors {
 		cursor.MergeCharFormat(formatAll)
 	}
-	if !activeCursor.IsNull() && activeCursor.HasSelection() {
+	if currentMatch {
+		view.Browser.SetTextCursor(activeCursor)
 		// Emphasize the current match
 		activeCursor.MergeCharFormat(formatCurrent)
 	}
