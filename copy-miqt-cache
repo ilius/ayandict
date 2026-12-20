@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+MIQT_VERSION_RE = re.compile(
+    r"miqt@(v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)"
+)
+
+
+def find_miqt_payloads(source_cache: Path) -> list[Path]:
+    result = subprocess.run(
+        [
+            "rg",
+            "-a",
+            "-l",
+            "-0",
+            r"github\.com/mappu/miqt|/miqt@|miqt/qt6|QApplication",
+            str(source_cache),
+            "--glob",
+            "*-d",
+        ],
+        stdout=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode not in (0, 1):
+        raise subprocess.CalledProcessError(result.returncode, result.args)
+    return [Path(os.fsdecode(name)) for name in result.stdout.split(b"\0") if name]
+
+
+def find_action_records(source_cache: Path, output_ids: set[str]) -> list[Path]:
+    records = []
+    for record in source_cache.glob("*/*-a"):
+        try:
+            fields = record.read_text().split()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if len(fields) >= 3 and fields[2] in output_ids:
+            records.append(record)
+    return records
+
+
+def find_miqt_versions(source_cache: Path) -> set[str]:
+    result = subprocess.run(
+        [
+            "rg",
+            "-a",
+            "-o",
+            "--no-filename",
+            r"miqt@v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?",
+            str(source_cache),
+            "--glob",
+            "*-d",
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    if result.returncode not in (0, 1):
+        raise subprocess.CalledProcessError(result.returncode, result.args)
+    versions = set()
+    for match in result.stdout.splitlines():
+        version_match = MIQT_VERSION_RE.fullmatch(match.strip())
+        if version_match:
+            versions.add(version_match.group(1))
+    return versions
+
+
+def version_key(version: str) -> tuple:
+    core, _, prerelease = version.removeprefix("v").partition("-")
+    core = core.split("+", 1)[0]
+    nums = tuple(int(part) for part in core.split("."))
+    if not prerelease:
+        return (nums, (1, ()))
+    prerelease = prerelease.split("+", 1)[0]
+    parts = tuple(
+        (0, int(part)) if part.isdigit() else (1, part)
+        for part in prerelease.split(".")
+    )
+    return (nums, (0, parts))
+
+
+def save_miqt_version(source_cache: Path, version_file: Path) -> None:
+    if not source_cache.is_dir():
+        return
+    versions = find_miqt_versions(source_cache)
+    if not versions:
+        return
+    version_file.parent.mkdir(parents=True, exist_ok=True)
+    version_file.write_text(f"{max(versions, key=version_key)}\n")
+
+
+def find_go_mod_miqt_version(go_mod: Path) -> str | None:
+    try:
+        content = go_mod.read_text()
+    except OSError:
+        return None
+    match = re.search(r"github\.com/mappu/miqt\s+(v\S+)", content)
+    if not match:
+        return None
+    return match.group(1)
+
+
+def check_saved_miqt_version(version_file: Path, go_mod: Path) -> None:
+    try:
+        saved_version = version_file.read_text().strip()
+    except OSError:
+        return
+    go_mod_version = find_go_mod_miqt_version(go_mod)
+    if not saved_version or not go_mod_version:
+        return
+    if version_key(saved_version) < version_key(go_mod_version):
+        print(
+            f"MiQt version in cache ({saved_version}) is older than go.mod "
+            f"({go_mod_version}); run ./build-dev first",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+
+def get_rsync_version() -> tuple[int, ...] | None:
+    try:
+        result = subprocess.run(
+            ["rsync", "--version"],
+            stdout=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    match = re.search(r"rsync\s+version\s+([0-9]+(?:\.[0-9]+)+)", result.stdout)
+    if not match:
+        return None
+    return tuple(int(x) for x in match.group(1).split("."))
+
+
+def seed_miqt_cache(source_cache: Path, build_cache: Path) -> None:
+    if source_cache == build_cache or not source_cache.is_dir():
+        return
+
+    payloads = find_miqt_payloads(source_cache)
+    output_ids = {payload.name.removesuffix("-d") for payload in payloads}
+    cache_files = payloads + find_action_records(source_cache, output_ids)
+    if not cache_files:
+        return
+
+    build_cache.mkdir(parents=True, exist_ok=True)
+    file_list = b"\0".join(
+        os.fsencode(path.relative_to(source_cache)) for path in cache_files
+    ) + b"\0"
+    print(f"Copying {len(cache_files)} MiQt cache files...", file=sys.stderr)
+    rsync_cmd = ["rsync", "-a"]
+    version = get_rsync_version()
+    if version and version >= (3, 1, 0):
+        rsync_cmd.extend(["--info=progress2", "--human-readable"])
+    rsync_cmd.extend(
+        [
+            "--from0",
+            "--files-from=-",
+            f"{source_cache}/",
+            f"{build_cache}/",
+        ]
+    )
+    subprocess.run(
+        rsync_cmd,
+        input=file_list,
+        check=True,
+    )
+
+
+def main() -> None:
+    project_dir = Path(__file__).parent
+    version_file = project_dir / ".cache/miqt-version"
+
+    check_saved_miqt_version(version_file, project_dir / "go.mod")
+
+    source_cache = Path(
+        subprocess.run(
+            ["go", "env", "GOCACHE"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    )
+    build_cache = project_dir / ".cache/go-build"
+
+    seed_miqt_cache(source_cache, build_cache)
+    save_miqt_version(source_cache, version_file)
+
+
+if __name__ == "__main__":
+    main()

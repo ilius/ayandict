@@ -1,3 +1,4 @@
+.cache
 *.drawio.png
 *.drawio.bkp
 .agent-go-*

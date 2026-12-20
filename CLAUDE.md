@@ -4,7 +4,11 @@
 
 - Do not automatically build or test the whole application. It pulls in MiQt, whose first build is long-running, CPU-intensive and RAM-intensive.
 - Build the complete application only when the user explicitly requests it.
-- When a Qt-related change needs a build, use `./build-agent`. This avoids an unnecessary MiQt rebuild by copying only existing MiQt artifacts into the sandbox-writable Go build cache before building.
+- For a full build, use `GOCACHE="$PWD/.cache/go-build" CGO_ENABLED=1 go build -o /tmp/ayandict-...`. Do not use `./build-dev`.
+- Run all `go build` and `go test` commands from the project directory; do not change directory.
+- Use `GOCACHE="$PWD/.cache/go-build"` for all `go` commands, especially `go build` and `go test`.
+- Never clean up `.cache/go-build` when done.
+- Do not automatically run `copy-miqt-cache`; that must be run by the user only.
 - Do not run `go test` on packages that have no `_test.go` files.
 - When asked to commit, never run `go fmt`, `gofmt` or `go test`.
 
