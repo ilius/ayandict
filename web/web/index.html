@@ -1,33 +1,68 @@
 <!doctype html>
-<html>
-	<meta charset="utf-8" />
-
+<html lang="en">
 	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
 		<title>AyanDict Web</title>
+		<script>
+			(function () {
+				try {
+					var theme = localStorage.getItem("ayandict.theme");
+					if (theme === "light" || theme === "dark") {
+						document.documentElement.dataset.theme = theme;
+					}
+				} catch (_) {}
+			})();
+		</script>
 		<link rel="stylesheet" type="text/css" href="web/style.css" />
-		<script
-			type="text/javascript"
-			src="web/brython@3.11.0/brython.min.js"
-		></script>
-		<script
-			type="text/javascript"
-			src="web/brython@3.11.0/brython_stdlib.js"
-		></script>
+		<script src="web/app.js" defer></script>
 	</head>
 
-	<body class="horizontal" onload="brython()">
-		<div id="lookup-container" class="vertical">
-			<div id="input-container" class="horizontal">
-				<input
-					id="lookup-input"
-					name="lookup-input"
-					placeholder="Lookup..."
-					type="search"
-					autocomplete="off"
-					autofocus
-				/>
-				<a id="random-link" href="#">⚅</a>
-				<select name="mode-input" id="mode-input">
+	<body
+		data-search-on-type="{{.Config.WebSearchOnType}}"
+		data-search-on-type-min-length="{{.Config.WebSearchOnTypeMinLength}}"
+		data-search-on-type-on-regex="{{.Config.WebSearchOnTypeOnRegex}}"
+	>
+		<aside id="lookup-container" aria-label="Dictionary lookup">
+			<div id="search-panel">
+				<div id="input-container">
+					<label class="sr-only" for="lookup-input">Look up a word</label>
+					<input
+						id="lookup-input"
+						name="lookup-input"
+						placeholder="Lookup..."
+						type="search"
+						autocomplete="off"
+						spellcheck="false"
+						autofocus
+					/>
+					<button
+						id="random-link"
+						type="button"
+						title="Random entry"
+						aria-label="Random entry"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<rect x="3" y="3" width="18" height="18" rx="4" />
+							<circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
+							<circle cx="16" cy="8" r="1" fill="currentColor" stroke="none" />
+							<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+							<circle cx="8" cy="16" r="1" fill="currentColor" stroke="none" />
+							<circle cx="16" cy="16" r="1" fill="currentColor" stroke="none" />
+						</svg>
+					</button>
+				</div>
+				<label class="sr-only" for="mode-input">Search mode</label>
+				<select name="mode-input" id="mode-input" title="Search mode">
 					<option value="fuzzy">Fuzzy</option>
 					<option value="startWith">Prefix</option>
 					<option value="regex">Regex</option>
@@ -36,173 +71,31 @@
 					<option value="soundex">Soundex</option>
 				</select>
 			</div>
-			<div id="result-list" style="overflow: auto; height: 100vh"></div>
-		</div>
-		<div id="content-container" class="vertical">
-			<div id="content-header" class="horizontal">
+			<div id="status" role="status" aria-live="polite"></div>
+			<div id="result-list" aria-label="Search results"></div>
+		</aside>
+
+		<main id="content-container">
+			<header id="content-header">
 				<span id="header-label"></span>
-			</div>
-			<div
-				id="content"
-				name="content"
-				class="vertical"
-				style="overflow: auto; height: 100vh"
-			></div>
+				<button
+					id="theme-toggle"
+					type="button"
+					aria-label="Switch to dark theme"
+					title="Switch to dark theme"
+				>
+					Dark
+				</button>
+			</header>
+			<div id="content" name="content" tabindex="-1"></div>
 			{{if .Config.WebShowPoweredBy}}
 			<div id="powered-by">
 				Powered by
 				<a href="https://github.com/ilius/ayandict">AyanDict</a>,
 				<a href="https://go.dev/">Go</a>
-				and <a href="https://brython.info/">Brython</a>
+				and <a href="https://developer.mozilla.org/docs/Web/JavaScript">JavaScript</a>
 			</div>
 			{{end}}
-		</div>
-		<script type="text/javascript">
-			function playAudioA(a) {
-				var audio = new Audio(a.href);
-				audio.play();
-			}
-		</script>
-		<script type="text/python">
-			from browser import document, html, ajax, alert
-
-
-			input = document["lookup-input"]
-			modeInput = document["mode-input"]
-			resultListElem = document["result-list"]
-			content = document["content"]
-			headerLabel = document["header-label"]
-
-			def is_word_link(target):
-				if "://" not in target:
-					return True
-				if target.startswith("bword://"):
-					return True
-				return False
-
-
-			def fix_content_links():
-				for a in content.select('a'):
-					target = a.attrs.get("href")
-					if not target:
-						continue
-					if target.endswith((".mp3", ".wav", ".ogg")):
-						a.attrs["onclick"] = "playAudioA(this); return false"
-						continue
-					# browsers don't play spx!
-					if not is_word_link(target):
-						continue
-					a.attrs["dict_target"] = target
-					a.attrs["href"] = "#"
-					a.bind("click", on_word_link_click)
-
-
-			def show_result_content(result):
-				headerLabel.html = result["header_html"]
-				content.html = "<br/>".join(result["definitionsHTML"])
-				fix_content_links()
-
-
-			def add_result_list_item(result, ul):
-				a = html.A(href="#", **{"class": "result-list-item"})
-				a.bind("click", lambda event, result=result: show_result_content(result))
-				a <= html.DIV(html.STRONG(" | ".join(result["terms"])))
-				a <= html.SMALL(result["dictName"])
-				ul <= html.LI(a)
-
-
-			def on_query_result(res):
-				# res is an Ajax object
-				results = res.json
-				if isinstance(results, dict):
-					alert(results.get("error") or "bad results = " + str(results))
-					return
-				resultListElem.clear()
-				ul = html.UL()
-				for index, result in enumerate(results):
-					add_result_list_item(result, ul)
-					if index == 0:
-						show_result_content(result)
-				resultListElem <= ul
-
-
-			def clear_results():
-				resultListElem.clear()
-				headerLabel.clear()
-				content.clear()
-
-
-			def on_lookup_input_keypress(event):
-				if event.key != "Enter":
-					return
-				query = input.value
-				if not query:
-					clear_results()
-					return
-				ajax.post(
-					"/api/query?query=" + query + "&mode=" +  modeInput.value,
-					cache=False,
-					oncomplete=on_query_result,
-				)
-
-			def on_lookup_input_input(event):
-				query = input.value
-				if not query:
-					clear_results()
-					return
-				if len(query) < {{.Config.WebSearchOnTypeMinLength}}:
-					return
-				mode = modeInput.value
-				{{if not .Config.WebSearchOnTypeOnRegex}}
-				if mode == "regex":
-					return
-				{{end}}
-				ajax.post(
-					"/api/query?query=" + query + "&mode=" + mode,
-					cache=False,
-					oncomplete=on_query_result,
-				)
-
-			def on_word_link_click(event):
-				event.preventDefault()
-				a = event.target
-				target = a.attrs.get("dict_target")
-				if not target:
-					return
-				if target.startswith("bword://"):
-					target = target[8:]
-				input.value = target
-				ajax.post(
-					"/api/query?query=" + target + "&mode=" +  modeInput.value + "&limit=1",
-					cache=False,
-					oncomplete=on_query_result,
-				)
-
-
-			def on_random_result(res):
-				result = res.json
-				input.value = result["terms"][0]
-				resultListElem.clear()
-				ul = html.UL()
-				add_result_list_item(result, ul)
-				resultListElem <= ul
-				show_result_content(result)
-
-
-			def on_random_click(event):
-				ajax.post(
-					"/api/random",
-					cache=False,
-					oncomplete=on_random_result,
-				)
-
-			modeInput.bind("change", on_lookup_input_input)
-
-			input.bind("keypress", on_lookup_input_keypress)
-			{{if .Config.WebSearchOnType}}
-			input.bind("input", on_lookup_input_input)
-			{{end}}
-			document["random-link"].bind("click", on_random_click)
-		</script>
+		</main>
 	</body>
 </html>

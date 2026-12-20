@@ -2,5 +2,5 @@ package web
 
 import "embed"
 
-//go:embed web/*.html web/*.css web/*.png web/brython@*/*.js
+//go:embed web/*.html web/*.css web/*.js web/*.png
 var FS embed.FS

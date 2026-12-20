@@ -96,11 +96,81 @@ func TestNewServerUsesPassedConfig(t *testing.T) {
 		)
 	}
 	body := recorder.Body.String()
-	if !strings.Contains(body, "if len(query) < 73:") {
+	if !strings.Contains(body, `data-search-on-type-min-length="73"`) {
 		t.Error("response does not contain the passed search-on-type minimum length")
 	}
 	if strings.Contains(body, "Powered by") {
 		t.Error("response contains Powered by footer disabled in the passed config")
+	}
+}
+
+func TestWebStaticHandler(t *testing.T) {
+	handler := newWebStaticHandler()
+
+	request := httptest.NewRequest(
+		http.MethodGet,
+		"/web/style.css", // target
+		nil,              // body
+	)
+	request.Header.Set("Accept-Encoding", "gzip")
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("unexpected status: %d", recorder.Code)
+	}
+	if got := recorder.Header().Get("Content-Encoding"); got != "gzip" {
+		t.Fatalf("unexpected Content-Encoding: %q", got)
+	}
+	etag := recorder.Header().Get("ETag")
+	if etag == "" {
+		t.Fatal("missing ETag")
+	}
+	if got := recorder.Header().Get("Cache-Control"); got != "no-cache" {
+		t.Fatalf("unexpected Cache-Control: %q", got)
+	}
+	if got := recorder.Header().Get("Vary"); got != "Accept-Encoding" {
+		t.Fatalf("unexpected Vary: %q", got)
+	}
+
+	cachedRequest := httptest.NewRequest(
+		http.MethodGet,
+		"/web/style.css", // target
+		nil,              // body
+	)
+	cachedRequest.Header.Set("Accept-Encoding", "gzip")
+	cachedRequest.Header.Set("If-None-Match", etag)
+	cachedRecorder := httptest.NewRecorder()
+	handler.ServeHTTP(cachedRecorder, cachedRequest)
+	if cachedRecorder.Code != http.StatusNotModified {
+		t.Fatalf("unexpected cached status: %d", cachedRecorder.Code)
+	}
+
+	plainRequest := httptest.NewRequest(
+		http.MethodGet,
+		"/web/style.css", // target
+		nil,              // body
+	)
+	plainRecorder := httptest.NewRecorder()
+	handler.ServeHTTP(plainRecorder, plainRequest)
+	if plainRecorder.Code != http.StatusOK {
+		t.Fatalf("unexpected plain status: %d", plainRecorder.Code)
+	}
+	if got := plainRecorder.Header().Get("Content-Encoding"); got != "" {
+		t.Fatalf("unexpected Content-Encoding: %q", got)
+	}
+	if plainRecorder.Body.Len() == 0 {
+		t.Fatal("empty plain response body")
+	}
+
+	missingRequest := httptest.NewRequest(
+		http.MethodGet,
+		"/web/missing.css", // target
+		nil,                // body
+	)
+	missingRecorder := httptest.NewRecorder()
+	handler.ServeHTTP(missingRecorder, missingRequest)
+	if missingRecorder.Code != http.StatusNotFound {
+		t.Fatalf("unexpected missing status: %d", missingRecorder.Code)
 	}
 }
 

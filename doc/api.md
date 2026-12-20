@@ -55,7 +55,7 @@ Available when `web_enable = true`. Serves the web interface HTML page.
 
 #### `GET /web/<path>`
 
-Available when `web_enable = true`. Serves embedded static web assets (CSS, JavaScript, images).
+Available when `web_enable = true`. Serves embedded static web assets (HTML, CSS, JavaScript, images) with ETag revalidation and gzip compression for text assets.
 
 #### `GET|POST /api/query`
 

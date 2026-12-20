@@ -28,7 +28,7 @@
         <mxCell id="DQVQUCoxue61-xmAAWVw-1" edge="1" parent="1" source="web-ui" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="web-probe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="web-ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=21;fontColor=#1a1a1a;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;Embedded Web UI&lt;br&gt;index.html · style.css&lt;br&gt;Brython runtime&lt;/font&gt;" vertex="1">
+        <mxCell id="web-ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=21;fontColor=#1a1a1a;" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;Embedded Web UI&lt;br&gt;index.html · style.css · app.js&lt;br&gt;Vanilla JS · no build step&lt;/font&gt;" vertex="1">
           <mxGeometry height="115" width="360" x="32" y="254" as="geometry" />
         </mxCell>
         <mxCell id="web-json" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=21;fontColor=#1a1a1a;" value="JSON API DTOs&#xa;Result&#xa;ErrorResponse" vertex="1">

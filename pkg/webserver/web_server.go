@@ -240,10 +240,7 @@ func (srv *webServer) addWebHandlers(mux *http.ServeMux) {
 	mux.HandleFunc("/", srv.home)
 	mux.HandleFunc(dictmgr.DictResPathBase, dictRes)
 
-	mux.Handle("/web/", http.FileServer(&httpFileSystem{
-		fs:     web.FS,
-		prefix: "web",
-	}))
+	mux.Handle("/web/", newWebStaticHandler())
 }
 
 func (srv *webServer) loadIndexTemplate() error {
