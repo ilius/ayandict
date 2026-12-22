@@ -42,6 +42,10 @@ var (
 	hrefWordLinkRE = regexp.MustCompile(
 		`(?i) href="(?:bword|entry)://[^"<>]*?"| href='(?:bword|entry)://[^'<>]*?'`,
 	)
+
+	badgeLeadingSpaceRE = regexp.MustCompile(
+		`(?i)(<span\b[^>]*\sclass\s*=\s*(?:"(?:[^"]*\s)?(?:usage|label)(?:\s[^"]*)?"|'(?:[^']*\s)?(?:usage|label)(?:\s[^']*)?'|(?:usage|label))[^>]*>)\s+`,
+	)
 )
 
 const (
@@ -543,5 +547,6 @@ func (p *DictProcessor) FixDefiHTML(defi string) string {
 	if flags&common.ResultFlag_ColorMapping > 0 {
 		defi = p.applyColorMapping(defi)
 	}
+	defi = badgeLeadingSpaceRE.ReplaceAllString(defi, "${1}&nbsp;")
 	return defi
 }

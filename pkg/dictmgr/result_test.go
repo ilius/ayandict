@@ -53,3 +53,38 @@ func TestXDXFDefinition(t *testing.T) {
 		)
 	}
 }
+
+func TestBadgeLeadingSpaces(t *testing.T) {
+	conf := config.Default()
+	low := &common.SearchResultLow{
+		F_Terms: []string{"w"},
+		Items: func() []*common.SearchResultItem {
+			return []*common.SearchResultItem{
+				{
+					Type: 'x',
+					Data: []byte(`<k>w</k><dtrn><c class="usage" c="green"> مهجور </c></dtrn>`),
+				},
+				{
+					Type: 'h',
+					Data: []byte(`<span class="label" style="background:red;"> foo </span>`),
+				},
+			}
+		},
+	}
+	res := NewSearchResult(low, fakeDict{}, conf, 0)
+	defs := res.DefinitionsHTML()
+	if len(defs) != 2 {
+		t.Fatalf("got %d definitions", len(defs))
+	}
+	wantXDXF := `<div class="article"><div class="k"><b>w</b></div>` +
+		`<span class="usage" style="color:white;background:green;` +
+		`padding-left:3px;padding-right:3px;border-radius:0.5ex;">` +
+		`&nbsp;مهجور </span></div><br/>` + "\n"
+	if defs[0] != wantXDXF {
+		t.Errorf("got:\n%s\nwant:\n%s", defs[0], wantXDXF)
+	}
+	wantHTML := `<span class="label" style="background:red;">&nbsp;foo </span><br/>` + "\n"
+	if defs[1] != wantHTML {
+		t.Errorf("got:\n%s\nwant:\n%s", defs[1], wantHTML)
+	}
+}

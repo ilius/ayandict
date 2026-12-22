@@ -162,6 +162,7 @@ type stackItem struct {
 	payload         string
 	refAttrs        map[string]string
 	isRef           bool
+	isBadge         bool
 	childDefsInList bool
 }
 
@@ -323,7 +324,11 @@ func (tr *Transformer) writeSep(parentTag string) {
 func (tr *Transformer) onText(text string) {
 	item := &tr.stack[len(tr.stack)-1]
 	if item.lastBlock {
-		text = strings.TrimLeftFunc(text, unicode.IsSpace)
+		if item.isBadge {
+			text = strings.TrimLeft(text, "\r\n")
+		} else {
+			text = strings.TrimLeftFunc(text, unicode.IsSpace)
+		}
 	}
 	if strings.HasPrefix(text, "\n") {
 		tr.writeSep(item.tag)
@@ -443,7 +448,8 @@ func (tr *Transformer) onStart(node *xmlNode) {
 	case tag == "c":
 		cssClass := attrs["class"]
 		var open, close string
-		if badgeClasses[cssClass] {
+		isBadge := badgeClasses[cssClass]
+		if isBadge {
 			background := ""
 			switch cssClass {
 			case "usage":
@@ -475,6 +481,7 @@ func (tr *Transformer) onStart(node *xmlNode) {
 			tag:       tag,
 			lastBlock: true,
 			payload:   close,
+			isBadge:   isBadge,
 		})
 	case tag == "tr":
 		var open, close string

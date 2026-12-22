@@ -213,6 +213,14 @@ var samples = []sample{
 			`[abbr]</span> text</div>`,
 	},
 	{
+		name:  "badge_spaces",
+		inner: `<k>tags</k>` + "\n" + `<dtrn><c class="usage" c="green"> obsolete </c> text</dtrn>`,
+		expected: `<div class="article"><div class="k"><b>tags</b></div>` +
+			`<span class="usage" style="color:white;background:green;` +
+			`padding-left:3px;padding-right:3px;border-radius:0.5ex;">` +
+			` obsolete </span> text</div>`,
+	},
+	{
 		name: "basic_format",
 		inner: "<k>format</k>\n<dtrn>normal <b>bold</b> <i>italic</i> <u>under</u> " +
 			"<sub>sub</sub> <sup>sup</sup> <tt>mono</tt> text</dtrn>",
