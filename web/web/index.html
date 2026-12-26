@@ -23,6 +23,11 @@
 		data-search-on-type="{{.Config.WebSearchOnType}}"
 		data-search-on-type-min-length="{{.Config.WebSearchOnTypeMinLength}}"
 		data-search-on-type-on-regex="{{.Config.WebSearchOnTypeOnRegex}}"
+		data-history-disable="{{.Config.HistoryDisable}}"
+		data-history-max-size="{{.Config.HistoryMaxSize}}"
+		data-most-frequent-disable="{{.Config.MostFrequentDisable}}"
+		data-most-frequent-max-size="{{.Config.MostFrequentMaxSize}}"
+		data-random-favorite-search-mode="{{.Config.RandomFavoriteSearchMode}}"
 	>
 		<aside id="lookup-container" aria-label="Dictionary lookup">
 			<div id="search-panel">
@@ -79,6 +84,15 @@
 			<header id="content-header">
 				<span id="header-label"></span>
 				<button
+					id="favorite-toggle"
+					type="button"
+					aria-pressed="false"
+					aria-label="Add to favorites"
+					title="Add to favorites"
+				>
+					☆ Favorite
+				</button>
+				<button
 					id="theme-toggle"
 					type="button"
 					aria-label="Switch to dark theme"
@@ -97,5 +111,65 @@
 			</div>
 			{{end}}
 		</main>
+
+		<aside id="right-panel" aria-label="Activity and misc">
+			<div id="panel-tabs" role="tablist" aria-label="Side panels">
+				<button
+					id="activity-tab"
+					class="panel-tab is-active"
+					type="button"
+					role="tab"
+					aria-selected="true"
+					aria-controls="activity-panel"
+				>
+					Activity
+				</button>
+				<button
+					id="misc-tab"
+					class="panel-tab"
+					type="button"
+					role="tab"
+					aria-selected="false"
+					aria-controls="misc-panel"
+					tabindex="-1"
+				>
+					Misc
+				</button>
+			</div>
+			<section
+				id="activity-panel"
+				class="panel-content"
+				role="tabpanel"
+				aria-labelledby="activity-tab"
+			>
+				<label class="sr-only" for="activity-type">Activity type</label>
+				<select name="activity-type" id="activity-type" title="Activity type">
+					<option value="history">History</option>
+					<option value="frequency">Most Frequent</option>
+					<option value="favorites">Favorites</option>
+				</select>
+				<div id="activity-list" aria-live="polite"></div>
+			</section>
+			<section
+				id="misc-panel"
+				class="panel-content"
+				role="tabpanel"
+				aria-labelledby="misc-tab"
+				hidden
+			>
+				<button id="save-history-button" type="button">Save History</button>
+				<button
+					id="clear-history-button"
+					type="button"
+					title="Clear history and most frequent queries"
+				>
+					Clear History
+				</button>
+				<button id="random-entry-button" type="button">Random Entry</button>
+				<button id="random-favorite-button" type="button">
+					Random Favorite
+				</button>
+			</section>
+		</aside>
 	</body>
 </html>

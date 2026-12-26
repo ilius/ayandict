@@ -9,6 +9,17 @@
 			Number.parseInt(body.dataset.searchOnTypeMinLength || "3", 10) || 3,
 		),
 		searchOnTypeOnRegex: body.dataset.searchOnTypeOnRegex === "true",
+		historyDisable: body.dataset.historyDisable === "true",
+		historyMaxSize: Math.max(
+			1,
+			Number.parseInt(body.dataset.historyMaxSize || "100", 10) || 100,
+		),
+		mostFrequentDisable: body.dataset.mostFrequentDisable === "true",
+		mostFrequentMaxSize: Math.max(
+			1,
+			Number.parseInt(body.dataset.mostFrequentMaxSize || "100", 10) || 100,
+		),
+		randomFavoriteSearchMode: body.dataset.randomFavoriteSearchMode || "",
 	};
 
 	const input = document.getElementById("lookup-input");
@@ -18,11 +29,34 @@
 	const content = document.getElementById("content");
 	const headerLabel = document.getElementById("header-label");
 	const statusElement = document.getElementById("status");
+	const favoriteToggle = document.getElementById("favorite-toggle");
 	const themeToggle = document.getElementById("theme-toggle");
+	const activityTab = document.getElementById("activity-tab");
+	const miscTab = document.getElementById("misc-tab");
+	const activityPanel = document.getElementById("activity-panel");
+	const miscPanel = document.getElementById("misc-panel");
+	const activityType = document.getElementById("activity-type");
+	const activityList = document.getElementById("activity-list");
+	const saveHistoryButton = document.getElementById("save-history-button");
+	const clearHistoryButton = document.getElementById("clear-history-button");
+	const randomEntryButton = document.getElementById("random-entry-button");
+	const randomFavoriteButton = document.getElementById("random-favorite-button");
 
 	const MODES = new Set(Array.from(modeInput.options, (option) => option.value));
 	const MODE_STORAGE_KEY = "ayandict.mode";
 	const THEME_STORAGE_KEY = "ayandict.theme";
+	const ACTIVITY_TYPE_STORAGE_KEY = "ayandict.activityType";
+	const HISTORY_STORAGE_KEY = "ayandict.history";
+	const FREQUENCY_STORAGE_KEY = "ayandict.frequency";
+	const FAVORITES_STORAGE_KEY = "ayandict.favorites";
+	const ACTIVITY_TYPES = new Set(
+		Array.from(activityType.options, (option) => option.value),
+	);
+	const ACTIVITY_EMPTY_MESSAGES = {
+		history: "No history yet.",
+		frequency: "No frequent queries yet.",
+		favorites: "No favorites yet.",
+	};
 	const AUDIO_PLAYABLE = new Set([".mp3", ".wav", ".ogg", ".oga", ".opus"]);
 	const AUDIO_UNSUPPORTED = new Set([".spx"]);
 
@@ -48,6 +82,160 @@
 		try {
 			window.localStorage.setItem(key, value);
 		} catch (_) {}
+	}
+
+	function removeStorage(key) {
+		try {
+			window.localStorage.removeItem(key);
+		} catch (_) {}
+	}
+
+	function readJSONStorage(key, fallback) {
+		const value = readStorage(key);
+		if (value === null) {
+			return fallback;
+		}
+		try {
+			return JSON.parse(value);
+		} catch (_) {
+			return fallback;
+		}
+	}
+
+	function readHistory() {
+		const value = readJSONStorage(HISTORY_STORAGE_KEY, []);
+		if (!Array.isArray(value)) {
+			return [];
+		}
+		return value.filter((term) => typeof term === "string" && term !== "");
+	}
+
+	function writeHistory(history) {
+		writeStorage(
+			HISTORY_STORAGE_KEY,
+			JSON.stringify(history.slice(0, config.historyMaxSize)),
+		);
+	}
+
+	function readFrequency() {
+		const value = readJSONStorage(FREQUENCY_STORAGE_KEY, {});
+		if (!value || typeof value !== "object" || Array.isArray(value)) {
+			return {};
+		}
+		const frequency = {};
+		for (const [term, count] of Object.entries(value)) {
+			if (term && typeof count === "number" && count > 0) {
+				frequency[term] = count;
+			}
+		}
+		return frequency;
+	}
+
+	function writeFrequency(frequency) {
+		const entries = Object.entries(frequency).sort((a, b) => b[1] - a[1]);
+		const trimmed = Object.fromEntries(
+			entries.slice(0, config.mostFrequentMaxSize),
+		);
+		writeStorage(FREQUENCY_STORAGE_KEY, JSON.stringify(trimmed));
+	}
+
+	function readFavorites() {
+		const value = readJSONStorage(FAVORITES_STORAGE_KEY, []);
+		if (!Array.isArray(value)) {
+			return [];
+		}
+		return value.filter((term) => typeof term === "string" && term !== "");
+	}
+
+	function writeFavorites(favorites) {
+		writeStorage(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+	}
+
+	function hasFavorite(term) {
+		return term !== "" && readFavorites().includes(term);
+	}
+
+	function setFavorite(term, favorite) {
+		if (!term || hasFavorite(term) === favorite) {
+			return;
+		}
+		const favorites = readFavorites();
+		if (favorite) {
+			writeFavorites([term, ...favorites]);
+		} else {
+			writeFavorites(favorites.filter((item) => item !== term));
+		}
+		updateFavoriteButton();
+	}
+
+	function favoriteTerm() {
+		const query = input.value.trim();
+		if (query) {
+			return query;
+		}
+		if (selectedIndex >= 0 && currentResults[selectedIndex]) {
+			const terms = currentResults[selectedIndex].terms;
+			if (Array.isArray(terms) && terms[0]) {
+				return terms[0];
+			}
+		}
+		return "";
+	}
+
+	function updateFavoriteButton() {
+		if (!favoriteToggle) {
+			return;
+		}
+		const term = favoriteTerm();
+		const active = hasFavorite(term);
+		favoriteToggle.textContent = active ? "★ Favorited" : "☆ Favorite";
+		favoriteToggle.classList.toggle("is-active", active);
+		favoriteToggle.setAttribute("aria-pressed", String(active));
+		const label = active
+			? `Remove ${term} from favorites`
+			: `Add ${term || "term"} to favorites`;
+		favoriteToggle.setAttribute(
+			"aria-label",
+			active ? "Remove from favorites" : "Add to favorites",
+		);
+		favoriteToggle.title = label;
+		favoriteToggle.disabled = term === "";
+	}
+
+	function addHistory(query) {
+		if (config.historyDisable || query === "") {
+			return;
+		}
+		const history = readHistory();
+		if (history[0] === query) {
+			return;
+		}
+		writeHistory([query, ...history]);
+	}
+
+	function addFrequency(query) {
+		if (config.mostFrequentDisable || query === "") {
+			return;
+		}
+		const frequency = readFrequency();
+		frequency[query] = (frequency[query] || 0) + 1;
+		writeFrequency(frequency);
+	}
+
+	function recordQuery(query, auto, results) {
+		if (query === "") {
+			return;
+		}
+		if (
+			auto &&
+			(!Array.isArray(results) ||
+				results.length === 0 ||
+				results[0].score <= 198)
+		) {
+			return;
+		}
+		addHistory(query);
+		addFrequency(query);
 	}
 
 	function storedTheme() {
@@ -90,6 +278,15 @@
 	function storedMode() {
 		const value = readStorage(MODE_STORAGE_KEY);
 		return MODES.has(value) ? value : null;
+	}
+
+	function sanitizeActivityType(type) {
+		return ACTIVITY_TYPES.has(type) ? type : "history";
+	}
+
+	function storedActivityType() {
+		const value = readStorage(ACTIVITY_TYPE_STORAGE_KEY);
+		return ACTIVITY_TYPES.has(value) ? value : null;
 	}
 
 	function setStatus(message, kind = "") {
@@ -160,6 +357,7 @@
 		headerLabel.replaceChildren();
 		content.replaceChildren();
 		setStatus("");
+		updateFavoriteButton();
 		if (hint) {
 			showHint();
 		}
@@ -222,6 +420,7 @@
 		content.innerHTML = definitions.join("<br/>");
 		fixContentLinks();
 		content.scrollTop = 0;
+		updateFavoriteButton();
 
 		if (focus) {
 			const button = resultList.querySelector(
@@ -242,6 +441,7 @@
 			headerLabel.replaceChildren();
 			showState("empty", `No results for “${query}”.`);
 			setStatus("No results");
+			updateFavoriteButton();
 			return;
 		}
 		renderResultList(results);
@@ -451,6 +651,97 @@
 		return data;
 	}
 
+	function renderActivity(type, items) {
+		activityList.replaceChildren();
+		const validItems = items.filter(
+			(item) => item && typeof item.term === "string" && item.term !== "",
+		);
+		if (validItems.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "activity-empty";
+			empty.textContent = ACTIVITY_EMPTY_MESSAGES[type] || "Nothing here yet.";
+			activityList.appendChild(empty);
+			return;
+		}
+		const list = document.createElement("ul");
+		validItems.forEach((item) => {
+			const entry = document.createElement("li");
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "activity-item";
+			button.dataset.term = item.term;
+
+			const term = document.createElement("span");
+			term.className = "activity-term";
+			term.textContent = item.term;
+			button.appendChild(term);
+
+			if (type === "frequency" && item.count) {
+				const count = document.createElement("span");
+				count.className = "activity-count";
+				count.textContent = String(item.count);
+				button.appendChild(count);
+			}
+
+			entry.appendChild(button);
+			list.appendChild(entry);
+		});
+		activityList.appendChild(list);
+	}
+
+	function refreshActivity() {
+		if (!activityList || !activityType) {
+			return;
+		}
+		const type = sanitizeActivityType(activityType.value);
+		let items = [];
+		if (type === "history") {
+			items = readHistory().map((term) => ({ term }));
+		} else if (type === "frequency") {
+			items = Object.entries(readFrequency())
+				.map(([term, count]) => ({ term, count }))
+				.sort((a, b) => b.count - a.count);
+			if (config.mostFrequentDisable) {
+				items = [];
+			}
+		} else if (type === "favorites") {
+			items = readFavorites().map((term) => ({ term }));
+		}
+		if (type === "history" && config.historyDisable) {
+			items = [];
+		}
+		renderActivity(type, items);
+	}
+
+	function selectPanelTab(tab) {
+		const showActivity = tab === "activity";
+		activityTab.classList.toggle("is-active", showActivity);
+		miscTab.classList.toggle("is-active", !showActivity);
+		activityTab.setAttribute("aria-selected", String(showActivity));
+		miscTab.setAttribute("aria-selected", String(!showActivity));
+		activityTab.tabIndex = showActivity ? 0 : -1;
+		miscTab.tabIndex = showActivity ? -1 : 0;
+		activityPanel.hidden = !showActivity;
+		miscPanel.hidden = showActivity;
+		if (showActivity) {
+			refreshActivity();
+		}
+	}
+
+	function saveActivity() {
+		writeHistory(readHistory());
+		writeFrequency(readFrequency());
+		setStatus("Activity saved");
+		refreshActivity();
+	}
+
+	function clearActivity() {
+		removeStorage(HISTORY_STORAGE_KEY);
+		removeStorage(FREQUENCY_STORAGE_KEY);
+		setStatus("History cleared");
+		refreshActivity();
+	}
+
 	function updateUrl(query, mode, urlMode) {
 		if (!urlMode) {
 			return;
@@ -479,10 +770,17 @@
 		}
 	}
 
-	async function performLookup({ query, mode, limit = 0, urlMode = null }) {
+	async function performLookup({
+		query,
+		mode,
+		limit = 0,
+		urlMode = null,
+		auto = false,
+	}) {
 		const sanitizedMode = sanitizeMode(mode);
 		const { controller, id } = startRequest();
 		updateUrl(query, sanitizedMode, urlMode);
+		updateFavoriteButton();
 		setLoading(true);
 		setStatus("Searching…", "loading");
 
@@ -499,6 +797,8 @@
 			activeController = null;
 			setLoading(false);
 			renderResults(results, query);
+			recordQuery(query, auto, results);
+			refreshActivity();
 		} catch (error) {
 			if (id !== requestId || (error && error.name === "AbortError")) {
 				return;
@@ -553,6 +853,8 @@
 			setStatus("1 result");
 			selectResult(0);
 			updateUrl(term, sanitizeMode(modeInput.value), "push");
+			recordQuery(term, false, [result]);
+			refreshActivity();
 		} catch (error) {
 			if (id !== requestId || (error && error.name === "AbortError")) {
 				return;
@@ -571,6 +873,22 @@
 		}
 	}
 
+	function performRandomFavorite() {
+		const favorites = readFavorites();
+		if (favorites.length === 0) {
+			setStatus("No favorites", "error");
+			return;
+		}
+		const term = favorites[Math.floor(Math.random() * favorites.length)];
+		const mode = sanitizeMode(config.randomFavoriteSearchMode);
+		input.value = term;
+		performLookup({
+			query: term,
+			mode,
+			urlMode: "push",
+		});
+	}
+
 	function restoreFromUrl() {
 		const params = new URLSearchParams(window.location.search);
 		const query = (params.get("q") || params.get("query") || "").trim();
@@ -580,6 +898,7 @@
 			modeParam && MODES.has(modeParam) ? modeParam : fallbackMode;
 		modeInput.value = mode;
 		input.value = query;
+		updateFavoriteButton();
 		if (!query) {
 			clearAll(true);
 			return;
@@ -609,6 +928,7 @@
 
 	input.addEventListener("input", () => {
 		const query = input.value.trim();
+		updateFavoriteButton();
 		if (!query) {
 			clearAll(true);
 			updateUrl("", sanitizeMode(modeInput.value), "replace");
@@ -630,6 +950,7 @@
 			setStatus(
 				`Type at least ${config.searchOnTypeMinLength} characters.`,
 			);
+			updateFavoriteButton();
 			updateUrl("", sanitizeMode(modeInput.value), "replace");
 			return;
 		}
@@ -639,6 +960,7 @@
 				query: input.value.trim(),
 				mode: modeInput.value,
 				urlMode: "replace",
+				auto: true,
 			});
 		}, 250);
 	});
@@ -748,6 +1070,87 @@
 		}
 	});
 
+	activityTab.addEventListener("click", () => {
+		selectPanelTab("activity");
+	});
+
+	miscTab.addEventListener("click", () => {
+		selectPanelTab("misc");
+	});
+
+	activityTab.addEventListener("keydown", (event) => {
+		if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
+			return;
+		}
+		event.preventDefault();
+		selectPanelTab("misc");
+		miscTab.focus();
+	});
+
+	miscTab.addEventListener("keydown", (event) => {
+		if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
+			return;
+		}
+		event.preventDefault();
+		selectPanelTab("activity");
+		activityTab.focus();
+	});
+
+	activityType.addEventListener("change", () => {
+		const type = sanitizeActivityType(activityType.value);
+		activityType.value = type;
+		writeStorage(ACTIVITY_TYPE_STORAGE_KEY, type);
+		refreshActivity();
+	});
+
+	activityList.addEventListener("click", (event) => {
+		const button = event.target.closest
+			? event.target.closest(".activity-item")
+			: null;
+		if (!button || !activityList.contains(button)) {
+			return;
+		}
+		const term = button.dataset.term || "";
+		if (!term) {
+			return;
+		}
+		input.value = term;
+		performLookup({
+			query: term,
+			mode: modeInput.value,
+			urlMode: "push",
+		});
+	});
+
+	saveHistoryButton.addEventListener("click", () => {
+		saveActivity();
+	});
+
+	clearHistoryButton.addEventListener("click", () => {
+		clearActivity();
+	});
+
+	randomEntryButton.addEventListener("click", () => {
+		performRandom();
+	});
+
+	randomFavoriteButton.addEventListener("click", () => {
+		performRandomFavorite();
+	});
+
+	favoriteToggle.addEventListener("click", () => {
+		const term = favoriteTerm();
+		if (!term) {
+			return;
+		}
+		const favorite = !hasFavorite(term);
+		setFavorite(term, favorite);
+		setStatus(
+			favorite ? `Added “${term}” to favorites` : `Removed “${term}” from favorites`,
+		);
+		refreshActivity();
+	});
+
 	themeToggle.addEventListener("click", () => {
 		const next = resolvedTheme() === "dark" ? "light" : "dark";
 		document.documentElement.dataset.theme = next;
@@ -773,11 +1176,18 @@
 		const fallbackMode = query ? "fuzzy" : storedMode() || "fuzzy";
 		modeInput.value =
 			modeParam && MODES.has(modeParam) ? modeParam : fallbackMode;
+		const initialActivityType = storedActivityType();
+		if (initialActivityType) {
+			activityType.value = initialActivityType;
+		}
+		refreshActivity();
 		if (query) {
 			input.value = query;
+			updateFavoriteButton();
 			performLookup({ query, mode: modeInput.value, urlMode: null });
 		} else {
 			showHint();
+			updateFavoriteButton();
 		}
 	}
 

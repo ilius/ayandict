@@ -350,6 +350,7 @@ button:focus-visible {
 	overflow-wrap: anywhere;
 }
 
+#favorite-toggle,
 #theme-toggle {
 	flex: 0 0 auto;
 	padding: 0.35rem 0.65rem;
@@ -365,9 +366,21 @@ button:focus-visible {
 		color 0.15s ease;
 }
 
+#favorite-toggle:hover,
 #theme-toggle:hover {
 	color: var(--accent);
 	border-color: var(--accent);
+}
+
+#favorite-toggle.is-active {
+	color: var(--accent);
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+
+#favorite-toggle:disabled {
+	opacity: 0.5;
+	cursor: default;
 }
 
 #content {
@@ -421,6 +434,182 @@ button:focus-visible {
 	background: var(--surface);
 	color: var(--text-muted);
 	font-size: 0.75rem;
+}
+
+#right-panel {
+	width: clamp(14rem, 18vw, 19rem);
+	flex: 0 0 auto;
+	min-width: 0;
+	height: 100%;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	background: var(--sidebar-bg);
+	border-left: 1px solid var(--sidebar-border);
+}
+
+#panel-tabs {
+	flex: 0 0 auto;
+	display: flex;
+	border-bottom: 1px solid var(--sidebar-border);
+	background: var(--surface);
+}
+
+.panel-tab {
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 0.65rem 0.75rem;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 0.12s ease,
+		color 0.12s ease,
+		border-color 0.12s ease;
+}
+
+.panel-tab:hover {
+	background: var(--hover-bg);
+	color: var(--text);
+}
+
+.panel-tab.is-active {
+	border-bottom-color: var(--accent);
+	color: var(--accent);
+}
+
+.panel-tab:focus-visible {
+	outline-offset: -2px;
+}
+
+.panel-content {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 0.75rem;
+	overflow: hidden;
+}
+
+.panel-content[hidden] {
+	display: none;
+}
+
+#activity-type {
+	width: 100%;
+	padding: 0.45rem 0.55rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	cursor: pointer;
+}
+
+#activity-type:focus-visible {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: var(--focus-ring);
+}
+
+#activity-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+#activity-list ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+
+#activity-list li {
+	margin: 0;
+}
+
+.activity-item {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.5rem 0.6rem;
+	border: 0;
+	border-radius: var(--radius);
+	background: transparent;
+	color: var(--text);
+	text-align: left;
+	font-size: 0.9rem;
+	cursor: pointer;
+	transition: background-color 0.12s ease;
+}
+
+.activity-item:hover,
+.activity-item:focus-visible {
+	background: var(--hover-bg);
+}
+
+.activity-term {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.activity-count {
+	flex: 0 0 auto;
+	padding: 0.05rem 0.45rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--surface-muted);
+	color: var(--text-muted);
+	font-size: 0.75rem;
+}
+
+.activity-empty {
+	padding: 0.75rem;
+	border: 1px dashed var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text-muted);
+	font-size: 0.84rem;
+}
+
+.activity-error {
+	border-color: var(--danger);
+	background: var(--danger-soft);
+	color: var(--danger);
+}
+
+#misc-panel button {
+	width: 100%;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	cursor: pointer;
+	box-shadow: var(--shadow);
+	transition:
+		background-color 0.12s ease,
+		border-color 0.12s ease,
+		color 0.12s ease;
+}
+
+#misc-panel button:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+#misc-panel button:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
 }
 
 .audio-link {
@@ -497,6 +686,15 @@ button:focus-visible {
 
 	#content {
 		padding: 0.85rem 1rem 1.5rem;
+	}
+
+	#right-panel {
+		width: 100%;
+		height: auto;
+		max-height: 40vh;
+		max-height: 40dvh;
+		border-left: 0;
+		border-top: 1px solid var(--sidebar-border);
 	}
 }
 
