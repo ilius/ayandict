@@ -3,6 +3,7 @@ package application
 import (
 	"log/slog"
 	"strings"
+	"sync"
 
 	"github.com/ilius/ayandict/v3/pkg/dictmgr"
 	"github.com/ilius/ayandict/v3/pkg/scanpopup"
@@ -23,7 +24,7 @@ func (app *Application) setupScanPopup() {
 	})
 }
 
-func (app *Application) OnScanPopupClose(_ func(*qt.QCloseEvent), _ *qt.QCloseEvent) {
+func (app *Application) OnScanPopupClose() {
 	app.scanPopupCount.Add(-1)
 }
 
@@ -66,35 +67,39 @@ func (app *Application) QueryPopup(query string) {
 		conf,
 		query,
 		mode,
-		app.OnScanPopupClose, // onCloseEvent
+		nil, // onClose
 		app,
 	)
 	p.Run(pos, app.icon)
 }
 
 func (app *Application) randomFavoritePopupAuto(onClose func()) {
+	var once sync.Once
+	safeOnClose := func() {
+		once.Do(onClose)
+	}
+
 	term := app.favoritesWidget.Data.Random()
 	if term == "" {
 		// show "No Favorites" error?
+		safeOnClose()
 		return
 	}
 	if conf.ScanPopupMaxCount > 0 && app.scanPopupCount.Load() >= conf.ScanPopupMaxCount {
+		safeOnClose()
 		return
-	}
-
-	onCloseNew := func(_ func(*qt.QCloseEvent), _ *qt.QCloseEvent) {
-		app.scanPopupCount.Add(-1)
-		onClose()
 	}
 
 	p := scanpopup.NewScanPopup(
 		conf,
 		term, // query
 		dictmgr.SearchModeStartWith,
-		onCloseNew, // onCloseEvent
+		safeOnClose,
 		app,
 	)
-	p.Run(nil, app.icon) // on center of primary screen
+	if !p.Run(nil, app.icon) { // on center of primary screen
+		safeOnClose()
+	}
 }
 
 func (app *Application) randomFavoritePopupManual() {
@@ -107,7 +112,7 @@ func (app *Application) randomFavoritePopupManual() {
 		conf,
 		term, // query
 		dictmgr.SearchModeStartWith,
-		nil, // onCloseEvent
+		nil, // onClose
 		app,
 	)
 	p.Run(nil, app.icon) // on center of primary screen
@@ -115,7 +120,7 @@ func (app *Application) randomFavoritePopupManual() {
 
 func (app *Application) randomEntryPopupManual() {
 	res := dictmgr.RandomEntry(conf, resultFlags)
-	if res == nil {
+	if res == nil || len(res.F_Terms) == 0 {
 		return
 	}
 	term := res.F_Terms[0]
@@ -123,7 +128,7 @@ func (app *Application) randomEntryPopupManual() {
 		conf,
 		term, // query
 		dictmgr.SearchModeStartWith,
-		nil, // onCloseEvent
+		nil, // onClose
 		app,
 	)
 	p.Run(nil, app.icon) // on center of primary screen

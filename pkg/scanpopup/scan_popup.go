@@ -28,8 +28,6 @@ const resultFlags = uint32(
 		common.ResultFlag_QTextBrowser,
 )
 
-type QCloseEventFunc = func(super func(*qt.QCloseEvent), event *qt.QCloseEvent)
-
 var aboutToDragCursor = qt.PointingHandCursor
 
 var (
@@ -90,7 +88,7 @@ type FavoriteButtonInterface interface {
 
 type ScanPopupAppInterface interface {
 	OnScanPopupShow()
-	OnScanPopupClose(func(*qt.QCloseEvent), *qt.QCloseEvent)
+	OnScanPopupClose()
 	ShowWindowAndQuery(query string)
 	AddHistoryAndFrequency(query string)
 	HasFavorite(term string) bool
@@ -103,7 +101,7 @@ func NewScanPopup(
 	conf *config.Config,
 	query string,
 	mode dictmgr.SearchMode,
-	onCloseEvent QCloseEventFunc,
+	onClose func(),
 	app ScanPopupAppInterface,
 ) *ScanPopup {
 	popup := qt.NewQWidget2()
@@ -116,16 +114,28 @@ func NewScanPopup(
 		app:   app,
 	}
 	p.init()
+
+	var showOnce sync.Once
+	var closeOnce sync.Once
+	var shown bool
+
 	popup.OnCloseEvent(func(super func(*qt.QCloseEvent), e *qt.QCloseEvent) {
-		unregisterPopup(p)
-		if onCloseEvent != nil {
-			onCloseEvent(super, e)
-		} else {
-			super(e)
-		}
+		closeOnce.Do(func() {
+			unregisterPopup(p)
+			if shown {
+				app.OnScanPopupClose()
+			}
+			if onClose != nil {
+				onClose()
+			}
+		})
+		super(e)
 	})
 	p.popup.OnShowEvent(func(super func(*qt.QShowEvent), e *qt.QShowEvent) {
-		app.OnScanPopupShow()
+		showOnce.Do(func() {
+			shown = true
+			app.OnScanPopupShow()
+		})
 		super(e)
 	})
 	return p
@@ -140,7 +150,7 @@ func (p *ScanPopup) QueryPopup(query string) {
 		p.conf,
 		query,
 		p.mode,
-		p.app.OnScanPopupClose, // onCloseEvent
+		nil, // onClose
 		p.app,
 	)
 	p2.Run(pos, p.popup.WindowIcon())
@@ -175,17 +185,18 @@ type ScanPopup struct {
 	headerLabel *qt.QLabel
 }
 
-func (p *ScanPopup) Run(pos *qt.QPoint, icon *qt.QIcon) {
+func (p *ScanPopup) Run(pos *qt.QPoint, icon *qt.QIcon) bool {
 	x, y := popupPosition(p.conf, pos)
 	if hasOpenPopupAt(p.query, x, y) {
 		p.popup.DeleteLater()
-		return
+		return false
 	}
 	p.popup.Move(x, y)
 	p.popup.SetWindowIcon(icon)
 	registerPopup(p)
 
 	p.Query(p.query)
+	return true
 }
 
 func (app *ScanPopup) IsPopup() bool {
@@ -416,14 +427,31 @@ func (p *ScanPopup) AudioCache() *audiocache.AudioCache {
 	return p.app.AudioCache()
 }
 
+func (p *ScanPopup) favoriteTerm() string {
+	if p.resultIndex < 0 || p.resultIndex >= len(p.results) {
+		return ""
+	}
+	res := p.results[p.resultIndex]
+	if res == nil {
+		return ""
+	}
+	terms := res.Terms()
+	if len(terms) == 0 {
+		return ""
+	}
+	return terms[0]
+}
+
 func (p *ScanPopup) favoriteButtonClicked(checked bool) {
 	if config.PrivateMode {
 		return
 	}
-	p.app.SetFavoriteFromPopup(
-		p.results[p.resultIndex].Terms()[0],
-		checked,
-	)
+	term := p.favoriteTerm()
+	if term == "" {
+		p.favoriteButton.SetChecked(false)
+		return
+	}
+	p.app.SetFavoriteFromPopup(term, checked)
 }
 
 func (p *ScanPopup) outlineHeaderLayout(layout *qt.QLayout) *qt.QWidget {
@@ -448,11 +476,14 @@ func (p *ScanPopup) outlineHeaderLayout(layout *qt.QLayout) *qt.QWidget {
 }
 
 func (p *ScanPopup) onQueryNoResult(message string, args ...any) {
+	p.results = nil
+	p.resultIndex = -1
 	p.headerLabel.SetText(appinfo.APP_DESC)
 	p.articleView.SetHtml(fmt.Sprintf(message, args...))
 	p.nextButton.Hide()
 	p.prevButton.Hide()
 	p.favoriteButton.QWidget().Hide()
+	p.favoriteButton.SetChecked(false)
 	p.popup.Show()
 	p.popup.ActivateWindow()
 }
@@ -498,6 +529,7 @@ func (p *ScanPopup) setResult(res common.SearchResultIface) *qt.QTimer {
 	p.updateHeader(res)
 	terms := res.Terms()
 	if len(terms) == 0 {
+		p.favoriteButton.SetChecked(false)
 		return nil
 	}
 	p.favoriteButton.SetChecked(p.app.HasFavorite(terms[0]))
@@ -523,8 +555,6 @@ func (p *ScanPopup) Query(query string) {
 		p.onQueryNoResult("No results for %#v", query)
 		return
 	}
-	p.results = results
-	p.resultIndex = 0
 	res := results[0]
 	slog.Info("scan popup", "min_score", p.conf.ScanPopupMinScore, "score", res.Score()/2, "query", query)
 	if p.conf.ScanPopupMinScore > int(res.Score())/2 {
@@ -535,6 +565,8 @@ func (p *ScanPopup) Query(query string) {
 		)
 		return
 	}
+	p.results = results
+	p.resultIndex = 0
 	p.nextButton.Show()
 	p.prevButton.Show()
 	p.favoriteButton.QWidget().Show()
@@ -553,7 +585,7 @@ func (p *ScanPopup) Query(query string) {
 
 func (p *ScanPopup) gotoNextResult() {
 	index := p.resultIndex + 1
-	if index > len(p.results)-1 {
+	if index < 0 || index >= len(p.results) {
 		return
 	}
 	res := p.results[index]
@@ -569,7 +601,7 @@ func (p *ScanPopup) gotoNextResult() {
 
 func (p *ScanPopup) gotoPrevResult() {
 	index := p.resultIndex - 1
-	if index < 0 {
+	if index < 0 || index >= len(p.results) {
 		return
 	}
 	res := p.results[index]
@@ -599,7 +631,11 @@ func (p *ScanPopup) onKeyPress(super func(*qt.QKeyEvent), event *qt.QKeyEvent) {
 			p.moveToMainWindow()
 		}
 	case int(qt.Key_F):
-		p.favoriteButtonClicked(p.favoriteButton.ToggleChecked())
+		if p.favoriteTerm() != "" {
+			p.favoriteButtonClicked(p.favoriteButton.ToggleChecked())
+		} else {
+			super(event)
+		}
 	default:
 		super(event)
 	}
@@ -623,7 +659,11 @@ func (p *ScanPopup) onArticleViewKeyPressEvent(super func(*qt.QKeyEvent), event 
 		p.popup.Close()
 		p.app.ShowAbout()
 	case int(qt.Key_F):
-		p.favoriteButtonClicked(p.favoriteButton.ToggleChecked())
+		if p.favoriteTerm() != "" {
+			p.favoriteButtonClicked(p.favoriteButton.ToggleChecked())
+		} else {
+			super(event)
+		}
 	default:
 		super(event)
 	}
