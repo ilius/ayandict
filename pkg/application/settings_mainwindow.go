@@ -51,14 +51,13 @@ func (s *MainWindowSettings) Load() {
 
 func (app *Application) saveMainWindowSettings() {
 	// slog.Debug("Saving main window geometry")
-	pos := app.window.Pos()
-	size := app.window.Size()
+	geom := app.window.NormalGeometry()
 	// what is window.SaveState()
 	s := &MainWindowSettings{
-		X:            pos.X(),
-		Y:            pos.Y(),
-		Width:        size.Width(),
-		Height:       size.Height(),
+		X:            geom.X(),
+		Y:            geom.Y(),
+		Width:        geom.Width(),
+		Height:       geom.Height(),
 		Maximized:    app.window.IsMaximized(),
 		SearchMode:   app.searchModeCombo.CurrentIndex(),
 		ActivityType: app.activityTypeCombo.CurrentIndex(),
@@ -70,10 +69,12 @@ func (app *Application) restoreMainWindowSettings() {
 	s := &MainWindowSettings{}
 	s.Load()
 	window := app.window
-	qtutils.SetWinPosition(window.QWidget, s.X, s.Y)
-	qtutils.SetWinSize(window.QWidget, s.Width, s.Height)
+	if s.Width > 0 && s.Height > 0 {
+		qtutils.SetWinSize(window.QWidget, s.Width, s.Height)
+		qtutils.SetWinPosition(window.QWidget, s.X, s.Y)
+	}
 	if s.Maximized {
-		window.ShowMaximized()
+		window.SetWindowState(qt.WindowMaximized)
 	}
 	if s.SearchMode > 0 {
 		app.searchModeCombo.SetCurrentIndex(s.SearchMode)

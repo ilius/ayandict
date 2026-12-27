@@ -26,12 +26,24 @@ func SetWinPosition(window *qt.QWidget, x int, y int) {
 }
 
 func SetWinSize(window *qt.QWidget, width int, height int) {
-	screenSize := qt.QGuiApplication_PrimaryScreen().AvailableGeometry()
-	if width > screenSize.Width() {
-		width = screenSize.Width()
+	if width <= 0 || height <= 0 {
+		return
 	}
-	if height > screenSize.Height() {
-		height = screenSize.Height()
+	screen := window.Screen()
+	if screen == nil {
+		screen = qt.QGuiApplication_PrimaryScreen()
+	}
+	if screen != nil {
+		avail := screen.AvailableGeometry()
+		if width > avail.Width() {
+			width = avail.Width()
+		}
+		if height > avail.Height() {
+			height = avail.Height()
+		}
+	}
+	if width <= 0 || height <= 0 {
+		return
 	}
 	window.Resize(width, height)
 }

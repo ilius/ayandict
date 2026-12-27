@@ -10,19 +10,19 @@ import (
 type windowSaveInterface interface {
 	OnMoveEvent(func(func(*qt.QMoveEvent), *qt.QMoveEvent))
 	OnResizeEvent(func(func(*qt.QResizeEvent), *qt.QResizeEvent))
-	Pos() *qt.QPoint
-	Size() *qt.QSize
+	NormalGeometry() *qt.QRect
+	IsMaximized() bool
 }
 
 func SaveWindowGeometry(window windowSaveInterface, mainKey string) {
-	pos := window.Pos()
-	size := window.Size()
+	geom := window.NormalGeometry()
 	// what is window.SaveState()
 	s := &WindowSettings{
-		X:      pos.X(),
-		Y:      pos.Y(),
-		Width:  size.Width(),
-		Height: size.Height(),
+		X:         geom.X(),
+		Y:         geom.Y(),
+		Width:     geom.Width(),
+		Height:    geom.Height(),
+		Maximized: window.IsMaximized(),
 	}
 	s.Save(mainKey)
 }
@@ -30,10 +30,12 @@ func SaveWindowGeometry(window windowSaveInterface, mainKey string) {
 func RestoreWindowGeometry(window *qt.QWidget, mainKey string) {
 	s := &WindowSettings{}
 	s.Load(mainKey)
-	qtutils.SetWinPosition(window, s.X, s.Y)
-	qtutils.SetWinSize(window, s.Width, s.Height)
+	if s.Width > 0 && s.Height > 0 {
+		qtutils.SetWinSize(window, s.Width, s.Height)
+		qtutils.SetWinPosition(window, s.X, s.Y)
+	}
 	if s.Maximized {
-		window.ShowMaximized()
+		window.SetWindowState(qt.WindowMaximized)
 	}
 }
 
