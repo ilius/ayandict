@@ -50,9 +50,9 @@ func (app *Application) setupHandlers() {
 
 	frequencyTable.OnItemActivated(func(item *qt.QTableWidgetItem) {
 		key := frequencyTable.Keys[item.Row()]
+		column := item.Column()
 		app.Query(key)
 		newRow := frequencyTable.KeyMap[key]
-		column := item.Column()
 		// slog.Info("frequencyTable.OnItemActivated", "newRow", newRow, "column", column)
 		if column < 0 {
 			column = 1 // for some reason, it's -1 instead of 1
