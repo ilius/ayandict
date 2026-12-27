@@ -231,6 +231,46 @@ func triangleIcon(color *qt.QColor, up bool) *qt.QIcon {
 	return qtutils.NewFilledPathIcon(path, color)
 }
 
+var (
+	defaultHeaderTemplateOnce sync.Once
+	defaultHeaderTemplateTpl  *template.Template
+)
+
+func defaultHeaderTemplate() *template.Template {
+	defaultHeaderTemplateOnce.Do(func() {
+		defaultHeaderTemplateTpl = template.Must(
+			template.New("popupheader").Parse(config.Default().ScanPopupHeaderTemplate),
+		)
+	})
+	return defaultHeaderTemplateTpl
+}
+
+func loadHeaderTemplate(conf *config.Config) *template.Template {
+	tpl, err := template.New("popupheader").Parse(conf.ScanPopupHeaderTemplate)
+	if err != nil {
+		slog.Error("error parsing scan popup template", "err", err)
+		return defaultHeaderTemplate()
+	}
+	return tpl
+}
+
+func ReloadConfig(conf *config.Config) {
+	tpl := loadHeaderTemplate(conf)
+	openPopupsMu.Lock()
+	popups := make([]*ScanPopup, 0, len(openPopups))
+	for p := range openPopups {
+		popups = append(popups, p)
+	}
+	openPopupsMu.Unlock()
+	for _, p := range popups {
+		p.conf = conf
+		p.headerTemplate = tpl
+		if p.resultIndex >= 0 && p.resultIndex < len(p.results) {
+			p.updateHeader(p.results[p.resultIndex])
+		}
+	}
+}
+
 func (p *ScanPopup) init() {
 	font := p.configFontWithFactor(p.conf.ScanPopupFontSizeFactor)
 
@@ -245,12 +285,7 @@ func (p *ScanPopup) init() {
 	popup.SetAttribute(qt.WA_DeleteOnClose)
 	popup.SetFont(font)
 
-	headerTemplate := template.New("popupheader")
-	headerTemplate, err := headerTemplate.Parse(p.conf.ScanPopupHeaderTemplate)
-	if err != nil {
-		slog.Error("error parsing scan popup template", "err", err)
-	}
-	p.headerTemplate = headerTemplate
+	p.headerTemplate = loadHeaderTemplate(p.conf)
 
 	p.articleView = articleview.NewArticleView(p.conf, p)
 	p.articleView.Widget.SetFont(font)
@@ -427,23 +462,45 @@ type ScanPopupHeaderTemplateInput struct {
 	Score    uint8
 }
 
-func (p *ScanPopup) setResult(res common.SearchResultIface) *qt.QTimer {
-	if p.headerTemplate == nil {
-		slog.Error("popup header template is not set")
-		return nil
+func (p *ScanPopup) updateHeader(res common.SearchResultIface) {
+	if res == nil {
+		return
+	}
+	tpl := p.headerTemplate
+	if tpl == nil {
+		tpl = defaultHeaderTemplate()
+		p.headerTemplate = tpl
 	}
 	headerBuf := bytes.NewBuffer(nil)
 	dictName := res.DictName()
-	err := p.headerTemplate.Execute(headerBuf, ScanPopupHeaderTemplateInput{
+	err := tpl.Execute(headerBuf, ScanPopupHeaderTemplateInput{
 		DictName: dictName,
 		Score:    res.Score() >> 1,
 	})
 	if err != nil {
 		slog.Error("error encoding popup header", "err", err)
+		return
+	}
+	if p.headerLabel != nil {
+		p.headerLabel.SetText(headerBuf.String())
+	}
+}
+
+func (p *ScanPopup) setResult(res common.SearchResultIface) *qt.QTimer {
+	if res == nil {
+		slog.Error("popup result is nil")
 		return nil
 	}
-	p.headerLabel.SetText(headerBuf.String())
-	p.favoriteButton.SetChecked(p.app.HasFavorite(res.Terms()[0]))
+	if p.headerTemplate == nil {
+		slog.Error("popup header template is not set")
+		return nil
+	}
+	p.updateHeader(res)
+	terms := res.Terms()
+	if len(terms) == 0 {
+		return nil
+	}
+	p.favoriteButton.SetChecked(p.app.HasFavorite(terms[0]))
 	return p.articleView.SetPopupResult(
 		res,
 		p.conf.ScanPopupTermsStyle,

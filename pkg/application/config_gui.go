@@ -11,6 +11,7 @@ import (
 	"github.com/ilius/ayandict/v3/pkg/headerlib"
 	"github.com/ilius/ayandict/v3/pkg/qlocalserver"
 	"github.com/ilius/ayandict/v3/pkg/qtcommon"
+	"github.com/ilius/ayandict/v3/pkg/scanpopup"
 	qt "github.com/mappu/miqt/qt6"
 )
 
@@ -27,6 +28,10 @@ func LoadConfig() bool {
 	newConf, err := config.Load()
 	if err != nil {
 		slog.Error("failed to load config: " + err.Error())
+		if headerTpl == nil {
+			headerTpl = headerlib.DefaultHeaderTemplate()
+		}
+		qlocalserver.SetHeaderTemplate(headerTpl)
 		return false
 	}
 	conf = newConf
@@ -35,10 +40,10 @@ func LoadConfig() bool {
 		tpl, err := headerlib.LoadHeaderTemplate(conf)
 		if err != nil {
 			slog.Error("error loading header template: " + err.Error())
-		} else {
-			headerTpl = tpl
-			qlocalserver.SetHeaderTemplate(tpl)
+			tpl = headerlib.DefaultHeaderTemplate()
 		}
+		headerTpl = tpl
+		qlocalserver.SetHeaderTemplate(tpl)
 	}
 	return true
 }
@@ -84,7 +89,9 @@ func (app *Application) reloadConfig() {
 		qdictmgr.InitDicts(conf, true)
 		app.dictManager = nil
 	}
+	app.headerLabel.SetHeaderTemplate(headerTpl)
 	app.headerLabel.SetWordWrap(conf.HeaderWordWrap)
+	scanpopup.ReloadConfig(conf)
 	app.audioCache.ReloadConfig()
 
 	app.updateMiscButtonsPadding()

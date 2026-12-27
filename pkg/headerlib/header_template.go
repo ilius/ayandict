@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"html"
 	"html/template"
+	"sync"
 
 	commons "codeberg.org/ilius/go-dict-commons"
 	"github.com/ilius/ayandict/v3/pkg/config"
@@ -19,9 +20,8 @@ type HeaderTemplateInput struct {
 	ShowTerms bool
 }
 
-func LoadHeaderTemplate(conf *config.Config) (*template.Template, error) {
-	// slog.Info("Parsing:", conf.HeaderTemplate)
-	tpl := template.New("header").Funcs(template.FuncMap{
+func NewHeaderTemplate() *template.Template {
+	return template.New("header").Funcs(template.FuncMap{
 		"wrapterms": func(terms []string, limit int) [][]string {
 			return wordwrap.WordWrapByWords(
 				terms, // words
@@ -31,7 +31,25 @@ func LoadHeaderTemplate(conf *config.Config) (*template.Template, error) {
 			)
 		},
 	})
-	tpl, err := tpl.Parse(conf.HeaderTemplate)
+}
+
+var (
+	defaultHeaderTemplateOnce sync.Once
+	defaultHeaderTemplateTpl  *template.Template
+)
+
+func DefaultHeaderTemplate() *template.Template {
+	defaultHeaderTemplateOnce.Do(func() {
+		defaultHeaderTemplateTpl = template.Must(
+			NewHeaderTemplate().Parse(config.Default().HeaderTemplate),
+		)
+	})
+	return defaultHeaderTemplateTpl
+}
+
+func LoadHeaderTemplate(conf *config.Config) (*template.Template, error) {
+	// slog.Info("Parsing:", conf.HeaderTemplate)
+	tpl, err := NewHeaderTemplate().Parse(conf.HeaderTemplate)
 	if err != nil {
 		return nil, err
 	}
@@ -43,6 +61,12 @@ func GetHeader(
 	res commons.SearchResultIface,
 	maxTermsTextLength int,
 ) (string, error) {
+	if headerTpl == nil {
+		headerTpl = DefaultHeaderTemplate()
+	}
+	if res == nil {
+		return "", nil
+	}
 	terms := res.Terms()
 	termsJoined, termsCount := joinWithMaxLen(
 		terms,              // strs

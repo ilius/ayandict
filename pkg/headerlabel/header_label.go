@@ -49,6 +49,9 @@ func NewHeaderLabel(
 	qLabel.SetTextFormat(qt.RichText)
 	qLabel.SetWordWrap(conf.HeaderWordWrap)
 	qLabel.SetSizePolicy2(qt.QSizePolicy__Expanding, qt.QSizePolicy__Minimum)
+	if headerTpl == nil {
+		headerTpl = headerlib.DefaultHeaderTemplate()
+	}
 	label := &HeaderLabel{
 		QLabel:    qLabel,
 		headerTpl: headerTpl,
@@ -63,6 +66,9 @@ func NewHeaderLabel(
 }
 
 func (label *HeaderLabel) SetText(text string) {
+	if text == "" {
+		label.result = nil
+	}
 	if text == label.text {
 		return
 	}
@@ -70,11 +76,30 @@ func (label *HeaderLabel) SetText(text string) {
 	label.text = text
 	// label.QLabel.AdjustSize()
 	parent := label.QLabel.ParentWidget()
-	parent.AdjustSize()
+	if parent != nil {
+		parent.AdjustSize()
+	}
+}
+
+func (label *HeaderLabel) SetHeaderTemplate(tpl *template.Template) {
+	if tpl == nil {
+		tpl = headerlib.DefaultHeaderTemplate()
+	}
+	label.headerTpl = tpl
+	if label.result != nil {
+		label.SetResult(label.result)
+	}
 }
 
 func (label *HeaderLabel) SetResult(res common.SearchResultIface) {
 	label.result = res
+	if res == nil {
+		label.SetText("")
+		return
+	}
+	if label.headerTpl == nil {
+		label.headerTpl = headerlib.DefaultHeaderTemplate()
+	}
 	header, err := headerlib.GetHeader(
 		label.headerTpl,
 		res,
@@ -136,13 +161,15 @@ func (label *HeaderLabel) createContextMenu(selection bool) *qt.QMenu {
 			qt.QGuiApplication_Clipboard().SetText2(strings.TrimSpace(text), qt.QClipboard__Clipboard)
 		})
 	}
-	terms := label.result.Terms()
-	if len(terms) > 10 {
-		terms = terms[:10]
-	}
-	for _, term := range terms {
-		updateMenuWidth(label.addQueryAction(menu, term))
-		updateMenuWidth(label.addPopupAction(menu, term))
+	if label.result != nil {
+		terms := label.result.Terms()
+		if len(terms) > 10 {
+			terms = terms[:10]
+		}
+		for _, term := range terms {
+			updateMenuWidth(label.addQueryAction(menu, term))
+			updateMenuWidth(label.addPopupAction(menu, term))
+		}
 	}
 
 	addActionWithText("Copy All (Plaintext)", func() {
