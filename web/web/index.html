@@ -93,12 +93,15 @@
 					☆ Favorite
 				</button>
 				<button
-					id="theme-toggle"
+					id="right-panel-show"
 					type="button"
-					aria-label="Switch to dark theme"
-					title="Switch to dark theme"
+					aria-controls="right-panel"
+					aria-expanded="false"
+					aria-label="Show side panel"
+					title="Show side panel"
+					hidden
 				>
-					Dark
+					Show Panel
 				</button>
 			</header>
 			<div id="content" name="content" tabindex="-1"></div>
@@ -113,6 +116,26 @@
 		</main>
 
 		<aside id="right-panel" aria-label="Activity and misc">
+			<div id="right-panel-toolbar">
+				<button
+					id="right-panel-toggle"
+					type="button"
+					aria-controls="right-panel"
+					aria-expanded="true"
+					aria-label="Hide side panel"
+					title="Hide side panel"
+				>
+					Hide Panel
+				</button>
+				<button
+					id="theme-toggle"
+					type="button"
+					aria-label="Switch to dark theme"
+					title="Switch to dark theme"
+				>
+					Dark
+				</button>
+			</div>
 			<div id="panel-tabs" role="tablist" aria-label="Side panels">
 				<button
 					id="activity-tab"

@@ -351,6 +351,8 @@ button:focus-visible {
 }
 
 #favorite-toggle,
+#right-panel-show,
+#right-panel-toggle,
 #theme-toggle {
 	flex: 0 0 auto;
 	padding: 0.35rem 0.65rem;
@@ -367,9 +369,15 @@ button:focus-visible {
 }
 
 #favorite-toggle:hover,
+#right-panel-show:hover,
+#right-panel-toggle:hover,
 #theme-toggle:hover {
 	color: var(--accent);
 	border-color: var(--accent);
+}
+
+#right-panel-show[hidden] {
+	display: none;
 }
 
 #favorite-toggle.is-active {
@@ -446,6 +454,21 @@ button:focus-visible {
 	flex-direction: column;
 	background: var(--sidebar-bg);
 	border-left: 1px solid var(--sidebar-border);
+}
+
+#right-panel[hidden] {
+	display: none;
+}
+
+#right-panel-toolbar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.4rem;
+	padding: 0.5rem 0.6rem;
+	border-bottom: 1px solid var(--sidebar-border);
+	background: var(--surface);
 }
 
 #panel-tabs {

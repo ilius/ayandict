@@ -30,7 +30,10 @@
 	const headerLabel = document.getElementById("header-label");
 	const statusElement = document.getElementById("status");
 	const favoriteToggle = document.getElementById("favorite-toggle");
+	const rightPanelToggle = document.getElementById("right-panel-toggle");
+	const rightPanelShow = document.getElementById("right-panel-show");
 	const themeToggle = document.getElementById("theme-toggle");
+	const rightPanel = document.getElementById("right-panel");
 	const activityTab = document.getElementById("activity-tab");
 	const miscTab = document.getElementById("misc-tab");
 	const activityPanel = document.getElementById("activity-panel");
@@ -46,6 +49,7 @@
 	const MODE_STORAGE_KEY = "ayandict.mode";
 	const THEME_STORAGE_KEY = "ayandict.theme";
 	const ACTIVITY_TYPE_STORAGE_KEY = "ayandict.activityType";
+	const RIGHT_PANEL_HIDDEN_STORAGE_KEY = "ayandict.rightPanelHidden";
 	const HISTORY_STORAGE_KEY = "ayandict.history";
 	const FREQUENCY_STORAGE_KEY = "ayandict.frequency";
 	const FAVORITES_STORAGE_KEY = "ayandict.favorites";
@@ -169,15 +173,12 @@
 	}
 
 	function favoriteTerm() {
-		const query = input.value.trim();
-		if (query) {
-			return query;
+		if (selectedIndex < 0 || !currentResults[selectedIndex]) {
+			return "";
 		}
-		if (selectedIndex >= 0 && currentResults[selectedIndex]) {
-			const terms = currentResults[selectedIndex].terms;
-			if (Array.isArray(terms) && terms[0]) {
-				return terms[0];
-			}
+		const terms = currentResults[selectedIndex].terms;
+		if (Array.isArray(terms) && terms[0]) {
+			return terms[0];
 		}
 		return "";
 	}
@@ -287,6 +288,35 @@
 	function storedActivityType() {
 		const value = readStorage(ACTIVITY_TYPE_STORAGE_KEY);
 		return ACTIVITY_TYPES.has(value) ? value : null;
+	}
+
+	function updateRightPanelToggle() {
+		if (!rightPanel) {
+			return;
+		}
+		const hidden = rightPanel.hidden;
+		if (rightPanelToggle) {
+			rightPanelToggle.textContent = hidden ? "Show Panel" : "Hide Panel";
+			rightPanelToggle.setAttribute("aria-expanded", String(!hidden));
+			rightPanelToggle.setAttribute(
+				"aria-label",
+				hidden ? "Show side panel" : "Hide side panel",
+			);
+			rightPanelToggle.title = hidden ? "Show side panel" : "Hide side panel";
+		}
+		if (rightPanelShow) {
+			rightPanelShow.hidden = !hidden;
+			rightPanelShow.setAttribute("aria-expanded", String(!hidden));
+		}
+	}
+
+	function setRightPanelHidden(hidden) {
+		if (!rightPanel) {
+			return;
+		}
+		rightPanel.hidden = hidden;
+		writeStorage(RIGHT_PANEL_HIDDEN_STORAGE_KEY, hidden ? "true" : "false");
+		updateRightPanelToggle();
 	}
 
 	function setStatus(message, kind = "") {
@@ -1151,6 +1181,14 @@
 		refreshActivity();
 	});
 
+	rightPanelToggle.addEventListener("click", () => {
+		setRightPanelHidden(!rightPanel.hidden);
+	});
+
+	rightPanelShow.addEventListener("click", () => {
+		setRightPanelHidden(false);
+	});
+
 	themeToggle.addEventListener("click", () => {
 		const next = resolvedTheme() === "dark" ? "light" : "dark";
 		document.documentElement.dataset.theme = next;
@@ -1170,6 +1208,8 @@
 
 	function init() {
 		syncThemeFromStorage();
+		rightPanel.hidden = readStorage(RIGHT_PANEL_HIDDEN_STORAGE_KEY) === "true";
+		updateRightPanelToggle();
 		const params = new URLSearchParams(window.location.search);
 		const query = (params.get("q") || params.get("query") || "").trim();
 		const modeParam = params.get("mode");
