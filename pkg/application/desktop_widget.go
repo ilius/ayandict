@@ -2,7 +2,6 @@ package application
 
 import (
 	"log/slog"
-	"time"
 
 	"github.com/ilius/ayandict/v3/pkg/qplatform"
 	"github.com/ilius/ayandict/v3/pkg/qtcommon/qsettings"
@@ -43,6 +42,8 @@ type DesktopWidget struct {
 
 	app *Application
 
+	hideTimer *qt.QTimer
+
 	// dragPos: position of mouse relative to window, when drag starts
 	dragPos *qt.QPoint
 
@@ -59,10 +60,12 @@ func (w *DesktopWidget) init() {
 
 	qsettings.SetupWindowGeometrySave(w, dekstopWidgetSettingsName)
 
-	go func() {
-		time.Sleep(200 * time.Millisecond)
+	w.hideTimer = qt.NewQTimer()
+	w.hideTimer.SetSingleShot(true)
+	w.hideTimer.OnTimeout(func() {
 		qplatform.HideWindowFromTaskbar(w.QWidget)
-	}()
+	})
+	w.hideTimer.Start(200)
 
 	// timer := qt.NewQTimer()
 	// timer.SetSingleShot(true)

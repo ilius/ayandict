@@ -1,8 +1,6 @@
 package qsettings
 
 import (
-	"time"
-
 	"github.com/ilius/ayandict/v3/pkg/qtutils"
 	qt "github.com/mappu/miqt/qt6"
 )
@@ -43,15 +41,21 @@ func SetupWindowGeometrySave(
 	window windowSaveInterface,
 	mainKey string,
 ) {
-	ch := make(chan time.Time, 100)
+	timer := qt.NewQTimer()
+	timer.SetSingleShot(true)
+	timer.OnTimeout(func() {
+		SaveWindowGeometry(window, mainKey)
+	})
+	trigger := func() {
+		timer.Start(500)
+	}
 
 	window.OnMoveEvent(func(super func(*qt.QMoveEvent), event *qt.QMoveEvent) {
-		ch <- time.Now()
+		super(event)
+		trigger()
 	})
 	window.OnResizeEvent(func(super func(*qt.QResizeEvent), event *qt.QResizeEvent) {
-		ch <- time.Now()
-	})
-	go ActionSaveLoop(ch, func() {
-		SaveWindowGeometry(window, mainKey)
+		super(event)
+		trigger()
 	})
 }

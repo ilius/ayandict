@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"os"
 	"path"
-	"time"
 
 	"github.com/ilius/ayandict/v3/pkg/qtcommon/qsettings"
 	"github.com/ilius/ayandict/v3/pkg/qtutils"
@@ -60,6 +59,7 @@ func (app *Application) saveMainWindowSettings() {
 		Y:            pos.Y(),
 		Width:        size.Width(),
 		Height:       size.Height(),
+		Maximized:    app.window.IsMaximized(),
 		SearchMode:   app.searchModeCombo.CurrentIndex(),
 		ActivityType: app.activityTypeCombo.CurrentIndex(),
 	}
@@ -81,15 +81,22 @@ func (app *Application) restoreMainWindowSettings() {
 	app.activityTypeCombo.SetCurrentIndex(s.ActivityType)
 }
 
+func (app *Application) scheduleMainWindowSettingsSave() {
+	if app.mainWindowSettingsTimer == nil {
+		app.mainWindowSettingsTimer = qt.NewQTimer()
+		app.mainWindowSettingsTimer.SetSingleShot(true)
+		app.mainWindowSettingsTimer.OnTimeout(app.saveMainWindowSettings)
+	}
+	app.mainWindowSettingsTimer.Start(500)
+}
+
 func (app *Application) setupMainWindowSettings() {
-	ch := app.mainWindowSettingsChan
 	app.window.OnMoveEvent(func(super func(*qt.QMoveEvent), event *qt.QMoveEvent) {
-		ch <- time.Now()
+		super(event)
+		app.scheduleMainWindowSettingsSave()
 	})
 	app.window.OnResizeEvent(func(super func(*qt.QResizeEvent), event *qt.QResizeEvent) {
-		ch <- time.Now()
+		super(event)
+		app.scheduleMainWindowSettingsSave()
 	})
-	// DO NO CALL app.searchModeCombo.OnCurrentIndexChanged
-	// OR app.activityTypeCombo.OnCurrentIndexChanged
-	go qsettings.ActionSaveLoop(ch, app.saveMainWindowSettings)
 }

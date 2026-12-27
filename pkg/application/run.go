@@ -45,6 +45,7 @@ func Run(query string) {
 		QApplication: qt.NewQApplication(os.Args),
 		window:       qt.NewQMainWindow(nil),
 	}
+	initErrorHandling()
 	logging.ShowErrorDialog = showErrorMessage
 	app.style = qt.QApplication_Style()
 	app.bottomBoxStyleOpt = qt.NewQStyleOptionButton()

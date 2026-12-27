@@ -1,18 +1,17 @@
 package qsettings
 
 import (
-	"time"
-
 	qt "github.com/mappu/miqt/qt6"
 )
 
 func SetupSplitterSizesSave(splitter *qt.QSplitter, mainKey string) {
-	ch := make(chan time.Time, 100)
-	splitter.OnSplitterMoved(func(pos int, index int) {
-		ch <- time.Now()
-	})
-	go ActionSaveLoop(ch, func() {
+	timer := qt.NewQTimer()
+	timer.SetSingleShot(true)
+	timer.OnTimeout(func() {
 		saveSplitterSizes(splitter, mainKey)
+	})
+	splitter.OnSplitterMoved(func(pos int, index int) {
+		timer.Start(500)
 	})
 }
 

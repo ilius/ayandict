@@ -79,7 +79,7 @@ type Application struct {
 
 	style *qt.QStyle
 
-	mainWindowSettingsChan chan time.Time
+	mainWindowSettingsTimer *qt.QTimer
 
 	bottomBoxStyleOpt *qt.QStyleOptionButton
 
@@ -132,7 +132,6 @@ func (app *Application) init() {
 		panic("config local_server_ports is empty")
 	}
 	webclient.Init(conf)
-	app.mainWindowSettingsChan = make(chan time.Time, 100)
 	app.audioCache = audiocache.NewAudioCache(conf)
 }
 
@@ -190,9 +189,14 @@ func (app *Application) OnResultDisplay(terms []string) {
 
 func (app *Application) onExit() {
 	app.exitOnce.Do(func() {
+		if app.mainWindowSettingsTimer != nil && app.mainWindowSettingsTimer.IsActive() {
+			app.mainWindowSettingsTimer.Stop()
+			app.saveMainWindowSettings()
+		}
 		app.stopScanHotkey()
 		network.QLocalServer_RemoveServer(appinfo.LOCAL_SOCKET_NAME)
 		app.flushPendingSaves()
+		cleanupErrorHandling()
 	})
 }
 
@@ -278,6 +282,8 @@ func (app *Application) Run(query string) {
 	{
 		go func() {
 			<-exitSignalChan
+			qt.QCoreApplication_Quit()
+			time.Sleep(1 * time.Second)
 			app.Exit()
 		}()
 	}
@@ -726,7 +732,7 @@ func (app *Application) setupSettings(mainSplitter *qt.QSplitter) {
 		if text != "" {
 			app.onQuery(text)
 		}
-		app.mainWindowSettingsChan <- time.Now()
+		app.scheduleMainWindowSettingsSave()
 	})
 
 	qsettings.RestoreSplitterSizes(mainSplitter, QS_mainSplitter)

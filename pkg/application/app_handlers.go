@@ -183,7 +183,7 @@ func (app *Application) activityComboChanged(index int) {
 		app.frequencyTable.Hide()
 		app.favoritesWidget.Show()
 	}
-	app.mainWindowSettingsChan <- time.Now()
+	app.scheduleMainWindowSettingsSave()
 }
 
 func (app *Application) okButtonResized(
