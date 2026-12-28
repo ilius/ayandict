@@ -78,12 +78,8 @@ func SetWinSize(window *qt.QWidget, width int, height int) {
 	}
 	if screen != nil {
 		avail := screen.AvailableGeometry()
-		if width > avail.Width() {
-			width = avail.Width()
-		}
-		if height > avail.Height() {
-			height = avail.Height()
-		}
+		width = min(width, avail.Width())
+		height = min(height, avail.Height())
 	}
 	if width <= 0 || height <= 0 {
 		return

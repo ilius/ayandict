@@ -135,15 +135,10 @@ QMenu::item {
 			})
 		}
 		menu.AddAction(action)
-		width := fm.HorizontalAdvance(term)
-		if width > menuWidth {
-			menuWidth = width
-		}
+		menuWidth = max(menuWidth, fm.HorizontalAdvance(term))
 	}
 	menuWidth += fm.HorizontalAdvance("M")/2 + 32
-	if menuWidth > maxMenuWidth {
-		menuWidth = maxMenuWidth
-	}
+	menuWidth = min(menuWidth, maxMenuWidth)
 	menu.SetMinimumWidth(menuWidth)
 
 	pos := b.Pos()

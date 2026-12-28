@@ -42,10 +42,7 @@ func init() {
 }
 
 func absInt(x int) int {
-	if x < 0 {
-		return -x
-	}
-	return x
+	return max(x, -x)
 }
 
 type DictionaryListSorter struct {

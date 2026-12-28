@@ -50,9 +50,7 @@ func LookupSoundexHTML(
 					continue
 				}
 				delta := len(query) - len(resLow.F_Terms[0])
-				if delta < 0 {
-					delta = -delta
-				}
+				delta = max(delta, -delta)
 				delta = min(10, delta)
 				score := search_utils.ScoreFuzzy(
 					resLow.F_Terms,

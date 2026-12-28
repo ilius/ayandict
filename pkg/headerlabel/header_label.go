@@ -137,10 +137,7 @@ func (label *HeaderLabel) createContextMenu(selection bool) *qt.QMenu {
 	menuWidth := 0
 	fm := menu.FontMetrics()
 	updateMenuWidth := func(text string) {
-		width := fm.HorizontalAdvance(text)
-		if width > menuWidth {
-			menuWidth = width
-		}
+		menuWidth = max(menuWidth, fm.HorizontalAdvance(text))
 	}
 	addActionWithText := func(text string, onTrigger func()) {
 		menu.AddActionWithText(text).OnTriggered(onTrigger)
@@ -186,9 +183,7 @@ func (label *HeaderLabel) createContextMenu(selection bool) *qt.QMenu {
 	})
 
 	menuWidth += fm.HorizontalAdvance("M")/2 + 60
-	if menuWidth > maxMenuWidth {
-		menuWidth = maxMenuWidth
-	}
+	menuWidth = min(menuWidth, maxMenuWidth)
 	menu.SetMinimumWidth(menuWidth)
 
 	return menu

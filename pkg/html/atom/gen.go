@@ -182,9 +182,7 @@ func main() {
 	// compute max len
 	maxLen := 0
 	for _, s := range all {
-		if maxLen < len(s) {
-			maxLen = len(s)
-		}
+		maxLen = max(maxLen, len(s))
 		fmt.Fprintf(&buf, "\t%s Atom = %#x\n", identifier(s), atom[s])
 	}
 	fmt.Fprintln(&buf, ")\n")

@@ -89,10 +89,7 @@ func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
 	fm := w.FontMetrics()
 	menu.AddActions(w.app.statusIconActions)
 	for _, action := range w.app.statusIconActions {
-		width := fm.HorizontalAdvance(action.Text())
-		if width > menuWidth {
-			menuWidth = width
-		}
+		menuWidth = max(menuWidth, fm.HorizontalAdvance(action.Text()))
 	}
 	menuWidth += fm.HorizontalAdvance("M") + 32
 	menu.SetMinimumWidth(menuWidth)
@@ -146,10 +143,7 @@ func (w *DesktopWidget) onMouseMove(super func(*qt.QMouseEvent), event *qt.QMous
 }
 
 func absInt(x int) int {
-	if x < 0 {
-		return -x
-	}
-	return x
+	return max(x, -x)
 }
 
 func (w *DesktopWidget) onMouseRelease(super func(*qt.QMouseEvent), event *qt.QMouseEvent) {

@@ -107,10 +107,7 @@ func (w *DesktopWidget) onDragMouseMove(super func(*qt.QMouseEvent), event *qt.Q
 }
 
 func absInt(x int) int {
-	if x < 0 {
-		return -x
-	}
-	return x
+	return max(x, -x)
 }
 
 func (w *DesktopWidget) onDragMouseRelease(super func(*qt.QMouseEvent), event *qt.QMouseEvent) {
