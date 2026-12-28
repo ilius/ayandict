@@ -290,7 +290,7 @@ func (p *ScanPopup) configFontWithFactor(factor float64) *qt.QFont {
 	font := qtcommon.ConfigFont(p.conf)
 	screen := p.popup.Screen()
 	if screen == nil {
-		screen = qt.QGuiApplication_PrimaryScreen()
+		screen = qtutils.PrimaryScreen()
 	}
 	pixels := qtutils.FontPixelSize(font, screen)
 	font.SetPixelSize(max(1, int(pixels*factor+0.5)))

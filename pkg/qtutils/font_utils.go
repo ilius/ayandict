@@ -6,6 +6,20 @@ import (
 	qt "github.com/mappu/miqt/qt6"
 )
 
+// ScreenDPI returns the physical DPI of the screen, falling back to PrimaryScreen()
+// if screen is nil. If the DPI is non-positive or no screen is available, it defaults to 96.0.
+func ScreenDPI(screen *qt.QScreen) float64 {
+	if screen == nil {
+		screen = PrimaryScreen()
+	}
+	if screen != nil {
+		if screenDPI := screen.PhysicalDotsPerInch(); screenDPI > 0 {
+			return screenDPI
+		}
+	}
+	return 96.0
+}
+
 func FontPixelSize(font *qt.QFont, screen *qt.QScreen) float64 {
 	pixels := font.PixelSize()
 	if pixels > 0 {
@@ -13,15 +27,7 @@ func FontPixelSize(font *qt.QFont, screen *qt.QScreen) float64 {
 	}
 
 	points := font.PointSizeF()
-	if screen == nil {
-		screen = PrimaryScreen()
-	}
-	dpi := 96.0
-	if screen != nil {
-		if screenDPI := screen.PhysicalDotsPerInch(); screenDPI > 0 {
-			dpi = screenDPI
-		}
-	}
+	dpi := ScreenDPI(screen)
 	return points * dpi / 72.0
 }
 

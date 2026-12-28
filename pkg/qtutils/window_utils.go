@@ -88,7 +88,7 @@ func SetWinSize(window *qt.QWidget, width int, height int) {
 	}
 	screen := window.Screen()
 	if screen == nil {
-		screen = qt.QGuiApplication_PrimaryScreen()
+		screen = PrimaryScreen()
 	}
 	if screen != nil {
 		avail := screen.AvailableGeometry()

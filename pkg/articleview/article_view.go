@@ -103,10 +103,7 @@ func NewArticleView(conf *config.Config, owner Owner) *ArticleView {
 	browser.SetReadOnly(true)
 	browser.SetOpenExternalLinks(true)
 	browser.SetOpenLinks(false)
-	dpi := qt.QGuiApplication_PrimaryScreen().PhysicalDotsPerInch()
-	if dpi <= 0 {
-		panic("failed to get DPI")
-	}
+	dpi := qtutils.ScreenDPI(nil)
 	frame := qt.NewQFrame2()
 	view := &ArticleView{
 		audioCache:  owner.AudioCache(),

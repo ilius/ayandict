@@ -9,13 +9,9 @@ func WidgetFontPixelSize(widget *qt.QWidget) float64 {
 	if pixels := font.PixelSize(); pixels > 0 {
 		return float64(pixels)
 	}
-	screen := widget.Screen()
-	if screen != nil {
-		dpi := screen.PhysicalDotsPerInch()
-		points := font.PointSizeF()
-		if dpi > 0 && points > 0 {
-			return points * dpi / 72.0
-		}
+	points := font.PointSizeF()
+	if points > 0 {
+		return points * ScreenDPI(widget.Screen()) / 72.0
 	}
 	return float64(widget.FontMetrics().Height())
 }
