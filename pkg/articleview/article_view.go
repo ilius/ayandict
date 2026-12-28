@@ -287,7 +287,13 @@ func (view *ArticleView) OnEscape() bool {
 	return view.hideBar()
 }
 
+func (view *ArticleView) resetSearchState() {
+	view.lastFormats = nil
+	view.searchFrame.SetVisible(false)
+}
+
 func (view *ArticleView) SetHtml(s string) {
+	view.resetSearchState()
 	view.Browser.SetHtml(s)
 }
 
@@ -435,7 +441,7 @@ func (view *ArticleView) SetResult(res common.SearchResultIface) {
 	if view.definitionStyleString != "" {
 		text2 = view.definitionStyleString + text2
 	}
-	view.Browser.SetHtml(text2)
+	view.SetHtml(text2)
 	if dictmgr.AudioAutoPlay(dictmgr.ResultDictKey(res)) && res.Score()/2 >= view.conf.AudioAutoPlayMinScore {
 		timer := view.autoPlayOnResult(text)
 		if timer != nil {
@@ -474,7 +480,7 @@ func (view *ArticleView) SetPopupResult(
 	if view.definitionStyleString != "" {
 		text2 = view.definitionStyleString + text2
 	}
-	view.Browser.SetHtml(header + text2)
+	view.SetHtml(header + text2)
 	return view.autoPlayOnResult(text)
 }
 
