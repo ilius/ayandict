@@ -275,9 +275,14 @@ func (app *ScanPopup) IsPopup() bool {
 }
 
 func (p *ScanPopup) configFontWithFactor(factor float64) *qt.QFont {
-	font := *qtcommon.ConfigFont(p.conf)
-	font.SetPixelSize(int(float64(font.PixelSize()) * factor))
-	return &font
+	font := qtcommon.ConfigFont(p.conf)
+	screen := p.popup.Screen()
+	if screen == nil {
+		screen = qt.QGuiApplication_PrimaryScreen()
+	}
+	pixels := qtutils.FontPixelSize(font, screen)
+	font.SetPixelSize(max(1, int(pixels*factor+0.5)))
+	return font
 }
 
 func (p *ScanPopup) newHeaderButton(text string) *qt.QPushButton {
