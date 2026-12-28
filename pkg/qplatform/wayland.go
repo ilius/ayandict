@@ -1,4 +1,4 @@
-//go:build linux && wayland
+//go:build wayland
 
 package qplatform
 
