@@ -272,6 +272,7 @@ func (app *Application) reloadAllByShortcut() {
 	app.reloadConfig()
 
 	slog.Info("Reloading dictionaries")
+	app.destroyDictManager()
 	qdictmgr.InitDicts(conf, true)
 
 	slog.Info("Reloading user style")
@@ -286,8 +287,8 @@ func (app *Application) reloadButtonClicked() {
 	modifiers := qt.QGuiApplication_KeyboardModifiers()
 	if modifiers&qt.ControlModifier != 0 {
 		slog.Info("Reloading dictionaries")
+		app.destroyDictManager()
 		qdictmgr.InitDicts(conf, true)
-		app.dictManager = nil
 	}
 	if modifiers&(qt.ControlModifier|qt.ShiftModifier) != 0 {
 		slog.Info("Reloading user style")

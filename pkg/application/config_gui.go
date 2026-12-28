@@ -86,8 +86,8 @@ func (app *Application) reloadConfig() {
 		app.ReloadUserStyle()
 	}
 	if shouldReloadDicts(currentDirList, conf.DirectoryList) {
+		app.destroyDictManager()
 		qdictmgr.InitDicts(conf, true)
-		app.dictManager = nil
 	}
 	app.headerLabel.SetHeaderTemplate(headerTpl)
 	app.headerLabel.SetWordWrap(conf.HeaderWordWrap)

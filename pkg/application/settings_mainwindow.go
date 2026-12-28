@@ -84,7 +84,7 @@ func (app *Application) restoreMainWindowSettings() {
 
 func (app *Application) scheduleMainWindowSettingsSave() {
 	if app.mainWindowSettingsTimer == nil {
-		app.mainWindowSettingsTimer = qt.NewQTimer()
+		app.mainWindowSettingsTimer = qt.NewQTimer2(app.window.QObject)
 		app.mainWindowSettingsTimer.SetSingleShot(true)
 		app.mainWindowSettingsTimer.OnTimeout(app.saveMainWindowSettings)
 	}

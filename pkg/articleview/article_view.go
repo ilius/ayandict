@@ -87,7 +87,11 @@ type ArticleView struct {
 	owner Owner
 
 	mediaPlayer *multimedia.QMediaPlayer
+	audioOutput *multimedia.QAudioOutput
 
+	autoPlayTimer *qt.QTimer
+	autoPlayText  string
+	autoPlayCount int
 	autoPlayMutex sync.Mutex
 
 	dictKey string
@@ -138,6 +142,21 @@ func NewArticleView(conf *config.Config, owner Owner) *ArticleView {
 
 func (view *ArticleView) AudioCache() *audiocache.AudioCache {
 	return view.audioCache
+}
+
+func (view *ArticleView) SetConfig(conf *config.Config) {
+	view.conf = conf
+}
+
+func (view *ArticleView) StopAutoPlay() {
+	if view.autoPlayTimer != nil {
+		view.autoPlayTimer.Stop()
+	}
+	view.autoPlayText = ""
+	view.autoPlayCount = 0
+	if view.mediaPlayer != nil {
+		view.mediaPlayer.Stop()
+	}
 }
 
 func (view *ArticleView) readArticleStyle(stylePath string) error {
@@ -223,6 +242,12 @@ func (view *ArticleView) init() {
 
 	searchFrame.SetVisible(false)
 
+	view.autoPlayTimer = qt.NewQTimer2(view.Browser.QObject)
+	view.autoPlayTimer.SetSingleShot(true)
+	view.autoPlayTimer.OnTimeout(func() {
+		view.autoPlay(view.autoPlayText, view.autoPlayCount)
+	})
+
 	// --- Shortcuts ---
 	qt.NewQShortcut2(
 		qt.NewQKeySequence2("Ctrl+F"),
@@ -294,17 +319,22 @@ func (view *ArticleView) playAudioMPV(urlStr string) {
 		slog.Error("error in mpv: Start", "err", err)
 		return
 	}
-	// err = cmd.Wait()
+	err = cmd.Wait()
+	if err != nil {
+		slog.Error("error in mpv: Wait", "err", err)
+	}
 }
 
 // we want to change volume based on view.dictKey
-// for our use case, it's okay to create a new QAudioOutput every time
+// for our use case, it's okay to reuse a single QAudioOutput
 func (view *ArticleView) getAudioOutput() *multimedia.QAudioOutput {
-	audioOutput := multimedia.NewQAudioOutput()
-	audioOutput.SetVolume(
+	if view.audioOutput == nil {
+		view.audioOutput = multimedia.NewQAudioOutput3(view.Browser.QObject)
+	}
+	view.audioOutput.SetVolume(
 		float32(dictmgr.AudioVolume(view.dictKey)) * float32(view.conf.AudioVolume) / 10000,
 	)
-	return audioOutput
+	return view.audioOutput
 }
 
 // must not block for long, or Qt will freeze
@@ -312,16 +342,17 @@ func (view *ArticleView) getAudioOutput() *multimedia.QAudioOutput {
 // but this still slows down search-on-type
 // that's one reason I added conf.AudioAutoPlayMinScore
 // that and also playing audio for unfinished word was annoying
-func (view *ArticleView) playAudio(audioOutput *multimedia.QAudioOutput, qUrl *qt.QUrl) {
+func (view *ArticleView) playAudio(qUrl *qt.QUrl) {
 	urlStr := qUrl.ToLocalFile()
 	slog.Info("Playing audio", "url", urlStr)
 	if view.conf.AudioMPV {
 		go view.playAudioMPV(urlStr)
 		return
 	}
+	audioOutput := view.getAudioOutput()
 	player := view.mediaPlayer
 	if player == nil {
-		player = multimedia.NewQMediaPlayer()
+		player = multimedia.NewQMediaPlayer2(view.Browser.QObject)
 		view.mediaPlayer = player
 	}
 	player.SetSource(qUrl)
@@ -335,7 +366,6 @@ func (view *ArticleView) autoPlay(text string, count int) {
 		return
 	}
 	defer view.autoPlayMutex.Unlock()
-	audioOutput := view.getAudioOutput()
 	matches := audioUrlRE.FindAllString(text, count)
 	lastIndex := len(matches) - 1
 	for index, match := range matches {
@@ -356,7 +386,7 @@ func (view *ArticleView) autoPlay(text string, count int) {
 				isRemote = false
 			}
 		}
-		view.playAudio(audioOutput, qUrl)
+		view.playAudio(qUrl)
 		// slog.Info("Duration:", player.Duration())
 		// player.Duration() is always zero
 		if isRemote {
@@ -388,15 +418,14 @@ func (view *ArticleView) autoPlayOnResult(text string) *qt.QTimer {
 	if view.conf.AudioAutoPlay <= 0 {
 		return nil
 	}
-	timer := qt.NewQTimer()
-	timer.SetSingleShot(true)
-	timer.OnTimeout(func() {
-		view.autoPlay(text, view.conf.AudioAutoPlay)
-	})
-	return timer
+	view.autoPlayTimer.Stop()
+	view.autoPlayText = text
+	view.autoPlayCount = view.conf.AudioAutoPlay
+	return view.autoPlayTimer
 }
 
 func (view *ArticleView) SetResult(res common.SearchResultIface) {
+	view.StopAutoPlay()
 	view.dictKey = dictmgr.ResultDictKey(res)
 	text := strings.Join(
 		res.DefinitionsHTML(),
@@ -435,6 +464,7 @@ func (view *ArticleView) SetPopupResult(
 			termsJoined,
 		)
 	}
+	view.StopAutoPlay()
 	view.dictKey = dictmgr.ResultDictKey(res)
 	text := strings.Join(
 		res.DefinitionsHTML(),
@@ -554,6 +584,9 @@ func (view *ArticleView) createContextMenu(pos *qt.QPoint) *qt.QMenu {
 	menuWidth += fm.HorizontalAdvance("M")/2 + 60
 	menuWidth = min(menuWidth, maxMenuWidth)
 	menu.SetMinimumWidth(menuWidth)
+	menu.OnAboutToHide(func() {
+		menu.DeleteLater()
+	})
 	return menu
 }
 
@@ -651,8 +684,7 @@ func (view *ArticleView) setupAnchorClicked() {
 		case "file":
 			switch filepath.Ext(path) {
 			case ".mp3", ".spx", ".wav", ".ogg", ".oga", ".opus":
-				audioOutput := view.getAudioOutput()
-				view.playAudio(audioOutput, qUrl)
+				view.playAudio(qUrl)
 				return
 			}
 		case "http", "https":
@@ -664,8 +696,7 @@ func (view *ArticleView) setupAnchorClicked() {
 				} else {
 					qUrl = qUrlLocal
 				}
-				audioOutput := view.getAudioOutput()
-				view.playAudio(audioOutput, qUrl)
+				view.playAudio(qUrl)
 				return
 			}
 		}

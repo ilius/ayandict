@@ -129,6 +129,7 @@ func newKeyBindingsGrid(keyBindings [][3]string, hasWhile bool) *qt.QGridLayout 
 
 func showKeyBindings(parent *qt.QWidget, icon *qt.QIcon) {
 	dialog := qt.NewQDialog(parent)
+	dialog.SetAttribute(qt.WA_DeleteOnClose)
 	dialog.SetWindowIcon(icon)
 	dialog.SetWindowTitle("Keyboard Shortcuts")
 	qtutils.SetWinSize(

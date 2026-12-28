@@ -41,9 +41,10 @@ func RestoreWindowGeometry(window *qt.QWidget, mainKey string) {
 
 func SetupWindowGeometrySave(
 	window windowSaveInterface,
+	parent *qt.QObject,
 	mainKey string,
 ) {
-	timer := qt.NewQTimer()
+	timer := qt.NewQTimer2(parent)
 	timer.SetSingleShot(true)
 	timer.OnTimeout(func() {
 		SaveWindowGeometry(window, mainKey)

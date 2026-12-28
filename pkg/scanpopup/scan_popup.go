@@ -33,7 +33,27 @@ var aboutToDragCursor = qt.PointingHandCursor
 var (
 	openPopupsMu sync.Mutex
 	openPopups   = map[*ScanPopup]struct{}{}
+
+	popupPoolMu sync.Mutex
+	popupPool   []*ScanPopup
 )
+
+func acquirePooledPopup() *ScanPopup {
+	popupPoolMu.Lock()
+	defer popupPoolMu.Unlock()
+	if len(popupPool) == 0 {
+		return nil
+	}
+	p := popupPool[len(popupPool)-1]
+	popupPool = popupPool[:len(popupPool)-1]
+	return p
+}
+
+func releasePooledPopup(p *ScanPopup) {
+	popupPoolMu.Lock()
+	defer popupPoolMu.Unlock()
+	popupPool = append(popupPool, p)
+}
 
 func registerPopup(p *ScanPopup) {
 	openPopupsMu.Lock()
@@ -104,41 +124,76 @@ func NewScanPopup(
 	onClose func(),
 	app ScanPopupAppInterface,
 ) *ScanPopup {
-	popup := qt.NewQWidget2()
-
-	p := &ScanPopup{
-		conf:  conf,
-		query: query,
-		mode:  mode,
-		popup: popup,
-		app:   app,
+	p := acquirePooledPopup()
+	if p == nil {
+		p = &ScanPopup{
+			conf:  conf,
+			query: query,
+			mode:  mode,
+			popup: qt.NewQWidget2(),
+			app:   app,
+		}
+		p.popup.OnCloseEvent(p.onCloseEvent)
+		p.popup.OnShowEvent(p.onShowEvent)
+		p.init()
 	}
-	p.init()
-
-	var showOnce sync.Once
-	var closeOnce sync.Once
-	var shown bool
-
-	popup.OnCloseEvent(func(super func(*qt.QCloseEvent), e *qt.QCloseEvent) {
-		closeOnce.Do(func() {
-			unregisterPopup(p)
-			if shown {
-				app.OnScanPopupClose()
-			}
-			if onClose != nil {
-				onClose()
-			}
-		})
-		super(e)
-	})
-	p.popup.OnShowEvent(func(super func(*qt.QShowEvent), e *qt.QShowEvent) {
-		showOnce.Do(func() {
-			shown = true
-			app.OnScanPopupShow()
-		})
-		super(e)
-	})
+	p.conf = conf
+	p.query = query
+	p.mode = mode
+	p.onClose = onClose
+	p.app = app
+	p.headerTemplate = loadHeaderTemplate(conf)
+	p.articleView.SetConfig(conf)
+	p.results = nil
+	p.resultIndex = -1
+	p.dragPos = nil
+	p.shown = false
+	p.closed = false
+	p.headerLabel.SetText("")
+	p.favoriteButton.SetChecked(false)
+	p.nextButton.Hide()
+	p.prevButton.Hide()
+	p.favoriteButton.QWidget().Hide()
+	p.applyFont()
 	return p
+}
+
+func (p *ScanPopup) applyFont() {
+	font := p.configFontWithFactor(p.conf.ScanPopupFontSizeFactor)
+	p.popup.SetFont(font)
+	p.articleView.Widget.SetFont(font)
+	for _, w := range p.headerWidgets {
+		w.SetFont(font)
+	}
+}
+
+func (p *ScanPopup) onCloseEvent(super func(*qt.QCloseEvent), e *qt.QCloseEvent) {
+	super(e)
+	if p.closed {
+		return
+	}
+	p.closed = true
+	unregisterPopup(p)
+	if p.shown {
+		p.shown = false
+		p.app.OnScanPopupClose()
+	}
+	onClose := p.onClose
+	p.onClose = nil
+	if onClose != nil {
+		onClose()
+	}
+	p.articleView.StopAutoPlay()
+	p.popup.Hide()
+	releasePooledPopup(p)
+}
+
+func (p *ScanPopup) onShowEvent(super func(*qt.QShowEvent), e *qt.QShowEvent) {
+	if !p.shown {
+		p.shown = true
+		p.app.OnScanPopupShow()
+	}
+	super(e)
 }
 
 func (p *ScanPopup) QueryPopup(query string) {
@@ -165,12 +220,17 @@ type ScanPopup struct {
 
 	popup *qt.QWidget
 
+	onClose func()
+	shown   bool
+	closed  bool
+
 	// set by init method:
 	headerTemplate *template.Template
 	articleView    *articleview.ArticleView
 	nextButton     *qt.QPushButton
 	prevButton     *qt.QPushButton
 	favoriteButton FavoriteButtonInterface
+	headerWidgets  []*qt.QWidget
 
 	// set by doQuery
 	results []common.SearchResultIface
@@ -188,7 +248,7 @@ type ScanPopup struct {
 func (p *ScanPopup) Run(pos *qt.QPoint, icon *qt.QIcon) bool {
 	x, y := popupPosition(p.conf, pos)
 	if hasOpenPopupAt(p.query, x, y) {
-		p.popup.DeleteLater()
+		p.release()
 		return false
 	}
 	p.popup.Move(x, y)
@@ -197,6 +257,17 @@ func (p *ScanPopup) Run(pos *qt.QPoint, icon *qt.QIcon) bool {
 
 	p.Query(p.query)
 	return true
+}
+
+func (p *ScanPopup) release() {
+	p.closed = true
+	p.shown = false
+	p.onClose = nil
+	p.results = nil
+	p.resultIndex = -1
+	p.dragPos = nil
+	p.popup.Hide()
+	releasePooledPopup(p)
 }
 
 func (app *ScanPopup) IsPopup() bool {
@@ -275,6 +346,7 @@ func ReloadConfig(conf *config.Config) {
 	openPopupsMu.Unlock()
 	for _, p := range popups {
 		p.conf = conf
+		p.articleView.SetConfig(conf)
 		p.headerTemplate = tpl
 		if p.resultIndex >= 0 && p.resultIndex < len(p.results) {
 			p.updateHeader(p.results[p.resultIndex])
@@ -293,7 +365,6 @@ func (p *ScanPopup) init() {
 		}
 	}
 	popup.SetWindowFlags(flags)
-	popup.SetAttribute(qt.WA_DeleteOnClose)
 	popup.SetFont(font)
 
 	p.headerTemplate = loadHeaderTemplate(p.conf)
@@ -391,13 +462,14 @@ func (p *ScanPopup) init() {
 		headerBox.AddWidget2(label.QWidget, 1)
 	}
 
-	for _, button := range []*qt.QWidget{
+	p.headerWidgets = []*qt.QWidget{
 		nextButton.QWidget,
 		prevButton.QWidget,
 		p.favoriteButton.QWidget(),
 		mainButton.QWidget,
 		closeButton.QWidget,
-	} {
+	}
+	for _, button := range p.headerWidgets {
 		button.SetSizePolicy2(qt.QSizePolicy__Minimum, qt.QSizePolicy__Expanding)
 		button.SetFont(font)
 		button.SetFocusPolicy(qt.NoFocus)

@@ -5,7 +5,7 @@ import (
 )
 
 func SetupSplitterSizesSave(splitter *qt.QSplitter, mainKey string) {
-	timer := qt.NewQTimer()
+	timer := qt.NewQTimer2(splitter.QObject)
 	timer.SetSingleShot(true)
 	timer.OnTimeout(func() {
 		saveSplitterSizes(splitter, mainKey)

@@ -3,7 +3,6 @@ package application
 import (
 	"log/slog"
 
-	"github.com/ilius/ayandict/v3/pkg/about"
 	qt "github.com/mappu/miqt/qt6"
 )
 
@@ -38,11 +37,7 @@ func (app *Application) createStatusIconActions() []*qt.QAction {
 	}
 	{
 		action := qt.NewQAction2("About")
-		action.OnTriggered(func() {
-			widget := qt.NewQDialog(app.window.QWidget)
-			about.ShowAbout(widget.QWidget, app.icon)
-			widget.Show()
-		})
+		action.OnTriggered(app.ShowAbout)
 		actions = append(actions, action)
 	}
 	{

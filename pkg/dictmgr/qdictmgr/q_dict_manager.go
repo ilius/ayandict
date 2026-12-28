@@ -467,7 +467,15 @@ func (dm *DictManager) prepareWidgets() {
 
 	dm.addTableItems()
 
-	qsettings.SetupWindowGeometrySave(dm.Dialog, QS_dictManager)
+	qsettings.SetupWindowGeometrySave(dm.Dialog, dm.Dialog.QObject, QS_dictManager)
+}
+
+func (dm *DictManager) Delete() {
+	if dm == nil || dm.Dialog == nil {
+		return
+	}
+	dm.Dialog.Delete()
+	dm.Dialog = nil
 }
 
 func (dm *DictManager) addTableItems() {

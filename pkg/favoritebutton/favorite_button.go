@@ -106,7 +106,7 @@ func (b *ImageFavoriteButton) onContextMenu(_ func(*qt.QContextMenuEvent), _ *qt
 		return
 	}
 	fm := b.FontMetrics()
-	menu := qt.NewQMenu2()
+	menu := qt.NewQMenu(b.QWidget())
 	menu.SetSeparatorsCollapsible(false)
 	menu.SetStyleSheet(`
 QMenu::item {
@@ -124,7 +124,7 @@ QMenu::item {
 		b.app.SetFavoriteFromFavoriteButtonMenu(mainTerm, checked)
 	}
 	for _, term := range terms {
-		action := qt.NewQAction2(term)
+		action := qt.NewQAction5(term, menu.QObject)
 		action.SetCheckable(true)
 		action.SetChecked(b.app.HasFavorite(term))
 		if term == mainTerm {
@@ -140,6 +140,9 @@ QMenu::item {
 	menuWidth += fm.HorizontalAdvance("M")/2 + 32
 	menuWidth = min(menuWidth, maxMenuWidth)
 	menu.SetMinimumWidth(menuWidth)
+	menu.OnAboutToHide(func() {
+		menu.DeleteLater()
+	})
 
 	pos := b.Pos()
 	pos.SetY(pos.Y() + b.Height())

@@ -41,7 +41,7 @@ func cleanupErrorHandling() {
 
 	errorReceiver = nil
 	if errDialog != nil {
-		errDialog.Delete()
+		errDialog.DeleteLater()
 		errDialog = nil
 	}
 }

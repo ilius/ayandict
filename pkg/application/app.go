@@ -84,6 +84,7 @@ type Application struct {
 	bottomBoxStyleOpt *qt.QStyleOptionButton
 
 	dictManager *qdictmgr.DictManager
+	aboutDialog *qt.QDialog
 
 	queryArgs       *QueryArgs
 	headerLabel     *headerlabel.HeaderLabel
@@ -153,6 +154,14 @@ func (app *Application) runDictManager() bool {
 		)
 	}
 	return app.dictManager.Run()
+}
+
+func (app *Application) destroyDictManager() {
+	if app.dictManager == nil {
+		return
+	}
+	app.dictManager.Delete()
+	app.dictManager = nil
 }
 
 func (app *Application) resetQuery() {
@@ -711,7 +720,7 @@ func (app *Application) Run(query string) {
 	}
 
 	if conf.RandomFavoritePopupIntervalSeconds > 0 {
-		timer := qt.NewQTimer()
+		timer := qt.NewQTimer2(app.window.QObject)
 		timer.SetSingleShot(true)
 		onClose := func() {
 			timer.Start(1000 * conf.RandomFavoritePopupIntervalSeconds)
@@ -776,7 +785,11 @@ func (app *Application) statusIconActivate() {
 }
 
 func (app *Application) ShowAbout() {
-	window := qt.NewQDialog(app.window.QWidget)
-	about.ShowAbout(window.QWidget, app.icon)
-	window.ShowNormal()
+	if app.aboutDialog == nil {
+		window := qt.NewQDialog(app.window.QWidget)
+		about.ShowAbout(window.QWidget, app.icon)
+		app.aboutDialog = window
+	}
+	app.aboutDialog.ShowNormal()
+	app.aboutDialog.ActivateWindow()
 }

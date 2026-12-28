@@ -185,6 +185,9 @@ func (label *HeaderLabel) createContextMenu(selection bool) *qt.QMenu {
 	menuWidth += fm.HorizontalAdvance("M")/2 + 60
 	menuWidth = min(menuWidth, maxMenuWidth)
 	menu.SetMinimumWidth(menuWidth)
+	menu.OnAboutToHide(func() {
+		menu.DeleteLater()
+	})
 
 	return menu
 }

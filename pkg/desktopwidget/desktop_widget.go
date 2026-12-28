@@ -77,10 +77,13 @@ func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
 	if len(w.actions) == 0 {
 		return
 	}
-	menu := qt.NewQMenu2()
+	menu := qt.NewQMenu(w.QWidget)
 	menu.AddActions(w.actions)
 	// menu.SetFont(app.systemDefaultFont)
-	menu.Popup(event.Pos())
+	menu.OnAboutToHide(func() {
+		menu.DeleteLater()
+	})
+	menu.Popup(event.GlobalPos())
 }
 
 func (w *DesktopWidget) onDragMousePress(super func(*qt.QMouseEvent), event *qt.QMouseEvent) {

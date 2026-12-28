@@ -45,7 +45,9 @@ type DesktopWidget struct {
 
 	app *Application
 
-	hideTimer *qt.QTimer
+	hideTimer      *qt.QTimer
+	clickTimer     *qt.QTimer
+	clickPosGlobal *qt.QPoint
 
 	// dragPos: position of mouse relative to window, when drag starts
 	dragPos *qt.QPoint
@@ -61,14 +63,22 @@ func (w *DesktopWidget) init() {
 
 	qsettings.RestoreWindowGeometry(w.QWidget, dekstopWidgetSettingsName)
 
-	qsettings.SetupWindowGeometrySave(w, dekstopWidgetSettingsName)
+	qsettings.SetupWindowGeometrySave(w, w.QObject, dekstopWidgetSettingsName)
 
-	w.hideTimer = qt.NewQTimer()
+	w.hideTimer = qt.NewQTimer2(w.QObject)
 	w.hideTimer.SetSingleShot(true)
 	w.hideTimer.OnTimeout(func() {
 		qplatform.HideWindowFromTaskbar(w.QWidget)
 	})
 	w.hideTimer.Start(200)
+
+	w.clickTimer = qt.NewQTimer2(w.QObject)
+	w.clickTimer.SetSingleShot(true)
+	w.clickTimer.OnTimeout(func() {
+		if w.clickPosGlobal != nil && w.dragPosGlobal == w.clickPosGlobal {
+			w.WindowHandle().StartSystemMove()
+		}
+	})
 
 	// timer := qt.NewQTimer()
 	// timer.SetSingleShot(true)
@@ -93,6 +103,9 @@ func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
 	}
 	menuWidth += fm.HorizontalAdvance("M") + 32
 	menu.SetMinimumWidth(menuWidth)
+	menu.OnAboutToHide(func() {
+		menu.DeleteLater()
+	})
 	menu.Popup(event.GlobalPos())
 }
 
@@ -115,15 +128,8 @@ func (w *DesktopWidget) onMousePress(super func(*qt.QMouseEvent), event *qt.QMou
 		// we check if w.dragPosGlobal is the same pointer, then MouseRelease didn't
 		// happen, so we assume user is trying to drag-move the window rather than clicking
 		if !qplatform.CanMoveWindow() {
-			posGlobal := w.dragPosGlobal
-			timer := qt.NewQTimer()
-			timer.SetSingleShot(true)
-			timer.OnTimeout(func() {
-				if w.dragPosGlobal == posGlobal {
-					w.WindowHandle().StartSystemMove()
-				}
-			})
-			timer.Start(conf.DesktopWidgetClickTime)
+			w.clickPosGlobal = w.dragPosGlobal
+			w.clickTimer.Start(conf.DesktopWidgetClickTime)
 		}
 	default:
 		super(event)
