@@ -153,19 +153,15 @@ func absInt(x int) int {
 }
 
 func (w *DesktopWidget) onMouseRelease(super func(*qt.QMouseEvent), event *qt.QMouseEvent) {
-	if event.Button() != qt.LeftButton {
-		super(event)
-		return
-	}
-	if w.dragPosGlobal != nil {
+	if event.Button() == qt.LeftButton && w.dragPosGlobal != nil {
 		pos := event.GlobalPos()
 		dx := absInt(pos.X() - w.dragPosGlobal.X())
 		dy := absInt(pos.Y() - w.dragPosGlobal.Y())
 		if dx < 2 && dy < 2 {
 			w.app.statusIconActivate()
 		}
-		w.dragPosGlobal = nil
 	}
+	w.dragPosGlobal = nil
 	w.dragPos = nil
 	super(event)
 }
