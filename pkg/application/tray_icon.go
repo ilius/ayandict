@@ -11,14 +11,19 @@ func (app *Application) setupTrayIcon(icon *qt.QIcon) {
 	trayIcon := qt.NewQSystemTrayIcon2(icon)
 	app.trayIcon = trayIcon
 	trayIcon.OnActivated(func(reason qt.QSystemTrayIcon__ActivationReason) {
-		app.statusIconActivate()
+		switch reason {
+		case qt.QSystemTrayIcon__Trigger, qt.QSystemTrayIcon__DoubleClick:
+			app.statusIconActivate()
+		}
 	})
 	trayIcon.OnMessageClicked(func() {
 		// Supposed to be called when user click on desktop notification (which we don't use)
 		// But it's not called on Xfce (because of xfce4-notifyd)
 		slog.Debug("-------------- SystemTrayIcon: MessageClicked")
 	})
-	app.statusIconActions = app.createStatusIconActions()
+	if len(app.statusIconActions) == 0 {
+		app.statusIconActions = app.createStatusIconActions()
+	}
 	app.setTrayMenu()
 
 	trayIcon.Show()
@@ -103,6 +108,10 @@ func (app *Application) updateTrayMenu() {
 	if app.trayScanSelection != nil {
 		app.trayScanSelection.SetChecked(conf.ScanPopupSelection)
 	}
-	app.trayScanClipboard.SetChecked(conf.ScanPopupClipboard)
-	app.trayScanAPI.SetChecked(conf.ScanPopupAPI)
+	if app.trayScanClipboard != nil {
+		app.trayScanClipboard.SetChecked(conf.ScanPopupClipboard)
+	}
+	if app.trayScanAPI != nil {
+		app.trayScanAPI.SetChecked(conf.ScanPopupAPI)
+	}
 }

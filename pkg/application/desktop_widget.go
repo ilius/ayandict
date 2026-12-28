@@ -12,6 +12,9 @@ import (
 const dekstopWidgetSettingsName = "dekstop_widget"
 
 func (app *Application) setupDekstopWidget() {
+	if len(app.statusIconActions) == 0 {
+		app.statusIconActions = app.createStatusIconActions()
+	}
 	pixmap, err := loadPNGPixmap(utils.IconPixName)
 	if err != nil {
 		slog.Error("failed to load icon image", "err", err)
@@ -77,6 +80,9 @@ func (w *DesktopWidget) init() {
 }
 
 func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
+	if len(w.app.statusIconActions) == 0 {
+		w.app.statusIconActions = w.app.createStatusIconActions()
+	}
 	menu := qt.NewQMenu(w.QWidget)
 	menu.SetSeparatorsCollapsible(false)
 	menuWidth := 0

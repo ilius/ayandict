@@ -336,6 +336,7 @@ func (app *Application) Run(query string) {
 		}
 		app.icon = icon
 		window.SetWindowIcon(icon)
+		app.statusIconActions = app.createStatusIconActions()
 		if trayAvailable {
 			app.setupTrayIcon(icon)
 		}
