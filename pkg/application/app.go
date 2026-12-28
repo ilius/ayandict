@@ -232,6 +232,15 @@ func (app *Application) Run(query string) {
 		"cacheDir", config.Paths.CacheDir(),
 		"stateDir", config.Paths.StateDir(),
 	)
+	if conf.WebEnable {
+		if ok, _ := webclient.FindLocalWebServer(conf.LocalServerPorts); ok {
+			slog.Error("another web instance is running")
+			if query != "" {
+				qlocalserver.SendQueryToLocalServer(query)
+			}
+			return
+		}
+	}
 	startSocketServer := func() bool {
 		return qlocalserver.StartLocalSocketServer(
 			conf,
@@ -263,13 +272,6 @@ func (app *Application) Run(query string) {
 		}
 	}
 	if conf.WebEnable {
-		if ok, _ := webclient.FindLocalWebServer(conf.LocalServerPorts); ok {
-			slog.Error("another web instance is running")
-			if query != "" {
-				qlocalserver.SendQueryToLocalServer(query)
-			}
-			return
-		}
 		go webserver.StartServer(conf, conf.LocalServerPorts[0])
 	}
 	defer func() {

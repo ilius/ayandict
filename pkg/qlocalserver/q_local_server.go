@@ -1,6 +1,7 @@
 package qlocalserver
 
 import (
+	"bytes"
 	"encoding/json"
 	"html/template"
 	"log/slog"
@@ -16,8 +17,9 @@ import (
 )
 
 const (
-	socket_connect_timeout = 200 // ms
-	socket_ping_timeout    = 200 // ms
+	socket_connect_timeout = 200  // ms
+	socket_ping_timeout    = 200  // ms
+	socket_write_timeout   = 1000 // ms
 
 	s_ping               = "ping"
 	s_pong               = "pong"
@@ -52,29 +54,131 @@ func StartLocalSocketServer(
 	}
 	server.OnNewConnection(func() {
 		conn := server.NextPendingConnection()
+		if conn == nil {
+			return
+		}
+		c := &localConnection{
+			conf:               conf,
+			conn:               conn,
+			queryMain:          queryMain,
+			scanPopup:          scanPopup,
+			statusIconActivate: statusIconActivate,
+		}
 		conn.OnReadyRead(func() {
-			cmd := strings.TrimSpace(string(conn.ReadAll()))
-			slog.Debug("LocalSocketServer: received:", "data", cmd)
-			if cmd == s_ping {
-				conn.Write2([]byte(s_pong))
-				conn.Flush()
-			} else if strings.HasPrefix(cmd, s_scanPopup) {
-				if conf.ScanPopupAPI {
-					query := cmd[len(s_scanPopup):]
-					scanPopup(query)
-				}
-			} else if cmd == s_statusIconActivate {
-				statusIconActivate()
-			} else if strings.HasPrefix(cmd, s_mainquery) {
-				queryMain(cmd[len(s_mainquery):])
-			} else if strings.HasPrefix(cmd, s_query) {
-				apiQuery(conf, conn, cmd[len(s_query):])
-			} else {
-				slog.Warn("server: unsupported command", "cmd", cmd)
-			}
+			c.readAvailable()
+		})
+		conn.OnDisconnected(func() {
+			c.handleDisconnected()
 		})
 	})
 	return true
+}
+
+type localConnection struct {
+	conf               *config.Config
+	conn               *network.QLocalSocket
+	queryMain          func(query string)
+	scanPopup          func(query string)
+	statusIconActivate func()
+	buffer             []byte
+	closed             bool
+}
+
+func (c *localConnection) readAvailable() {
+	data := c.conn.ReadAll()
+	if len(data) == 0 {
+		return
+	}
+	c.buffer = append(c.buffer, data...)
+	c.processLines()
+}
+
+func (c *localConnection) processLines() {
+	for !c.closed {
+		idx := bytes.IndexByte(c.buffer, '\n')
+		if idx < 0 {
+			return
+		}
+		line := strings.TrimSpace(string(c.buffer[:idx]))
+		c.buffer = c.buffer[idx+1:]
+		if line == "" {
+			continue
+		}
+		dispatchLocalCommand(c.conf, c.conn, line, c.queryMain, c.scanPopup, c.statusIconActivate)
+		c.close()
+		return
+	}
+}
+
+func (c *localConnection) handleDisconnected() {
+	if !c.closed {
+		if data := c.conn.ReadAll(); len(data) > 0 {
+			c.buffer = append(c.buffer, data...)
+			c.processLines()
+		}
+	}
+	if !c.closed && len(c.buffer) > 0 {
+		line := strings.TrimSpace(string(c.buffer))
+		c.buffer = nil
+		if line != "" {
+			dispatchLocalCommand(c.conf, c.conn, line, c.queryMain, c.scanPopup, c.statusIconActivate)
+		}
+	}
+	if !c.closed {
+		c.closed = true
+		c.conn.DeleteLater()
+	}
+}
+
+func (c *localConnection) close() {
+	if c.closed {
+		return
+	}
+	c.closed = true
+	c.conn.Flush()
+	for c.conn.BytesToWrite() > 0 {
+		if !c.conn.WaitForBytesWritten(socket_write_timeout) {
+			break
+		}
+	}
+	c.conn.DisconnectFromServer()
+	c.conn.DeleteLater()
+}
+
+func writeLine(conn *network.QLocalSocket, data []byte) {
+	line := make([]byte, len(data)+1)
+	copy(line, data)
+	line[len(data)] = '\n'
+	if n := conn.Write2(line); n != int64(len(line)) {
+		slog.Error("error writing to local socket", "written", n, "expected", len(line))
+	}
+}
+
+func dispatchLocalCommand(
+	conf *config.Config,
+	conn *network.QLocalSocket,
+	cmd string,
+	queryMain func(query string),
+	scanPopup func(query string),
+	statusIconActivate func(),
+) {
+	slog.Debug("LocalSocketServer: received:", "data", cmd)
+	if cmd == s_ping {
+		writeLine(conn, []byte(s_pong))
+	} else if strings.HasPrefix(cmd, s_scanPopup) {
+		if conf.ScanPopupAPI {
+			query := cmd[len(s_scanPopup):]
+			scanPopup(query)
+		}
+	} else if cmd == s_statusIconActivate {
+		statusIconActivate()
+	} else if strings.HasPrefix(cmd, s_mainquery) {
+		queryMain(cmd[len(s_mainquery):])
+	} else if strings.HasPrefix(cmd, s_query) {
+		apiQuery(conf, conn, cmd[len(s_query):])
+	} else {
+		slog.Warn("server: unsupported command", "cmd", cmd)
+	}
 }
 
 func encodeResults(raw_results []common.SearchResultIface) ([]jsonapi.Result, error) {
@@ -102,27 +206,25 @@ func encodeResults(raw_results []common.SearchResultIface) ([]jsonapi.Result, er
 }
 
 func apiQuery(conf *config.Config, conn *network.QLocalSocket, cmd string) {
-	defer conn.Flush()
 	sendError := func(msg string) {
 		slog.Error("error in socketQuery", "err", msg)
 		data, err := json.Marshal(jsonapi.ErrorResponse{Error: msg})
 		if err != nil {
 			slog.Error("error in json.Marshal", "err", err)
 		} else {
-			conn.Write2(data)
+			writeLine(conn, data)
 		}
 	}
-	parts := strings.Split(cmd, ":")
-	if len(parts) != 2 {
+	modeName, query, ok := strings.Cut(cmd, ":")
+	if !ok {
 		sendError("invalid number of parts")
 		return
 	}
-	mode, ok := dictmgr.SearchModeByName(parts[0])
+	mode, ok := dictmgr.SearchModeByName(modeName)
 	if !ok {
 		sendError("invalid mode")
 		return
 	}
-	query := parts[1]
 	raw_results := dictmgr.LookupHTML(query, conf, mode, sockerResultFlags, query_limit)
 	// pass resultFlags to LookupHTML
 	results, err := encodeResults(raw_results)
@@ -135,7 +237,7 @@ func apiQuery(conf *config.Config, conn *network.QLocalSocket, cmd string) {
 		sendError(err.Error())
 		return
 	}
-	conn.Write2(data)
+	writeLine(conn, data)
 }
 
 func PingLocalServer() bool {
@@ -143,12 +245,13 @@ func PingLocalServer() bool {
 	if socket == nil {
 		return false
 	}
+	defer closeSocket(socket)
 	if !socket.WaitForReadyRead(socket_ping_timeout) {
 		slog.Error("got no response from ping")
 		return false
 	}
 	data := socket.ReadAll()
-	dataStr := string(data)
+	dataStr := strings.TrimSpace(string(data))
 	if dataStr != s_pong {
 		slog.Error("got bad response from ping", "dataStr", dataStr, "data", data)
 		return false
@@ -158,11 +261,18 @@ func PingLocalServer() bool {
 }
 
 func SendQueryToLocalServer(query string) bool {
-	if sendToLocalServer([]byte(s_mainquery+query)) == nil {
+	socket := sendToLocalServer([]byte(s_mainquery + query))
+	if socket == nil {
 		slog.Error("Time out while waiting for connection")
 		return false
 	}
+	closeSocket(socket)
 	return true
+}
+
+func closeSocket(socket *network.QLocalSocket) {
+	socket.DisconnectFromServer()
+	socket.DeleteLater()
 }
 
 func sendToLocalServer(data []byte) *network.QLocalSocket {
@@ -171,11 +281,25 @@ func sendToLocalServer(data []byte) *network.QLocalSocket {
 	socket.ConnectToServerWithName(appinfo.LOCAL_SOCKET_NAME)
 	slog.Info("waiting for connection")
 	if !socket.WaitForConnectedWithMsecs(socket_connect_timeout) {
+		socket.DeleteLater()
 		return nil
 	}
+	payload := make([]byte, len(data)+1)
+	copy(payload, data)
+	payload[len(data)] = '\n'
 	slog.Info("writing data", "data", data)
-	_ = socket.Write2(data)
-	slog.Info("flushing")
+	if n := socket.Write2(payload); n != int64(len(payload)) {
+		slog.Error("error writing to local socket", "written", n, "expected", len(payload))
+		closeSocket(socket)
+		return nil
+	}
 	socket.Flush()
+	for socket.BytesToWrite() > 0 {
+		if !socket.WaitForBytesWritten(socket_write_timeout) {
+			slog.Error("timeout while waiting for local socket write")
+			closeSocket(socket)
+			return nil
+		}
+	}
 	return socket
 }

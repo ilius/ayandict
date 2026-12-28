@@ -25,6 +25,6 @@ if [[ -z "$SEL" ]]; then
 fi
 
 # Send to AyanDict via socket
-printf -- "%s" "scanpopup:$SEL" | nc -w 1 -U "$SOCKET"
+printf -- "%s\n" "scanpopup:$SEL" | nc -w 1 -U "$SOCKET"
 
 echo "Sent to AyanDict: ${#SEL} chars"

@@ -23,7 +23,10 @@ func main() {
 		os.Exit(1)
 	}
 	slog.Info("writing data", "query", query)
-	_ = client.Write2([]byte(s_scanpopup + query))
+	_ = client.Write2([]byte(s_scanpopup + query + "\n"))
 	slog.Info("flushing")
 	client.Flush()
+	client.WaitForBytesWritten(1000)
+	client.DisconnectFromServer()
+	client.DeleteLater()
 }

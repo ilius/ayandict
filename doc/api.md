@@ -113,7 +113,7 @@ The GUI application (the regular `ayandict` binary) listens on a Qt `QLocalServe
 
 For most Linux distributions where default user's UID is 1000, the socket file for this user would be `/tmp/ayandict-1000`.
 
-Send a single plain-text command per connection. Leading and trailing whitespace is trimmed, but commands are otherwise matched literally.
+Send a single plain-text command per connection, terminated by a newline (`\n`). Leading and trailing whitespace is trimmed, but commands are otherwise matched literally. The server closes the connection after handling the command.
 
 ### Commands
 
@@ -130,7 +130,7 @@ echo ping | socat - UNIX-CONNECT:/tmp/ayandict-$UID
 Opens a Scan Popup window and searches for `<query>`. No response is sent. This command is ignored unless `scan_popup_api = true` (the default). The tray icon menu's "Scan via API" option toggles the same setting.
 
 ```sh
-printf 'scanpopup:hello' | socat - UNIX-CONNECT:/tmp/ayandict-$UID
+printf 'scanpopup:hello\n' | socat - UNIX-CONNECT:/tmp/ayandict-$UID
 ```
 
 #### `mainquery:<query>`
@@ -138,7 +138,7 @@ printf 'scanpopup:hello' | socat - UNIX-CONNECT:/tmp/ayandict-$UID
 Shows the main window and searches for `<query>`. No response is sent.
 
 ```sh
-printf 'mainquery:hello' | socat - UNIX-CONNECT:/tmp/ayandict-$UID
+printf 'mainquery:hello\n' | socat - UNIX-CONNECT:/tmp/ayandict-$UID
 ```
 
 #### `statusicon:activate`
@@ -147,10 +147,10 @@ Simulates clicking the status/tray icon (typically showing or hiding the main wi
 
 #### `query:<mode>:<query>`
 
-Searches dictionaries and writes a JSON array of result objects to the connection (or an error object on failure). `<mode>` uses the same names as the web API (`fuzzy`, `startWith`, `regex`, `glob`, `wordMatch`, `soundex`). The query text is limited to the current dictionaries and the response contains at most 10 results. Because the command is split on `:`, `<query>` must not contain a colon.
+Searches dictionaries and writes a JSON array of result objects to the connection (or an error object on failure). `<mode>` uses the same names as the web API (`fuzzy`, `startWith`, `regex`, `glob`, `wordMatch`, `soundex`). The query text is limited to the current dictionaries and the response contains at most 10 results. `<query>` may contain colons; only the first colon after `<mode>` separates it from the mode.
 
 ```sh
-printf 'query:fuzzy:hello' | socat -t 5 - UNIX-CONNECT:/tmp/ayandict-$UID
+printf 'query:fuzzy:hello\n' | socat -t 5 - UNIX-CONNECT:/tmp/ayandict-$UID
 ```
 
 Example response:

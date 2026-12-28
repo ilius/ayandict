@@ -26,7 +26,7 @@ set -x
 QUERY=$(clip_get)
 SOCKET="/tmp/ayandict-$UID"
 if command -v socat >/dev/null 2>&1 ; then
-    printf 'scanpopup:%s' "$QUERY" | socat - "UNIX-CONNECT:$SOCKET"
+    printf 'scanpopup:%s\n' "$QUERY" | socat - "UNIX-CONNECT:$SOCKET"
 else
-    printf 'scanpopup:%s' "$QUERY" | nc -U "$SOCKET" -q 2
+    printf 'scanpopup:%s\n' "$QUERY" | nc -U "$SOCKET" -q 2
 fi

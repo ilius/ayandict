@@ -17,7 +17,7 @@ function Send-AyanDictScanPopup {
     $errorMessage = $null
     try {
         $client.Connect(1000)
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes("scanpopup:$Query")
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes("scanpopup:$Query`n")
         $client.Write($bytes, 0, $bytes.Length)
         $client.Flush()
     } catch {
