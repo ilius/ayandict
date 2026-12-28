@@ -13,9 +13,14 @@ func FontPixelSize(font *qt.QFont, screen *qt.QScreen) float64 {
 	}
 
 	points := font.PointSizeF()
-	dpi := screen.PhysicalDotsPerInch()
-	if dpi <= 0 {
-		panic("failed to get DPI")
+	if screen == nil {
+		screen = PrimaryScreen()
+	}
+	dpi := 96.0
+	if screen != nil {
+		if screenDPI := screen.PhysicalDotsPerInch(); screenDPI > 0 {
+			dpi = screenDPI
+		}
 	}
 	return points * dpi / 72.0
 }

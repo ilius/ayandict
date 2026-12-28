@@ -82,15 +82,27 @@ func hasOpenPopupAt(query string, x int, y int) bool {
 	return false
 }
 
+func popupScreen(pos *qt.QPoint) *qt.QScreen {
+	if pos != nil {
+		if screen := qt.QGuiApplication_ScreenAt(pos); screen != nil {
+			return screen
+		}
+	}
+	return qtutils.PrimaryScreen()
+}
+
 func popupPosition(conf *config.Config, pos *qt.QPoint) (int, int) {
 	if pos == nil {
-		screen := qt.QGuiApplication_Screens()[0]
+		screen := popupScreen(nil)
+		if screen == nil {
+			return 0, 0
+		}
 		ss := screen.Size()
 		return (ss.Width() - conf.ScanPopupWidth) / 2,
 			(ss.Height() - conf.ScanPopupHeight) / 2
 	}
 	systemFont := qt.QApplication_Font()
-	screen := qt.QGuiApplication_ScreenAt(pos)
+	screen := popupScreen(pos)
 	return pos.X(), pos.Y() + int(qtutils.FontPixelSize(systemFont, screen))
 }
 

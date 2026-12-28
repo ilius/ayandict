@@ -6,11 +6,25 @@ import (
 	qt "github.com/mappu/miqt/qt6"
 )
 
+// PrimaryScreen returns the primary screen, falling back to the first available
+// screen when no primary screen is set. It returns nil if there are no screens.
+func PrimaryScreen() *qt.QScreen {
+	primary := qt.QGuiApplication_PrimaryScreen()
+	if primary != nil {
+		return primary
+	}
+	screens := qt.QGuiApplication_Screens()
+	if len(screens) == 0 {
+		return nil
+	}
+	return screens[0]
+}
+
 // listScreens returns all screens with the primary screen first.
 func listScreens() []*qt.QScreen {
-	primary := qt.QGuiApplication_PrimaryScreen()
+	primary := PrimaryScreen()
 	if primary == nil {
-		return qt.QGuiApplication_Screens()
+		return nil
 	}
 	screens := []*qt.QScreen{primary}
 	for _, screen := range qt.QGuiApplication_Screens() {

@@ -302,6 +302,8 @@ func (app *Application) Run(query string) {
 	app.LoadUserStyle()
 	qdictmgr.InitDicts(conf, true)
 
+	qt.QApplication_SetFont(qtcommon.ConfigFont(conf))
+
 	basePx := app.baseFontPixelSize()
 
 	basePxI := int(basePx)
@@ -688,8 +690,6 @@ func (app *Application) Run(query string) {
 	mainSplitter.SetStretchFactor(2, 1)
 
 	window.SetCentralWidget(mainSplitter.QWidget)
-
-	qt.QApplication_SetFont(qtcommon.ConfigFont(conf))
 
 	app.reloadFont()
 
