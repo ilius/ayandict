@@ -91,8 +91,14 @@ func popupScreen(pos *qt.QPoint) *qt.QScreen {
 	return qtutils.PrimaryScreen()
 }
 
+// popupPosition returns the top-left position of the scan popup.
+// When pos is nil, the popup is centered on the primary screen.
+// Otherwise, the popup is placed at the given pointer position, with a small
+// vertical offset, and is kept horizontally within the screen's available area.
+// Vertical position is not clamped here.
 func popupPosition(conf *config.Config, pos *qt.QPoint) (int, int) {
 	if pos == nil {
+		// Center on the primary screen, falling back to (0, 0) if there is no screen.
 		screen := popupScreen(nil)
 		if screen == nil {
 			return 0, 0
@@ -102,8 +108,23 @@ func popupPosition(conf *config.Config, pos *qt.QPoint) (int, int) {
 			(ss.Height() - conf.ScanPopupHeight) / 2
 	}
 	systemFont := qt.QApplication_Font()
+	// Use the screen containing the pointer so multi-monitor setups use the
+	// correct coordinates and available geometry.
 	screen := popupScreen(pos)
-	return pos.X(), pos.Y() + int(qtutils.FontPixelSize(systemFont, screen))
+	x := pos.X()
+	if screen != nil && conf.ScanPopupWidth > 0 {
+		// AvailableGeometry excludes taskbars/docks and may have a non-zero
+		// origin on multi-monitor setups.
+		avail := screen.AvailableGeometry()
+		// Match the width clamp applied by SetWinSize so the popup fits.
+		width := min(conf.ScanPopupWidth, avail.Width())
+		minX := avail.X()
+		maxX := avail.X() + avail.Width() - width
+		// Clamp horizontally so the popup cannot go off-screen left or right.
+		x = max(minX, min(x, maxX))
+	}
+	// vertical offset: 0.5em or half the font height. This was 1em in v3.0.0
+	return x, pos.Y() + int(qtutils.FontPixelSize(systemFont, screen))/2
 }
 
 func IsPopupOpenAt(conf *config.Config, query string, pos *qt.QPoint) bool {
@@ -794,9 +815,27 @@ func (p *ScanPopup) onMouseRelease(super func(*qt.QMouseEvent), event *qt.QMouse
 }
 
 func (p *ScanPopup) autoResize() {
+	height := p.conf.ScanPopupHeight
+	if height > 0 {
+		pos := p.popup.Pos()
+		screen := qt.QGuiApplication_ScreenAt(pos)
+		if screen == nil {
+			screen = p.popup.Screen()
+		}
+		if screen == nil {
+			screen = qtutils.PrimaryScreen()
+		}
+		if screen != nil {
+			avail := screen.AvailableGeometry()
+			if pos.Y()+height > avail.Y()+avail.Height() {
+				fontPixels := qtutils.FontPixelSize(p.popup.Font(), screen)
+				height = max(1, int(fontPixels*10+0.5))
+			}
+		}
+	}
 	qtutils.SetWinSize(
 		p.popup, // window
 		p.conf.ScanPopupWidth,
-		p.conf.ScanPopupHeight,
+		height,
 	)
 }
