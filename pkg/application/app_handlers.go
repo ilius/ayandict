@@ -268,12 +268,15 @@ func (app *Application) reloadConfigByShortcut() {
 	app.onQuery(app.entry.Text())
 }
 
-func (app *Application) reloadAllByShortcut() {
-	app.reloadConfig()
-
+func (app *Application) reloadDictionaries() {
 	slog.Info("Reloading dictionaries")
 	app.destroyDictManager()
 	qdictmgr.InitDicts(conf, true)
+}
+
+func (app *Application) reloadAllByShortcut() {
+	app.reloadConfig()
+	app.reloadDictionaries()
 
 	slog.Info("Reloading user style")
 	app.LoadUserStyle()
@@ -286,9 +289,7 @@ func (app *Application) reloadButtonClicked() {
 	app.reloadConfig()
 	modifiers := qt.QGuiApplication_KeyboardModifiers()
 	if modifiers&qt.ControlModifier != 0 {
-		slog.Info("Reloading dictionaries")
-		app.destroyDictManager()
-		qdictmgr.InitDicts(conf, true)
+		app.reloadDictionaries()
 	}
 	if modifiers&(qt.ControlModifier|qt.ShiftModifier) != 0 {
 		slog.Info("Reloading user style")

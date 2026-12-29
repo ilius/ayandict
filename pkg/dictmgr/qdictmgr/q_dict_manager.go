@@ -481,6 +481,15 @@ func (dm *DictManager) Delete() {
 	}
 	dm.Dialog.Delete()
 	dm.Dialog = nil
+	dm.TableWidget = nil
+	dm.VolumeInput = nil
+	dm.TextWidgets = nil
+	dm.infoMap = nil
+	dm.settingsMap = nil
+	dm.toolbar = nil
+	dm.buttonBox = nil
+	dm.app = nil
+	dm.conf = nil
 }
 
 func (dm *DictManager) addTableItems() {
