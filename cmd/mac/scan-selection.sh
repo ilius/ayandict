@@ -30,7 +30,7 @@ CURRENT=$(pbpaste)
 [[ "$CURRENT" == "$SEL" ]] && printf "%s" "$OLD_CLIP" | pbcopy
 
 # Trim whitespace
-SEL=$(echo "$SEL" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+SEL=$(printf '%s' "$SEL" | tr '\r\n\t' ' ' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
 
 # Check selection is non-empty
 if [[ -z "$SEL" ]]; then

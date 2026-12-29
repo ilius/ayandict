@@ -24,6 +24,11 @@ clip_get() {
 set -x
 
 QUERY=$(clip_get)
+QUERY=$(printf '%s' "$QUERY" | tr '\r\n\t' ' ' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+if [ -z "$QUERY" ]; then
+    exit 0
+fi
+
 SOCKET="/tmp/ayandict-$UID"
 if command -v socat >/dev/null 2>&1 ; then
     printf 'scanpopup:%s\n' "$QUERY" | socat - "UNIX-CONNECT:$SOCKET"
