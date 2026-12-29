@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	common "codeberg.org/ilius/go-dict-commons"
@@ -17,12 +19,79 @@ import (
 const dictsJsonFilename = "dicts.json"
 
 var (
+	stateMu         sync.RWMutex
+	singleThreaded  atomic.Bool
 	DictList        []common.Dictionary
 	DictByName      = map[string]common.Dictionary{}
 	DictByKey       = map[string]common.Dictionary{}
 	DictsOrder      map[string]int
 	DictSettingsMap = map[string]*DictionarySettings{}
 )
+
+func SetConcurrentAccess(enabled bool) {
+	singleThreaded.Store(!enabled)
+}
+
+func ConcurrentAccess() bool {
+	return !singleThreaded.Load()
+}
+
+func Read(fn func()) {
+	if singleThreaded.Load() {
+		fn()
+		return
+	}
+	stateMu.RLock()
+	defer stateMu.RUnlock()
+	fn()
+}
+
+func Write(fn func()) {
+	if singleThreaded.Load() {
+		fn()
+		return
+	}
+	stateMu.Lock()
+	defer stateMu.Unlock()
+	fn()
+}
+
+func ReorderLocked(order map[string]int) {
+	sort.Sort(DictionaryListSorter{
+		List:  DictList,
+		Order: order,
+	})
+}
+
+func SnapshotDictList() []common.Dictionary {
+	var list []common.Dictionary
+	Read(func() {
+		list = make([]common.Dictionary, len(DictList))
+		copy(list, DictList)
+	})
+	return list
+}
+
+func LookupDict(key string) common.Dictionary {
+	var dic common.Dictionary
+	Read(func() {
+		dic = DictByKey[key]
+		if dic == nil {
+			dic = DictByName[key]
+		}
+	})
+	return dic
+}
+
+func GetSetting(key string) *DictionarySettings {
+	var ds *DictionarySettings
+	Read(func() {
+		if v := DictSettingsMap[key]; v != nil {
+			ds = v.Clone()
+		}
+	})
+	return ds
+}
 
 func DictKey(dic common.Dictionary) string {
 	if path := dic.InfoPath(); path != "" {
@@ -63,9 +132,8 @@ func (s DictionaryListSorter) Less(i, j int) bool {
 }
 
 func Reorder(order map[string]int) {
-	sort.Sort(DictionaryListSorter{
-		List:  DictList,
-		Order: order,
+	Write(func() {
+		ReorderLocked(order)
 	})
 }
 
@@ -188,7 +256,7 @@ func InitDicts(conf *config.Config) {
 	}
 
 	t := time.Now()
-	DictList, err = stardict.Open(conf.DirectoryList, orderByDictName)
+	dictList, err := stardict.Open(conf.DirectoryList, orderByDictName)
 	if err != nil {
 		panic(err)
 	}
@@ -199,18 +267,18 @@ func InitDicts(conf *config.Config) {
 
 	slog.Info("Loaded dictionaries", "dt", time.Since(t))
 
-	currentKeys := make(map[string]bool, len(DictList))
-	currentNames := make(map[string]bool, len(DictList))
-	for _, dic := range DictList {
+	currentKeys := make(map[string]bool, len(dictList))
+	currentNames := make(map[string]bool, len(dictList))
+	for _, dic := range dictList {
 		currentKeys[DictKey(dic)] = true
 		currentNames[dic.DictName()] = true
 	}
 
-	settingsMap := make(map[string]*DictionarySettings, len(DictList))
-	orderMap := make(map[string]int, len(DictList))
+	settingsMap := make(map[string]*DictionarySettings, len(dictList))
+	orderMap := make(map[string]int, len(dictList))
 	modified := false
 
-	for index, dic := range DictList {
+	for index, dic := range dictList {
 		key := DictKey(dic)
 		dictName := dic.DictName()
 
@@ -284,18 +352,16 @@ func InitDicts(conf *config.Config) {
 		orderMap[key] = ds.Order
 	}
 
-	DictSettingsMap = settingsMap
-	DictsOrder = orderMap
-	DictByKey = make(map[string]common.Dictionary, len(DictList))
-	DictByName = make(map[string]common.Dictionary, len(DictList))
-	for _, dic := range DictList {
+	dictByKey := make(map[string]common.Dictionary, len(dictList))
+	dictByName := make(map[string]common.Dictionary, len(dictList))
+	for _, dic := range dictList {
 		key := DictKey(dic)
-		DictByKey[key] = dic
+		dictByKey[key] = dic
 		name := dic.DictName()
-		if _, ok := DictByName[name]; !ok {
-			DictByName[name] = dic
+		if _, ok := dictByName[name]; !ok {
+			dictByName[name] = dic
 		}
-		ds := DictSettingsMap[key]
+		ds := settingsMap[key]
 		if ds != nil {
 			dic.SetDisabled(ds.Order < 0)
 		} else {
@@ -307,11 +373,22 @@ func InitDicts(conf *config.Config) {
 	}
 
 	if modified {
-		err := SaveDictsSettings(DictSettingsMap)
+		err := SaveDictsSettings(settingsMap)
 		if err != nil {
 			slog.Error("error saving dicts settings: " + err.Error())
 		}
 	}
 
-	Reorder(DictsOrder)
+	sort.Sort(DictionaryListSorter{
+		List:  dictList,
+		Order: orderMap,
+	})
+
+	Write(func() {
+		DictList = dictList
+		DictsOrder = orderMap
+		DictSettingsMap = settingsMap
+		DictByKey = dictByKey
+		DictByName = dictByName
+	})
 }

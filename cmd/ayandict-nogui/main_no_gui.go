@@ -53,6 +53,7 @@ func main() {
 		slog.Warn("Web is not enabled, set web_enable = true in " + config.Path())
 	}
 
+	dictmgr.SetConcurrentAccess(false)
 	dictmgr.InitDicts(conf)
 	webserver.StartServer(conf, conf.LocalServerPorts[0])
 }

@@ -230,6 +230,7 @@ func (app *Application) Exit() {
 func (app *Application) Run(query string) {
 	slog.Info("Run", "query", query, "WebEnable", conf.WebEnable)
 	app.init()
+	dictmgr.SetConcurrentAccess(conf.WebEnable && conf.WebExpose)
 
 	logging.SetupLoggerAfterConfigLoad(
 		os.Getenv("NO_COLOR") != "",

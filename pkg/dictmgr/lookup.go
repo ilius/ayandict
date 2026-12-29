@@ -58,11 +58,10 @@ func search(
 	conf *config.Config,
 	mode SearchMode,
 	query string,
+	ds *dicts.DictionarySettings,
 ) []*common.SearchResultLow {
 	workerCount := conf.SearchWorkerCount
 	timeout := conf.SearchTimeout
-	dictKey := dicts.DictKey(dic)
-	ds := dicts.DictSettingsMap[dictKey]
 	if ds == nil {
 		ds = &dicts.DictionarySettings{}
 	}
@@ -104,7 +103,7 @@ func search(
 	return searchAdjustCase(query, dic.SearchFuzzy(query, workerCount, timeout))
 }
 
-func sortResults(results []common.SearchResultIface) {
+func sortResults(results []common.SearchResultIface, order map[string]int) {
 	sort.Slice(results, func(i, j int) bool {
 		res1 := results[i]
 		res2 := results[j]
@@ -118,8 +117,8 @@ func sortResults(results []common.SearchResultIface) {
 		if term1 != term2 {
 			return term1 < term2
 		}
-		do1 := dicts.DictsOrder[ResultDictKey(res1)]
-		do2 := dicts.DictsOrder[ResultDictKey(res2)]
+		do1 := order[ResultDictKey(res1)]
+		do2 := order[ResultDictKey(res2)]
 		if do1 != do2 {
 			return do1 < do2
 		}
@@ -132,6 +131,14 @@ func sortResults(results []common.SearchResultIface) {
 	})
 }
 
+func materializeResults(results []common.SearchResultIface) {
+	for _, res := range results {
+		if r, ok := res.(*SearchResult); ok {
+			r.materialize()
+		}
+	}
+}
+
 func LookupHTML(
 	query string,
 	conf *config.Config,
@@ -142,36 +149,42 @@ func LookupHTML(
 	if mode == SearchModeSoundex {
 		return LookupSoundexHTML(query, conf, resultFlags, limit)
 	}
-	results := []common.SearchResultIface{}
-	for _, dic := range dicts.DictList {
-		if dic.Disabled() || !dic.Loaded() {
-			continue
+	var results []common.SearchResultIface
+	dicts.Read(func() {
+		results = []common.SearchResultIface{}
+		for _, dic := range dicts.DictList {
+			if dic.Disabled() || !dic.Loaded() {
+				continue
+			}
+			ds := dicts.DictSettingsMap[dicts.DictKey(dic)]
+			for _, res := range search(dic, conf, mode, query, ds) {
+				results = append(results, NewSearchResult(res, dic, conf, resultFlags))
+			}
 		}
-		for _, res := range search(dic, conf, mode, query) {
-			results = append(results, NewSearchResult(res, dic, conf, resultFlags))
+		if limit == 0 {
+			limit = conf.MaxResultsTotal
 		}
-	}
-	if limit == 0 {
-		limit = conf.MaxResultsTotal
-	}
-	if len(results) <= limit {
-		sortResults(results)
-		return results
-	}
-	// too many results
-	// first only sort by score
-	sort.Slice(results, func(i, j int) bool {
-		return results[i].Score() > results[j].Score()
+		if len(results) <= limit {
+			sortResults(results, dicts.DictsOrder)
+			materializeResults(results)
+			return
+		}
+		// too many results
+		// first only sort by score
+		sort.Slice(results, func(i, j int) bool {
+			return results[i].Score() > results[j].Score()
+		})
+		// get rid of extra results
+		results = results[:limit]
+		// get rid of the bottom score (mainly for consistency)
+		minCount := limit * 2 / 3
+		lastScore := results[len(results)-1].Score()
+		for i := len(results) - 2; i > minCount && results[i].Score() == lastScore; i-- {
+			results = results[:i]
+		}
+		// do the final full sort
+		sortResults(results, dicts.DictsOrder)
+		materializeResults(results)
 	})
-	// get rid of extra results
-	results = results[:limit]
-	// get rid of the bottom score (mainly for consistency)
-	minCount := limit * 2 / 3
-	lastScore := results[len(results)-1].Score()
-	for i := len(results) - 2; i > minCount && results[i].Score() == lastScore; i-- {
-		results = results[:i]
-	}
-	// do the final full sort
-	sortResults(results)
 	return results
 }

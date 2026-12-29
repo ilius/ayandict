@@ -66,6 +66,7 @@ func main() {
 	}
 	slog.Info("Web ports", "ports", conf.LocalServerPorts)
 
+	dictmgr.SetConcurrentAccess(false)
 	dictmgr.InitDicts(conf)
 	webserver.StartServer(conf, conf.LocalServerPorts[0])
 }

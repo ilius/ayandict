@@ -49,6 +49,16 @@ func (r *SearchResult) ResourceDir() string {
 	return r.proc.ResourceDir()
 }
 
+func (r *SearchResult) materialize() {
+	if r.SearchResultLow.Items == nil {
+		return
+	}
+	items := r.SearchResultLow.Items()
+	r.SearchResultLow.Items = func() []*common.SearchResultItem {
+		return items
+	}
+}
+
 func (r *SearchResult) DefinitionsHTML() []string {
 	if r.hDefis != nil {
 		return r.hDefis

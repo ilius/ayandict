@@ -8,3 +8,7 @@ import (
 func InitDicts(conf *config.Config) {
 	dicts.InitDicts(conf)
 }
+
+func SetConcurrentAccess(enabled bool) {
+	dicts.SetConcurrentAccess(enabled)
+}

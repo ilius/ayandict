@@ -68,7 +68,7 @@ func NewDictManager(
 		800, // height
 	)
 
-	infoMap := makeDictInfoMap(dicts.DictList)
+	infoMap := makeDictInfoMap(dicts.SnapshotDictList())
 
 	qsettings.RestoreWindowGeometry(window.QWidget, QS_dictManager)
 
@@ -237,7 +237,7 @@ func (dm *DictManager) openInfoFile() {
 		return
 	}
 	dictKey := nameItem.Data(int(qt.UserRole)).ToString()
-	dic := dicts.DictByKey[dictKey]
+	dic := dicts.LookupDict(dictKey)
 	if dic == nil {
 		slog.Error("no dictionary was found with this key: " + dictKey)
 		return
@@ -494,13 +494,24 @@ func (dm *DictManager) Delete() {
 
 func (dm *DictManager) addTableItems() {
 	table := dm.TableWidget
-	table.SetRowCount(len(dicts.DictList))
-	for index, dic := range dicts.DictList {
+	var dictList []common.Dictionary
+	globalSettings := map[string]*dicts.DictionarySettings{}
+	dicts.Read(func() {
+		dictList = make([]common.Dictionary, len(dicts.DictList))
+		copy(dictList, dicts.DictList)
+		for key, ds := range dicts.DictSettingsMap {
+			if ds != nil {
+				globalSettings[key] = ds.Clone()
+			}
+		}
+	})
+	table.SetRowCount(len(dictList))
+	for index, dic := range dictList {
 		dictKey := dicts.DictKey(dic)
 		ds := dm.settingsMap[dictKey]
 		if ds == nil {
-			if global := dicts.DictSettingsMap[dictKey]; global != nil {
-				ds = global.Clone()
+			if global := globalSettings[dictKey]; global != nil {
+				ds = global
 			} else {
 				slog.Info("dict manager: found new dict", "dictName", dic.DictName())
 				ds = dicts.NewDictSettings(dic, index)
@@ -515,14 +526,12 @@ func (dm *DictManager) addTableItems() {
 func (dm *DictManager) reloadDictsClicked() {
 	slog.Info("Reloading dictionaries")
 	InitDicts(dm.conf, true)
-	dm.infoMap = makeDictInfoMap(dicts.DictList)
+	dm.infoMap = makeDictInfoMap(dicts.SnapshotDictList())
 	dm.TableWidget.Clear()
 	dm.setupTableColumns()
 	dm.addTableItems()
 }
 
-// updates global var dictSettingsMap
-// and returns dicts order
 func (dm *DictManager) updateMap() map[string]int {
 	table := dm.TableWidget
 	order := map[string]int{}
@@ -553,17 +562,6 @@ func (dm *DictManager) updateMap() map[string]int {
 		ds.HideTermsHeader = hideHeader
 		ds.Symbol = symbol
 		ds.Order = value
-		global := dicts.DictSettingsMap[dictKey]
-		if global == nil {
-			dicts.DictSettingsMap[dictKey] = ds.Clone()
-		} else {
-			global.HideTermsHeader = ds.HideTermsHeader
-			global.Symbol = ds.Symbol
-			global.Order = ds.Order
-			global.Flags = ds.Flags
-			global.AudioAutoPlayDisable = ds.AudioAutoPlayDisable
-			global.AudioVolume = ds.AudioVolume
-		}
 	}
 	return order
 }
@@ -575,22 +573,49 @@ func (dm *DictManager) Run() bool {
 	if dm.Dialog.Exec() != int(qt.QDialog__Accepted) {
 		return false
 	}
-	dicts.DictsOrder = dm.updateMap()
-
-	dicts.Reorder(dicts.DictsOrder)
-
-	for _, dic := range dicts.DictList {
-		disabled := dic.Disabled()
-		dic.SetDisabled(dicts.DictsOrder[dicts.DictKey(dic)] < 0)
-		if disabled && !dic.Disabled() {
-			err := dic.Load()
-			if err != nil {
-				slog.Error("error in dic.Load: " + err.Error())
+	order := dm.updateMap()
+	var settingsCopy map[string]*dicts.DictionarySettings
+	dicts.Write(func() {
+		for dictKey := range order {
+			ds := dm.settingsMap[dictKey]
+			if ds == nil {
+				continue
+			}
+			global := dicts.DictSettingsMap[dictKey]
+			if global == nil {
+				dicts.DictSettingsMap[dictKey] = ds.Clone()
+			} else {
+				global.HideTermsHeader = ds.HideTermsHeader
+				global.Symbol = ds.Symbol
+				global.Order = ds.Order
+				global.Flags = ds.Flags
+				global.AudioAutoPlayDisable = ds.AudioAutoPlayDisable
+				global.AudioVolume = ds.AudioVolume
 			}
 		}
-	}
+		dicts.DictsOrder = order
+		dicts.ReorderLocked(order)
 
-	err := dicts.SaveDictsSettings(dicts.DictSettingsMap)
+		for _, dic := range dicts.DictList {
+			disabled := dic.Disabled()
+			dic.SetDisabled(order[dicts.DictKey(dic)] < 0)
+			if disabled && !dic.Disabled() {
+				err := dic.Load()
+				if err != nil {
+					slog.Error("error in dic.Load: " + err.Error())
+				}
+			}
+		}
+
+		settingsCopy = make(map[string]*dicts.DictionarySettings, len(dicts.DictSettingsMap))
+		for key, ds := range dicts.DictSettingsMap {
+			if ds != nil {
+				settingsCopy[key] = ds.Clone()
+			}
+		}
+	})
+
+	err := dicts.SaveDictsSettings(settingsCopy)
 	if err != nil {
 		slog.Error("error in saving dicts settings: " + err.Error())
 	}
