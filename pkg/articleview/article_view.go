@@ -707,6 +707,23 @@ func (view *ArticleView) setupAnchorClicked() {
 	})
 }
 
+func (view *ArticleView) updateSelectionClipboard() {
+	clipboard := qt.QGuiApplication_Clipboard()
+	if !clipboard.SupportsSelection() {
+		return
+	}
+	cursor := view.Browser.TextCursor()
+	if !cursor.HasSelection() {
+		return
+	}
+	text := cursor.SelectedText()
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return
+	}
+	clipboard.SetText2(text, qt.QClipboard__Selection)
+}
+
 func (view *ArticleView) setupMouseReleaseEvent() {
 	view.Browser.OnMouseReleaseEvent(func(super func(*qt.QMouseEvent), event *qt.QMouseEvent) {
 		switch event.Button() {
@@ -718,6 +735,7 @@ func (view *ArticleView) setupMouseReleaseEvent() {
 			return
 		}
 		super(event)
+		view.updateSelectionClipboard()
 	})
 }
 
@@ -773,6 +791,9 @@ func (view *ArticleView) setupCustomHandlers() {
 	// may not be pretty or concurrent-safe! but seems to work!
 
 	view.Browser.OnContextMenuEvent(view.onContextMenuEvent)
+	view.Browser.OnSelectionChanged(func() {
+		view.updateSelectionClipboard()
+	})
 	view.setupMouseReleaseEvent()
 	view.setupWheelEvent()
 }
