@@ -211,6 +211,10 @@ func (app *Application) dictsButtonClicked() {
 	}
 }
 
+// randomEntryClicked intentionally leaves app.lastQuery/lastQueryMode unchanged
+// (last entry != last query) so the user can press Enter/OK to run a normal
+// query for the random term and seeing in in other dictionaries, and similar terms
+// this also incrementes its frequency.
 func (app *Application) randomEntryClicked() {
 	res := dictmgr.RandomEntry(conf, resultFlags)
 	if res == nil {
@@ -223,6 +227,10 @@ func (app *Application) randomEntryClicked() {
 	app.postQuery(term)
 }
 
+// randomFavoriteClicked intentionally leaves app.lastQuery/lastQueryMode
+// unchanged (last entry != last query) so the user can press Enter/OK to run a
+// normal query for the random term and seeing similar terms
+// this also incrementes its frequency.
 func (app *Application) randomFavoriteClicked() {
 	term := app.favoritesWidget.Data.Random()
 	if term == "" {
