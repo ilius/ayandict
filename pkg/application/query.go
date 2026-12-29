@@ -78,8 +78,12 @@ func (app *Application) onQuery(query string) {
 	args := app.queryArgs
 	if query == "" {
 		app.lastQuery = ""
+		args.ResultsLabel.SetText("Results")
+		app.resultList.Clear()
 		args.ArticleView.SetHtml("")
 		args.HeaderLabel.SetText("")
+		app.favoriteButton.Hide()
+		app.queryFavoriteButton.SetChecked(false)
 		app.favoritesWidget.ClearCursor()
 		return
 	}
