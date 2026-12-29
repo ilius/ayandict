@@ -113,7 +113,9 @@ The GUI application (the regular `ayandict` binary) listens on a Qt `QLocalServe
 
 For most Linux distributions where default user's UID is 1000, the socket file for this user would be `/tmp/ayandict-1000`.
 
-Send a single plain-text command per connection, terminated by a newline (`\n`). Leading and trailing whitespace is trimmed, but commands are otherwise matched literally. The server closes the connection after handling the command.
+Commands are plain-text strings. The socket buffer is limited to 512 bytes per connection, and queries are limited to 502 bytes (the buffer size minus the command prefix; truncated to valid UTF-8).
+
+Commands may be terminated by a newline (`\n`). For `scanpopup:<query>`, the popup is displayed as soon as query data arrives from the socket without waiting for a newline. If continuation data arrives before a newline (or without one), the same popup updates dynamically (similar to search-on-type). If no newline is received within 500 ms, the server resets the command buffer and waits for the next command.
 
 ### Commands
 
@@ -127,7 +129,7 @@ echo ping | socat - UNIX-CONNECT:/tmp/ayandict-$UID
 
 #### `scanpopup:<query>`
 
-Opens a Scan Popup window and searches for `<query>`. No response is sent. This command is ignored unless `scan_popup_api = true` (the default). The tray icon menu's "Scan via API" option toggles the same setting.
+Opens a Scan Popup window and searches for `<query>` (up to 502 bytes). No response is sent. This command is ignored unless `scan_popup_api = true` (the default). The tray icon menu's "Scan via API" option toggles the same setting. The popup opens immediately when query data arrives, and continuation chunks dynamically update the open popup.
 
 ```sh
 printf 'scanpopup:hello\n' | socat - UNIX-CONNECT:/tmp/ayandict-$UID
@@ -170,6 +172,20 @@ Example response:
 
 Unsupported commands are logged by the application and produce no response.
 
-### Client timeouts
+### Buffer limits and timeouts
 
-The built-in client helpers use a 200 ms connection timeout and a 200 ms ping response timeout. The example scripts in `cmd/` (for example `cmd/query-print-json.sh`, `cmd/query-mainwin.sh`, `cmd/ping.sh`, `cmd/linux/scan-*.sh`, `cmd/mac/scan-*.sh` and `cmd/windows/scan-*.bat`) use `socat` or `nc` with a 5-second timeout for query commands on Unix, and a PowerShell named pipe client with a 1-second connection timeout on Windows.
+#### Buffer and query size limits
+
+- **Receive buffer limit (512 bytes)**: The per-connection socket receive buffer is capped at 512 bytes. Incoming data exceeding this buffer capacity is truncated.
+- **Maximum query size (502 bytes)**: Query strings (`scanpopup:`, `mainquery:`, `query:`) are limited to 502 bytes (the 512-byte buffer minus the 10-byte `scanpopup:` command prefix). If a query exceeds this limit, it is truncated to the nearest valid UTF-8 character boundary.
+
+#### Server timeouts
+
+- **Command stream / idle timeout (500 ms)**: If a command does not end with a newline (`\n`), the server resets the command buffer to accept the next command if no newline arrives within 500 ms. For `scanpopup:<query>`, the popup displays immediately upon receiving initial query data, and any continuation chunks arriving within 500 ms dynamically update the open popup (similar to search-on-type).
+- **Socket write timeout (1000 ms)**: When writing responses back to the client (such as `pong` for `ping` or JSON results for `query:<mode>:<query>`), the server allows up to 1000 ms for buffered bytes to be written before disconnecting.
+
+#### Client timeouts
+
+- **Connection timeout (200 ms)**: Built-in local client helpers (`PingLocalServer`, `SendQueryToLocalServer`) wait up to 200 ms to connect to the local socket before treating it as unavailable.
+- **Ping response timeout (200 ms)**: Built-in ping helpers wait up to 200 ms for the `pong` reply.
+- **Script client timeouts**: Helper scripts in `cmd/` use `socat` or `nc` with a 5-second timeout for dictionary JSON queries (`query:`) on Unix, and a 1-second connection timeout for named pipes on Windows.

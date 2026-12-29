@@ -282,6 +282,10 @@ func (p *ScanPopup) release() {
 	releasePooledPopup(p)
 }
 
+func (p *ScanPopup) IsClosed() bool {
+	return p.closed
+}
+
 func (app *ScanPopup) IsPopup() bool {
 	return true
 }

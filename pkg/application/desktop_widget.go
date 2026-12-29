@@ -158,7 +158,7 @@ func (w *DesktopWidget) onMouseRelease(super func(*qt.QMouseEvent), event *qt.QM
 		dx := absInt(pos.X() - w.dragPosGlobal.X())
 		dy := absInt(pos.Y() - w.dragPosGlobal.Y())
 		if dx < 2 && dy < 2 {
-			w.app.statusIconActivate()
+			w.app.StatusIconActivate()
 		}
 	}
 	w.dragPosGlobal = nil

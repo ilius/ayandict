@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/ilius/ayandict/v3/pkg/dictmgr"
+	"github.com/ilius/ayandict/v3/pkg/qlocalserver"
 	"github.com/ilius/ayandict/v3/pkg/scanpopup"
 	"github.com/ilius/ayandict/v3/pkg/utils"
 	qt "github.com/mappu/miqt/qt6"
@@ -38,19 +39,35 @@ func (app *Application) ShowWindowAndQuery(query string) {
 	app.Query(query)
 }
 
+func (app *Application) QueryMain(query string) {
+	app.ShowWindowAndQuery(query)
+}
+
+func (app *Application) ScanPopup(query string, prev qlocalserver.PopupIface) qlocalserver.PopupIface {
+	return app.QueryPopupWithPopup(query, prev)
+}
+
 func (app *Application) AddHistoryAndFrequency(query string) {
 	app.queryArgs.AddHistoryAndFrequency(query)
 }
 
 func (app *Application) QueryPopup(query string) {
+	app.QueryPopupWithPopup(query, nil)
+}
+
+func (app *Application) QueryPopupWithPopup(query string, existing qlocalserver.PopupIface) qlocalserver.PopupIface {
 	slog.Debug("app.QueryPopup", "query", query, "count", app.scanPopupCount.Load())
-	if conf.ScanPopupMaxCount > 0 && app.scanPopupCount.Load() >= conf.ScanPopupMaxCount {
-		return
-	}
 	query = strings.TrimSpace(query)
 	query = strings.Trim(query, utils.Punctuation)
 	if query == "" {
-		return
+		return nil
+	}
+	if existing != nil && !existing.IsClosed() {
+		existing.Query(query)
+		return existing
+	}
+	if conf.ScanPopupMaxCount > 0 && app.scanPopupCount.Load() >= conf.ScanPopupMaxCount {
+		return nil
 	}
 	mode, valid := dictmgr.SearchModeByName(conf.ScanPopupMode)
 	if !valid {
@@ -60,7 +77,7 @@ func (app *Application) QueryPopup(query string) {
 	pos := qt.QCursor_Pos()
 	if scanpopup.IsPopupOpenAt(conf, query, pos) {
 		slog.Debug("scan popup already open at same location", "query", query)
-		return
+		return nil
 	}
 
 	p := scanpopup.NewScanPopup(
@@ -70,7 +87,10 @@ func (app *Application) QueryPopup(query string) {
 		nil, // onClose
 		app,
 	)
-	p.Run(pos, app.icon)
+	if !p.Run(pos, app.icon) {
+		return nil
+	}
+	return p
 }
 
 func (app *Application) randomFavoritePopupAuto(onClose func()) {

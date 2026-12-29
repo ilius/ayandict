@@ -253,9 +253,7 @@ func (app *Application) Run(query string) {
 	startSocketServer := func() bool {
 		return qlocalserver.StartLocalSocketServer(
 			conf,
-			app.ShowWindowAndQuery, // queryMain
-			app.QueryPopup,         // scanPopup
-			app.statusIconActivate,
+			app,
 		)
 	}
 	if !startSocketServer() {
@@ -774,7 +772,7 @@ func (app *Application) updateMiscButtonsPadding() {
 	app.randomFavoriteButton.SetStyleSheet(stylesheet)
 }
 
-func (app *Application) statusIconActivate() {
+func (app *Application) StatusIconActivate() {
 	window := app.window
 	if window.IsActiveWindow() {
 		window.Hide()

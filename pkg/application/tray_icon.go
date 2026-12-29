@@ -12,7 +12,7 @@ func (app *Application) setupTrayIcon(icon *qt.QIcon) {
 	trayIcon.OnActivated(func(reason qt.QSystemTrayIcon__ActivationReason) {
 		switch reason {
 		case qt.QSystemTrayIcon__Trigger, qt.QSystemTrayIcon__DoubleClick:
-			app.statusIconActivate()
+			app.StatusIconActivate()
 		}
 	})
 	trayIcon.OnMessageClicked(func() {
