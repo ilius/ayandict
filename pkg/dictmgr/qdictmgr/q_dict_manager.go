@@ -36,6 +36,8 @@ type DictManager struct {
 
 	infoMap map[string]common.Dictionary
 
+	settingsMap map[string]*dicts.DictionarySettings
+
 	app *qt.QApplication
 
 	conf *config.Config
@@ -87,6 +89,7 @@ func NewDictManager(
 		Dialog:      window,
 		TableWidget: table,
 		VolumeInput: volumeInput,
+		settingsMap: map[string]*dicts.DictionarySettings{},
 		TextWidgets: []qtcommon.HasSetFont{
 			table,
 			toolbar,
@@ -449,7 +452,7 @@ func (dm *DictManager) prepareWidgets() {
 			return
 		}
 		dictKey := nameItem.Data(int(qt.UserRole)).ToString()
-		ds := dicts.DictSettingsMap[dictKey]
+		ds := dm.settingsMap[dictKey]
 		if ds == nil {
 			extraOptionsWidget.Hide()
 			return
@@ -483,12 +486,16 @@ func (dm *DictManager) addTableItems() {
 	table.SetRowCount(len(dicts.DictList))
 	for index, dic := range dicts.DictList {
 		dictKey := dicts.DictKey(dic)
-		ds := dicts.DictSettingsMap[dictKey]
+		ds := dm.settingsMap[dictKey]
 		if ds == nil {
-			slog.Info("dict manager: found new dict", "dictName", dic.DictName())
-			ds = dicts.NewDictSettings(dic, index)
-			ds.Hash = dicts.Hash(dic)
-			dicts.DictSettingsMap[dictKey] = ds
+			if global := dicts.DictSettingsMap[dictKey]; global != nil {
+				ds = global.Clone()
+			} else {
+				slog.Info("dict manager: found new dict", "dictName", dic.DictName())
+				ds = dicts.NewDictSettings(dic, index)
+				ds.Hash = dicts.Hash(dic)
+			}
+			dm.settingsMap[dictKey] = ds
 		}
 		dm.setItem(index, dictKey, ds)
 	}
@@ -520,14 +527,25 @@ func (dm *DictManager) updateMap() map[string]int {
 			value = -value
 		}
 		order[dictKey] = value
-		ds := dicts.DictSettingsMap[dictKey]
+		ds := dm.settingsMap[dictKey]
 		if ds == nil {
 			ds = &dicts.DictionarySettings{}
-			dicts.DictSettingsMap[dictKey] = ds
+			dm.settingsMap[dictKey] = ds
 		}
 		ds.HideTermsHeader = hideHeader
 		ds.Symbol = symbol
 		ds.Order = value
+		global := dicts.DictSettingsMap[dictKey]
+		if global == nil {
+			dicts.DictSettingsMap[dictKey] = ds.Clone()
+		} else {
+			global.HideTermsHeader = ds.HideTermsHeader
+			global.Symbol = ds.Symbol
+			global.Order = ds.Order
+			global.Flags = ds.Flags
+			global.AudioAutoPlayDisable = ds.AudioAutoPlayDisable
+			global.AudioVolume = ds.AudioVolume
+		}
 	}
 	return order
 }

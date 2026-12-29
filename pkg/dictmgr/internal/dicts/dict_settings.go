@@ -26,6 +26,11 @@ type DictionarySettings struct {
 	AudioVolume int `json:"audio_volume,omitempty"`
 }
 
+func (ds *DictionarySettings) Clone() *DictionarySettings {
+	clone := *ds
+	return &clone
+}
+
 func (ds *DictionarySettings) Fuzzy() bool {
 	return ds.Flags&FlagNoFuzzy == 0
 }
