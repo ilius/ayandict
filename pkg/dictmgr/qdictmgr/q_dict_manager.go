@@ -158,15 +158,17 @@ func (dm *DictManager) setItem(
 		symbolItem,
 	)
 
+	entriesText := ""
 	entries, err := info.EntryCount()
 	if err != nil {
 		slog.Error("error from info.EntryCount: " + err.Error())
-		return
+	} else {
+		entriesText = strconv.FormatInt(int64(entries), 10)
 	}
 	table.SetItem(
 		index,          // row
 		dm_col_entries, // column
-		dm.newItem(strconv.FormatInt(int64(entries), 10)),
+		dm.newItem(entriesText),
 	)
 	nameItem := dm.newItem(dictName)
 	nameItem.SetData(int(qt.UserRole), qt.NewQVariant14(dictKey))
@@ -517,10 +519,17 @@ func (dm *DictManager) updateMap() map[string]int {
 	order := map[string]int{}
 	count := table.RowCount()
 	for index := range count {
-		disable := table.Item(index, dm_col_enable).CheckState() != qt.Checked
-		hideHeader := table.Item(index, dm_col_header).CheckState() != qt.Checked
-		symbol := table.Item(index, dm_col_symbol).Text()
+		enableItem := table.Item(index, dm_col_enable)
+		headerItem := table.Item(index, dm_col_header)
+		symbolItem := table.Item(index, dm_col_symbol)
 		nameItem := table.Item(index, dm_col_dictName)
+		if enableItem == nil || headerItem == nil || symbolItem == nil || nameItem == nil {
+			slog.Error("dict manager: missing table item", "row", index)
+			continue
+		}
+		disable := enableItem.CheckState() != qt.Checked
+		hideHeader := headerItem.CheckState() != qt.Checked
+		symbol := symbolItem.Text()
 		dictKey := nameItem.Data(int(qt.UserRole)).ToString()
 		value := index + 1
 		if disable {
