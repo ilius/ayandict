@@ -137,8 +137,7 @@ func (app *Application) onQueryAuto(query string) {
 	app.lastQuery = query
 	app.lastQueryMode = mode
 	if len(results) == 0 {
-		app.favoriteButton.Hide()
-		app.favoritesWidget.ClearCursor()
+		app.SetNoResult(query)
 	} else if results[0].Score() > 198 {
 		app.queryArgs.AddHistoryAndFrequency(query)
 	}
