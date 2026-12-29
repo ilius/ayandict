@@ -89,7 +89,7 @@ type Config struct {
 
 	ScanPopupHeaderIcons    bool   `toml:"scan_popup_header_icons" doc:"Scan Popup: use icons for header buttons"`
 	ScanPopupHeaderTemplate string `toml:"scan_popup_header_template" doc:"Scan Popup: HTML template for header (dict name and score)"`
-	ScanPopupTermsStyle     string `toml:"scan_popup_terms_style" doc:"Scan Popup: CSS style string for terms"`
+	ScanPopupTermsStyle     string `toml:"scan_popup_terms_style" doc:"Scan Popup: CSS style string for terms (font size and weight)"`
 
 	ScanPopupFontSizeFactor float64 `toml:"scan_popup_font_size_factor" doc:"Scan Popup: font size factor (relative to app)"`
 

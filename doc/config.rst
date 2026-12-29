@@ -222,7 +222,7 @@ Default value: ``"<span style='font-weight:200;'>{{.DictName}} [Score: %{{.Score
 
 ``scan_popup_terms_style``
 --------------------------
-Scan Popup: CSS style string for terms
+Scan Popup: CSS style string for terms (font size and weight)
 
 Default value: ``"style=\"font-size:large;font-weight:bold;\""``
 
