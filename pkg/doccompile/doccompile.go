@@ -316,11 +316,13 @@ func docOrder(rel string) int {
 		return 4
 	case "doc/windows-scan-popup.html":
 		return 5
+	case "ARCHITECTURE.html":
+		return 6
 	}
 	if strings.HasPrefix(rel, "doc/releases/") {
-		return 7
+		return 8
 	}
-	return 6
+	return 7
 }
 
 func replaceDocExt(rel string) string {

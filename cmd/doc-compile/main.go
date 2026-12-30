@@ -99,13 +99,9 @@ func docOrder(rel string) int {
 }
 
 func findDocs(srcRoot string) ([]string, error) {
-	var docs []string
-
-	readmePath := filepath.Join(srcRoot, "README.md")
-	if info, err := os.Stat(readmePath); err == nil && !info.IsDir() {
-		docs = append(docs, "README.md")
-	} else if err != nil && !os.IsNotExist(err) {
-		return nil, err
+	docs := []string{
+		"README.md",
+		"ARCHITECTURE.md",
 	}
 
 	docDir := filepath.Join(srcRoot, "doc")
