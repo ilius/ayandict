@@ -18,7 +18,7 @@ import (
 	_ "net/http/pprof"
 )
 
-//go:embed README.md doc/*.md doc/*.rst doc/releases/*.md
+//go:embed README.md ARCHITECTURE.md doc/*.md doc/*.rst doc/releases/*.md
 var embeddedDocsFS embed.FS
 
 func runServerOnly(createConfig bool) {

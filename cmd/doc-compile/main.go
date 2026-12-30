@@ -99,10 +99,7 @@ func docOrder(rel string) int {
 }
 
 func findDocs(srcRoot string) ([]string, error) {
-	docs := []string{
-		"README.md",
-		"ARCHITECTURE.md",
-	}
+	docs := doccompile.RootDocs
 
 	docDir := filepath.Join(srcRoot, "doc")
 	err := filepath.WalkDir(docDir, func(p string, d fs.DirEntry, err error) error {

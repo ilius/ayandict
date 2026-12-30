@@ -20,9 +20,12 @@ import (
 	gohtml "github.com/ilius/ayandict/v3/pkg/html"
 )
 
-const (
-	indexFileName = "index.html"
-)
+const indexFileName = "index.html"
+
+var RootDocs = []string{
+	"README.md",
+	"ARCHITECTURE.md",
+}
 
 const pageCSS = `
 :root {
@@ -268,13 +271,7 @@ func CompileFS(srcFS fs.FS, outDir string) error {
 }
 
 func findDocsFS(srcFS fs.FS) ([]string, error) {
-	var docs []string
-
-	if _, err := fs.Stat(srcFS, "README.md"); err == nil {
-		docs = append(docs, "README.md")
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		return nil, err
-	}
+	docs := RootDocs
 
 	err := fs.WalkDir(srcFS, "doc", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
