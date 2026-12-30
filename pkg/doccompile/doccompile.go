@@ -25,39 +25,168 @@ const (
 )
 
 const pageCSS = `
+:root {
+	color-scheme: light;
+	--bg: #ffffff;
+	--text: #24292f;
+	--link: #0969da;
+	--code-bg: #f6f8fa;
+	--border: #d0d7de;
+	--button-bg: #eef1f5;
+	--button-text: #5c6570;
+	--button-border: #d0d7de;
+	--button-hover: #0969da;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		color-scheme: dark;
+		--bg: #0f1115;
+		--text: #e6eaf0;
+		--link: #7aa2ff;
+		--code-bg: #1b2130;
+		--border: #2b3444;
+		--button-bg: #1b2130;
+		--button-text: #98a2b3;
+		--button-border: #2b3444;
+		--button-hover: #9bbaff;
+	}
+}
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #0f1115;
+	--text: #e6eaf0;
+	--link: #7aa2ff;
+	--code-bg: #1b2130;
+	--border: #2b3444;
+	--button-bg: #1b2130;
+	--button-text: #98a2b3;
+	--button-border: #2b3444;
+	--button-hover: #9bbaff;
+}
 body {
 	max-width: 960px;
 	margin: 0 auto;
 	padding: 1rem 1.5rem 3rem;
-	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 	line-height: 1.6;
-	color: #24292f;
-	background: #fff;
+	color: var(--text);
+	background: var(--bg);
 }
-a { color: #0969da; }
+a { color: var(--link); }
 h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin-top: 1.5em; }
 code {
 	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	font-size: 0.92em;
-	background: #f6f8fa;
+	background: var(--code-bg);
 	padding: 0.1em 0.3em;
 	border-radius: 4px;
 }
 pre {
-	background: #f6f8fa;
+	background: var(--code-bg);
 	padding: 1rem;
 	overflow: auto;
 	border-radius: 6px;
 }
 pre code { padding: 0; background: transparent; }
 table { border-collapse: collapse; }
-th, td { border: 1px solid #d0d7de; padding: 0.4rem 0.7rem; }
+th, td { border: 1px solid var(--border); padding: 0.4rem 0.7rem; }
 img {
 	display: block;
 	max-width: 70%;
 	height: auto;
 	margin: 1rem auto;
 }
+#theme-toggle {
+	position: fixed;
+	top: 1rem;
+	right: 1rem;
+	z-index: 10;
+	padding: 0.35rem 0.65rem;
+	border: 1px solid var(--button-border);
+	border-radius: 999px;
+	background: var(--button-bg);
+	color: var(--button-text);
+	font: inherit;
+	font-size: 0.8125rem;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#theme-toggle:hover {
+	color: var(--button-hover);
+	border-color: var(--button-hover);
+}
+#theme-toggle:focus-visible {
+	outline: 2px solid var(--button-hover);
+	outline-offset: 2px;
+}
+@media print {
+	#theme-toggle { display: none; }
+}
+`
+
+const themeHeadJS = `
+(function () {
+	try {
+		var theme = localStorage.getItem("ayandict.theme");
+		if (theme === "light" || theme === "dark") {
+			document.documentElement.dataset.theme = theme;
+		}
+	} catch (_) {}
+})();
+`
+
+const themeButtonHTML = `<button id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">Dark</button>`
+
+const themeBodyJS = `
+(function () {
+	var STORAGE_KEY = "ayandict.theme";
+	var button = document.getElementById("theme-toggle");
+	var media = window.matchMedia("(prefers-color-scheme: dark)");
+
+	function storedTheme() {
+		try {
+			var value = localStorage.getItem(STORAGE_KEY);
+			return value === "light" || value === "dark" ? value : null;
+		} catch (_) {
+			return null;
+		}
+	}
+
+	function resolvedTheme() {
+		return document.documentElement.dataset.theme || (media.matches ? "dark" : "light");
+	}
+
+	function updateButton() {
+		if (!button) {
+			return;
+		}
+		var next = resolvedTheme() === "dark" ? "light" : "dark";
+		button.textContent = next === "dark" ? "Dark" : "Light";
+		button.setAttribute("aria-label", "Switch to " + next + " theme");
+		button.title = "Switch to " + next + " theme";
+	}
+
+	if (button) {
+		button.addEventListener("click", function () {
+			var next = resolvedTheme() === "dark" ? "light" : "dark";
+			document.documentElement.dataset.theme = next;
+			try {
+				localStorage.setItem(STORAGE_KEY, next);
+			} catch (_) {}
+			updateButton();
+		});
+	}
+
+	if (typeof media.addEventListener === "function") {
+		media.addEventListener("change", function () {
+			if (!storedTheme()) {
+				updateButton();
+			}
+		});
+	}
+
+	updateButton();
+})();
 `
 
 type IndexEntry struct {
@@ -375,12 +504,20 @@ func wrapHTML(title string, body []byte) []byte {
 	buf.WriteString("<html lang=\"en\">\n<head>\n")
 	buf.WriteString("<meta charset=\"utf-8\">\n")
 	buf.WriteString("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+	buf.WriteString("<meta name=\"color-scheme\" content=\"light dark\">\n")
 	fmt.Fprintf(&buf, "<title>%s</title>\n", stdhtml.EscapeString(title))
+	buf.WriteString("<script>")
+	buf.WriteString(themeHeadJS)
+	buf.WriteString("</script>\n")
 	buf.WriteString("<style>")
 	buf.WriteString(pageCSS)
 	buf.WriteString("</style>\n</head>\n<body>\n")
+	buf.WriteString(themeButtonHTML)
+	buf.WriteByte('\n')
 	buf.Write(body)
-	buf.WriteString("\n</body>\n</html>\n")
+	buf.WriteString("\n<script>")
+	buf.WriteString(themeBodyJS)
+	buf.WriteString("</script>\n</body>\n</html>\n")
 	return buf.Bytes()
 }
 
