@@ -96,6 +96,11 @@ img {
 	height: auto;
 	margin: 1rem auto;
 }
+#back-to-index {
+	display: inline-block;
+	margin-bottom: 1rem;
+	font-size: 0.875rem;
+}
 #theme-toggle {
 	position: fixed;
 	top: 1rem;
@@ -120,7 +125,12 @@ img {
 	outline-offset: 2px;
 }
 @media print {
-	#theme-toggle { display: none; }
+	#back-to-index {
+	display: inline-block;
+	margin-bottom: 1rem;
+	font-size: 0.875rem;
+}
+#theme-toggle { display: none; }
 }
 `
 
@@ -207,7 +217,7 @@ func Compile(srcPath string, data []byte) (string, []byte, error) {
 
 	body = RewriteLinks(body)
 	title := extractTitle(srcPath, data)
-	page := wrapHTML(title, body)
+	page := wrapHTML(title, body, indexHref(srcPath))
 	return title, page, nil
 }
 
@@ -498,7 +508,17 @@ func rewriteHref(href string) string {
 	return href
 }
 
-func wrapHTML(title string, body []byte) []byte {
+func indexHref(srcPath string) string {
+	relOut := replaceDocExt(path.Clean(filepath.ToSlash(srcPath)))
+	dir := path.Dir(relOut)
+	if dir == "." {
+		return indexFileName
+	}
+	depth := strings.Count(dir, "/") + 1
+	return strings.Repeat("../", depth) + indexFileName
+}
+
+func wrapHTML(title string, body []byte, backHref string) []byte {
 	var buf bytes.Buffer
 	buf.WriteString("<!DOCTYPE html>\n")
 	buf.WriteString("<html lang=\"en\">\n<head>\n")
@@ -514,6 +534,9 @@ func wrapHTML(title string, body []byte) []byte {
 	buf.WriteString("</style>\n</head>\n<body>\n")
 	buf.WriteString(themeButtonHTML)
 	buf.WriteByte('\n')
+	if backHref != "" {
+		fmt.Fprintf(&buf, "<nav id=\"back-to-index\"><a href=\"%s\">&larr; Back to index</a></nav>\n", stdhtml.EscapeString(backHref))
+	}
 	buf.Write(body)
 	buf.WriteString("\n<script>")
 	buf.WriteString(themeBodyJS)
@@ -533,7 +556,7 @@ func RenderIndex(docs []IndexEntry) []byte {
 		fmt.Fprintf(&body, "<li><a href=\"%s\">%s</a></li>\n", href, label)
 	}
 	body.WriteString("</ul>")
-	return wrapHTML("AyanDict Documentation", body.Bytes())
+	return wrapHTML("AyanDict Documentation", body.Bytes(), "")
 }
 
 func extractTitle(srcPath string, data []byte) string {
