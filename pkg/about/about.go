@@ -143,7 +143,7 @@ func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon, docsFS fs.FS) {
 	websiteButton.OnClicked(func() {
 		qt.QDesktopServices_OpenUrl(qt.NewQUrl3(appinfo.WEBSITE))
 	})
-	docsButton := buttonBox.AddButton2("&Docs", qt.QDialogButtonBox__ActionRole)
+	docsButton := buttonBox.AddButton2(" &Docs ", qt.QDialogButtonBox__ActionRole)
 	docsButton.SetAutoDefault(false)
 	docsButton.OnClicked(func() {
 		indexPath, err := ensureOfflineDocs(docsFS)
@@ -156,7 +156,7 @@ func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon, docsFS fs.FS) {
 			slog.Error("failed to open docs in browser", "err", err)
 		}
 	})
-	closeButton := buttonBox.AddButton2("  &Close  ", qt.QDialogButtonBox__RejectRole)
+	closeButton := buttonBox.AddButton2(" &Close ", qt.QDialogButtonBox__RejectRole)
 	closeButton.SetAutoDefault(true)
 	closeButton.SetDefault(true)
 	closeButton.SetFocus()
