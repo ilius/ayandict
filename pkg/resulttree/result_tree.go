@@ -105,11 +105,7 @@ func (w *ResultTree) childText(term string, isFavorite func(string) bool) string
 
 func (w *ResultTree) setResults(results []common.SearchResultIface) {
 	w.QTreeWidget.Clear()
-	w.results = results
-	if len(results) == 0 {
-		w.currentResult = nil
-		return
-	}
+	filtered := make([]common.SearchResultIface, 0, len(results))
 	for _, res := range results {
 		if res == nil {
 			slog.Warn("ResultTreeWidget: SetResults: res == nil")
@@ -120,6 +116,15 @@ func (w *ResultTree) setResults(results []common.SearchResultIface) {
 			slog.Error("empty terms", "res", res)
 			continue
 		}
+		filtered = append(filtered, res)
+	}
+	w.results = filtered
+	if len(filtered) == 0 {
+		w.currentResult = nil
+		return
+	}
+	for _, res := range filtered {
+		terms := res.Terms()
 		text := w.topLevelText(res, w.app.HasFavorite)
 		toplevelItem := qt.NewQTreeWidgetItem2([]string{text})
 		w.AddTopLevelItem(toplevelItem)
@@ -176,15 +181,23 @@ func (w *ResultTree) Reload() {
 	count := w.TopLevelItemCount()
 	expanded := map[int]struct{}{}
 	for index := range count {
-		if w.TopLevelItem(index).IsExpanded() {
+		item := w.TopLevelItem(index)
+		if item != nil && item.IsExpanded() {
 			expanded[index] = struct{}{}
 		}
 	}
 	current := w.indexListFromItem(w.CurrentItem())
 	w.setResults(w.results)
-	w.SetCurrentItem(w.indexListToItem(current))
+	item := w.indexListToItem(current)
+	if item != nil {
+		w.currentResult = nil
+		w.SetCurrentItem(item)
+	}
 	for index := range expanded {
-		w.TopLevelItem(index).SetExpanded(true)
+		item := w.TopLevelItem(index)
+		if item != nil {
+			item.SetExpanded(true)
+		}
 	}
 }
 
@@ -198,6 +211,10 @@ func (w *ResultTree) onActivate(resultIndex int, termIndex int) {
 		return
 	}
 	res := w.results[resultIndex]
+	if res == nil {
+		slog.Error("ResultTreeWidget: OnActivate: res == nil", "row", resultIndex)
+		return
+	}
 	if res == w.currentResult {
 		slog.Debug("ResultTree.onActivate: ignoring same result")
 		return
@@ -250,12 +267,14 @@ func (w *ResultTree) indexListFromItem(item *qt.QTreeWidgetItem) []int {
 }
 
 func (w *ResultTree) indexListToItem(indexList []int) *qt.QTreeWidgetItem {
-	if indexList == nil {
+	if len(indexList) == 0 {
 		return nil
 	}
 	item := w.TopLevelItem(indexList[0])
-	indexList = indexList[1:]
-	for index := range indexList {
+	for _, index := range indexList[1:] {
+		if item == nil {
+			return nil
+		}
 		item = item.Child(index)
 	}
 	return item

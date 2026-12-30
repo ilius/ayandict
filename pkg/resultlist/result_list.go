@@ -100,16 +100,24 @@ func (w *ResultList) itemText(res common.SearchResultIface, isFavorite func(stri
 
 func (w *ResultList) setResults(results []common.SearchResultIface) {
 	w.QListWidget.Clear()
-	w.results = results
-	if len(results) == 0 {
-		w.currentResult = nil
-		return
-	}
+	filtered := make([]common.SearchResultIface, 0, len(results))
 	for _, res := range results {
 		if res == nil {
 			slog.Warn("ResultListWidget: SetResults: res == nil")
 			continue
 		}
+		if len(res.Terms()) == 0 {
+			slog.Error("empty terms", "res", res)
+			continue
+		}
+		filtered = append(filtered, res)
+	}
+	w.results = filtered
+	if len(filtered) == 0 {
+		w.currentResult = nil
+		return
+	}
+	for _, res := range filtered {
 		w.AddItem(w.itemText(res, w.app.HasFavorite))
 	}
 }
@@ -146,6 +154,10 @@ func (w *ResultList) SetResults(results []common.SearchResultIface) {
 func (w *ResultList) Reload() {
 	row := w.CurrentRow()
 	w.setResults(w.results)
+	if row < 0 || row >= len(w.results) {
+		return
+	}
+	w.currentResult = nil
 	w.SetCurrentRow(row)
 }
 
@@ -159,6 +171,10 @@ func (w *ResultList) onActivate(row int) {
 		return
 	}
 	res := w.results[row]
+	if res == nil {
+		slog.Error("ResultListWidget: OnActivate: res == nil", "row", row)
+		return
+	}
 	if res == w.currentResult {
 		slog.Debug("ResultList.onActivate: ignoring same result")
 		return
