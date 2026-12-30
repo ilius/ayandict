@@ -340,11 +340,3 @@ func Load() (*Config, error) {
 	}
 	return conf, nil
 }
-
-func MustLoad() *Config {
-	conf, err := Load()
-	if err != nil {
-		panic(err)
-	}
-	return conf
-}

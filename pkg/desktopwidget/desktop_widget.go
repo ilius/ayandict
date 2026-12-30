@@ -21,14 +21,6 @@ func NewDekstopWidget(
 	widget.SetWindowFlags(qt.FramelessWindowHint |
 		qt.Tool |
 		qt.WindowStaysOnBottomHint)
-	// widget.SetWindowFlags(qt.WindowStaysOnBottomHint |
-	// 	qt.WindowStaysOnBottomHint |
-	// 	qt.WindowDoesNotAcceptFocus)
-	// if conf.DesktopWidgetBypassWindowManager {
-	// 	flag |= qt.BypassWindowManagerHint
-	// }
-	// widget.SetAttribute2(qt.WA_ShowWithoutActivating, true)
-	// widget.SetProperty("NET_WM_WINDOW_TYPE", qt.NewQVariant11("_NET_WM_WINDOW_TYPE_DESKTOP"))
 
 	layout := qt.NewQHBoxLayout(widget)
 
@@ -63,14 +55,6 @@ func (w *DesktopWidget) init() {
 	w.OnMousePressEvent(w.onDragMousePress)
 	w.OnMouseMoveEvent(w.onDragMouseMove)
 	w.OnMouseReleaseEvent(w.onDragMouseRelease)
-
-	// timer := qt.NewQTimer()
-	// timer.SetSingleShot(true)
-	// timer.OnTimeout(func() {
-	// 	slog.Debug("------ OnTimeout: Lower")
-	// 	w.Lower()
-	// })
-	// timer.Start(200)
 }
 
 func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
@@ -79,7 +63,6 @@ func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
 	}
 	menu := qt.NewQMenu(w.QWidget)
 	menu.AddActions(w.actions)
-	// menu.SetFont(app.systemDefaultFont)
 	menu.OnAboutToHide(func() {
 		menu.DeleteLater()
 	})

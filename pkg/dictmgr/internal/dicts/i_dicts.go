@@ -100,10 +100,6 @@ func DictKey(dic common.Dictionary) string {
 	return dic.DictName()
 }
 
-// var sqldictOpen = func([]string, map[string]int) []common.Dictionary {
-// 	return nil
-// }
-
 func init() {
 	stardict.ErrorHandler = func(err error) {
 		logging.ShowErrorDialog(err.Error())
@@ -129,12 +125,6 @@ func (s DictionaryListSorter) Swap(i, j int) {
 
 func (s DictionaryListSorter) Less(i, j int) bool {
 	return absInt(s.Order[DictKey(s.List[i])]) < absInt(s.Order[DictKey(s.List[j])])
-}
-
-func Reorder(order map[string]int) {
-	Write(func() {
-		ReorderLocked(order)
-	})
 }
 
 func loadDictsSettings() (map[string]*DictionarySettings, error) {

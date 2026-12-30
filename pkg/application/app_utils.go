@@ -36,9 +36,3 @@ func (app *Application) makeAboutButton(conf *config.Config) *qt.QPushButton {
 	aboutButton.OnClicked(app.ShowAbout)
 	return aboutButton
 }
-
-// func (app *Application) tableWidgetItem(text string) *qt.QTableWidgetItem {
-// 	item := qt.NewQTableWidgetItem2(text)
-// 	item.SetTextAlignment(0)
-// 	return item
-// }

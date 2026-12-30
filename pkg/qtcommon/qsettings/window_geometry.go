@@ -16,7 +16,6 @@ type windowSaveInterface interface {
 
 func SaveWindowGeometry(window windowSaveInterface, mainKey string) {
 	geom := window.NormalGeometry()
-	// what is window.SaveState()
 	s := &WindowSettings{
 		X:         geom.X(),
 		Y:         geom.Y(),

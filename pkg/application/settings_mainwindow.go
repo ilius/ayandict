@@ -52,7 +52,6 @@ func (s *MainWindowSettings) Load() {
 func (app *Application) saveMainWindowSettings() {
 	// slog.Debug("Saving main window geometry")
 	geom := app.window.NormalGeometry()
-	// what is window.SaveState()
 	s := &MainWindowSettings{
 		X:            geom.X(),
 		Y:            geom.Y(),

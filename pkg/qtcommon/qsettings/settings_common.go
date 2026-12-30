@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"os"
 	"path"
-	"time"
 
 	"github.com/ilius/ayandict/v3/pkg/config"
 )
@@ -48,24 +47,4 @@ func loadJsonIntSlice(mainKey string) []int {
 		return nil
 	}
 	return value
-}
-
-func ActionSaveLoop(ch <-chan time.Time, callable func()) {
-	var lastSave time.Time
-	for {
-		lastEvent := <-ch
-	Loop1:
-		for {
-			select {
-			case t := <-ch:
-				lastEvent = t
-			case <-time.After(500 * time.Millisecond):
-				break Loop1
-			}
-		}
-		if lastEvent.After(lastSave) {
-			callable()
-			lastSave = time.Now()
-		}
-	}
 }

@@ -318,8 +318,6 @@ func (app *Application) Run(query string) {
 	)
 	app.frequencyTable = frequencyTable
 
-	// icon := qt.NewQIcon5("./img/icon.png")
-
 	window := app.window
 	if config.PrivateMode {
 		window.SetWindowTitle(appinfo.APP_DESC + " (private mode)")
@@ -391,7 +389,6 @@ func (app *Application) Run(query string) {
 		"Remove this query from favorites",
 	)
 
-	// favoriteButtonVBox := qt.NewQVBoxLayout()
 	app.favoriteButton = favoritebutton.NewImageFavoriteButton(
 		conf,
 		app.favoriteButtonClicked,
@@ -403,7 +400,6 @@ func (app *Application) Run(query string) {
 		"Remove this term from favorites (F)\nRight-click for multiple terms",
 	)
 	app.favoriteButton.Hide()
-	// favoriteButtonVBox.AddWidget(favoriteButton, 0, qt.AlignBottom)
 
 	okButton.OnResizeEvent(app.okButtonResized)
 
@@ -434,7 +430,6 @@ func (app *Application) Run(query string) {
 	headerBox := qt.NewQWidget(nil)
 	headerBox.SetSizePolicy2(qt.QSizePolicy__Preferred, qt.QSizePolicy__Minimum)
 	headerBoxLayout := qt.NewQHBoxLayout(headerBox)
-	// headerBoxLayout.SetSizeConstraint(qt.QLayout__SetMinimumSize)
 	headerBoxLayout.SetContentsMargins(
 		0, // left
 		0, // top
@@ -447,7 +442,6 @@ func (app *Application) Run(query string) {
 		1, // stretch
 		0, // alignment
 	)
-	// headerBoxLayout.AddLayout(favoriteButtonVBox, 0)
 	headerBoxLayout.AddWidget3(
 		app.favoriteButton.QWidget(),
 		0,             // stretch
@@ -495,7 +489,6 @@ func (app *Application) Run(query string) {
 	{
 		err := app.favoritesWidget.Load()
 		if err != nil {
-			// conf.FavoritesAutoSave = false
 			fmt.Println(err)
 		}
 	}

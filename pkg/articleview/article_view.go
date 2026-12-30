@@ -99,7 +99,6 @@ type ArticleView struct {
 
 func NewArticleView(conf *config.Config, owner Owner) *ArticleView {
 	browser := qt.NewQTextBrowser(nil)
-	// widget := webengine.NewQWebEngineView(nil)
 	browser.SetReadOnly(true)
 	browser.SetOpenExternalLinks(true)
 	browser.SetOpenLinks(false)
@@ -261,7 +260,7 @@ func (view *ArticleView) findAll(query string) []*qt.QTextCursor {
 	cursor := qt.NewQTextCursor2(doc)
 	cursors := []*qt.QTextCursor{}
 	options := qt.QTextDocument__FindFlag(0)
-	// options |= qt.QTextDocument__FindCaseSensitively // TODO: add a checkbox
+	// TODO: add a checkbox for case-sensitive search
 	for {
 		cursor = doc.Find6(
 			query, // subString
@@ -312,9 +311,8 @@ func (view *ArticleView) playAudioMPV(urlStr string) {
 	volume := dictmgr.AudioVolume(view.dictKey) * view.conf.AudioVolume / 100
 	args = append(args, "--volume="+strconv.FormatInt(int64(volume), 10))
 	cmd := exec.Cmd{
-		Path: path,
-		Args: args,
-		// Stdout: os.Stdout, // messes up terminal input (blocks echoing)
+		Path:   path,
+		Args:   args,
 		Stderr: os.Stderr,
 	}
 	err = cmd.Start()
@@ -389,9 +387,9 @@ func (view *ArticleView) autoPlay(text string, count int) {
 				isRemote = false
 			}
 		}
-		view.playAudio(qUrl)
 		// slog.Info("Duration:", player.Duration())
 		// player.Duration() is always zero
+		view.playAudio(qUrl)
 		if isRemote {
 			time.Sleep(2000 * time.Millisecond)
 			continue
@@ -459,7 +457,6 @@ func (view *ArticleView) SetPopupResult(
 			extra = fmt.Sprintf(" (+%d)", len(terms)-2)
 			terms = terms[:2]
 		}
-		// termsJoined, _ := joinWithMaxLen(terms, " | ", maxTermsTextLength)
 		termsJoined := html.EscapeString(strings.Join(terms, " | ")) + extra
 		header = fmt.Sprintf(
 			`<p %s>%s</p>`,
@@ -782,10 +779,6 @@ func (view *ArticleView) setupCustomHandlers() {
 
 	view.setupAnchorClicked()
 
-	// menuStyleOpt := qt.NewQStyleOptionMenuItem()
-	// style := app.Style()
-	// queryMenuIcon := style.StandardIcon(qt.QStyle__SP_ArrowUp, menuStyleOpt, nil)
-
 	// we set this on right-button MouseRelease when no text is selected
 	// and read it when Query is selected from context menu
 	// may not be pretty or concurrent-safe! but seems to work!
@@ -892,7 +885,7 @@ func (view *ArticleView) findNext() {
 	}
 
 	flags := qt.QTextDocument__FindFlag(0)
-	// flags |= qt.QTextDocument__FindCaseSensitively // TODO: add a checkbox
+	// TODO: add a checkbox for case-sensitive search
 	found := view.Browser.Find2(query, flags)
 	if !found {
 		cursor := qt.NewQTextCursor2(view.Browser.Document())

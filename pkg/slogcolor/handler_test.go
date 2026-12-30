@@ -11,8 +11,7 @@ func TestNewHandlerColor(t *testing.T) {
 	handler := NewHandler(os.Stdout, &Options{
 		Level:      slog.LevelDebug,
 		TimeFormat: time.DateTime,
-		// MsgPrefix:     color.HiWhiteString("| "),
-		MsgColor: NewColor(),
+		MsgColor:   NewColor(),
 	})
 	slog.SetDefault(slog.New(handler))
 	slog.Debug("test", "a", "b")
@@ -25,9 +24,8 @@ func TestNewHandlerNoColor(t *testing.T) {
 	handler := NewHandler(os.Stdout, &Options{
 		Level:      slog.LevelDebug,
 		TimeFormat: time.DateTime,
-		// MsgPrefix:     color.HiWhiteString("| "),
-		MsgColor: NewColor(),
-		NoColor:  true,
+		MsgColor:   NewColor(),
+		NoColor:    true,
 	})
 	slog.SetDefault(slog.New(handler))
 	slog.Debug("test", "a", "b")

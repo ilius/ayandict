@@ -80,7 +80,7 @@ func (view *SearchableQTextBrowser) findAll(query string) []*qt.QTextCursor {
 	cursor := qt.NewQTextCursor2(doc)
 	cursors := []*qt.QTextCursor{}
 	options := qt.QTextDocument__FindFlag(0)
-	// options |= qt.QTextDocument__FindCaseSensitively // TODO: add a checkbox
+	// TODO: add a checkbox for case-sensitive search
 	for {
 		cursor = doc.Find6(
 			query, // subString
@@ -178,7 +178,7 @@ func (view *SearchableQTextBrowser) findNext() {
 	}
 
 	flags := qt.QTextDocument__FindFlag(0)
-	// flags |= qt.QTextDocument__FindCaseSensitively // TODO: add a checkbox
+	// TODO: add a checkbox for case-sensitive search
 	found := view.Browser.Find2(query, flags)
 	if !found {
 		cursor := qt.NewQTextCursor2(view.Browser.Document())

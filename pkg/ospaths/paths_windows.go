@@ -9,11 +9,6 @@ import (
 )
 
 func (p *Paths) ConfigDir() string {
-	// HOMEDRIVE := os.Getenv("HOMEDRIVE")
-	// HOMEPATH := os.Getenv("HOMEPATH")
-	// homeDir := filepath.Join(HOMEDRIVE, HOMEPATH)
-	// user := os.Getenv("USERNAME")
-	// tmpDir := os.Getenv("TEMP")
 	appData := os.Getenv("APPDATA")
 	confDir := filepath.Join(appData, p.AppDesc)
 	return confDir

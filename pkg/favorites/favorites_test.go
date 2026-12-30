@@ -73,13 +73,13 @@ func TestFavorites_Concurrent(t *testing.T) {
 	// Writers
 	for i := 0; i < 5; i++ {
 		wg.Add(1)
-		go func(workerID int) {
+		go func() {
 			defer wg.Done()
 			for j := 0; j < 50; j++ {
 				fav.Add("item")
 				fav.Remove("item")
 			}
-		}(i)
+		}()
 	}
 	// Readers / Random / Save
 	for i := 0; i < 5; i++ {

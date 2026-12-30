@@ -214,11 +214,9 @@ func (s *nodeStack) remove(n *Node) {
 
 type insertionModeStack []insertionMode
 
-func (s *insertionModeStack) pop() (im insertionMode) {
+func (s *insertionModeStack) pop() {
 	i := len(*s)
-	im = (*s)[i-1]
 	*s = (*s)[:i-1]
-	return im
 }
 
 func (s *insertionModeStack) top() insertionMode {

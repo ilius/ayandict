@@ -86,8 +86,8 @@ func stepString(str string, state int) (cluster, rest string, boundaries int, ne
 		r, l := utf8.DecodeRuneInString(remainder)
 		remainder = str[length+l:]
 
-		graphemeBoundary := false
-		prop := 0
+		var prop int
+		var graphemeBoundary bool
 		graphemeState, prop, graphemeBoundary = transitionGraphemeState(graphemeState, r)
 
 		if graphemeBoundary {

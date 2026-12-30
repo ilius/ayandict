@@ -89,7 +89,6 @@ func (srv *webServer) encodeResults(
 			Score:           res.Score(),
 			HeaderHTML:      header,
 		}
-		// entry.ResourceDir()
 	}
 	return results
 }

@@ -79,14 +79,6 @@ func (w *DesktopWidget) init() {
 			w.WindowHandle().StartSystemMove()
 		}
 	})
-
-	// timer := qt.NewQTimer()
-	// timer.SetSingleShot(true)
-	// timer.OnTimeout(func() {
-	// 	slog.Debug("------ OnTimeout: Lower")
-	// 	w.Lower()
-	// })
-	// timer.Start(200)
 }
 
 func (w *DesktopWidget) popupMenu(event *qt.QMouseEvent) {
@@ -137,7 +129,6 @@ func (w *DesktopWidget) onMousePress(super func(*qt.QMouseEvent), event *qt.QMou
 }
 
 func (w *DesktopWidget) onMouseMove(super func(*qt.QMouseEvent), event *qt.QMouseEvent) {
-	// event.Button() == qt.NoButton
 	if w.dragPos == nil {
 		super(event)
 		return

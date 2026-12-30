@@ -38,10 +38,6 @@ func Run(query string, docsFS fs.FS) {
 		qt.QCoreApplication_SetApplicationName(appinfo.APP_DESC + " (private mode)")
 	}
 
-	// following line changes window title to "AyanDict — ayandict" on Linux
-	// (not tested on Mac or Windows)
-	// qt.QGuiApplication_SetApplicationDisplayName(appinfo.APP_NAME)
-
 	app := &Application{
 		QApplication: qt.NewQApplication(os.Args),
 		window:       qt.NewQMainWindow(nil),

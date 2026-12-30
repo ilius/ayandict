@@ -498,7 +498,6 @@ func (p *ScanPopup) init() {
 		label.OnMousePressEvent(p.onMousePress)
 		label.OnMouseMoveEvent(p.onMouseMove)
 		label.OnMouseReleaseEvent(p.onMouseRelease)
-		// label.SetFont(font)
 		p.headerLabel = label
 		label.SetCursor(qt.NewQCursor2(aboutToDragCursor))
 		headerBox.AddWidget2(label.QWidget, 1)
@@ -705,9 +704,6 @@ func (p *ScanPopup) gotoNextResult() {
 	res := p.results[index]
 	p.resultIndex = index
 	playTimer := p.setResult(res)
-	// if conf.ScanPopupHistory {
-	// 	p.addHistory(res.Terms()[0])
-	// }
 	if playTimer != nil {
 		playTimer.Start(0)
 	}
@@ -721,9 +717,6 @@ func (p *ScanPopup) gotoPrevResult() {
 	res := p.results[index]
 	p.resultIndex = index
 	playTimer := p.setResult(res)
-	// if conf.ScanPopupHistory {
-	// 	p.addHistory(res.Terms()[0])
-	// }
 	if playTimer != nil {
 		playTimer.Start(0)
 	}

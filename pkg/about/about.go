@@ -100,14 +100,6 @@ func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon, docsFS fs.FS) {
 	tabWidget.SetSizePolicy2(qt.QSizePolicy__Expanding, qt.QSizePolicy__Expanding)
 	tabWidget.SetIconSize(qt.NewQSize2(22, 22))
 
-	// tabWidget.SetTabPosition(qt.QTabWidget__West)
-	// tabBar := tabWidget.TabBar()
-	// tabWidget.SetStyleSheet(`
-	// QTabBar::tab {
-	// 	direction: ltr;
-	// 	padding: 15px;
-	// }`)
-
 	aboutLabel := qt.NewQLabel3(appinfo.ABOUT)
 	aboutLabel.SetTextInteractionFlags(qt.TextSelectableByMouse)
 	aboutLabel.SetAlignment(qt.AlignTop)

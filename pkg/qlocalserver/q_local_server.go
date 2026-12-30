@@ -244,24 +244,6 @@ func (c *localConnection) handleDisconnected() {
 	c.conn.DeleteLater()
 }
 
-func (c *localConnection) close() {
-	if c.closed {
-		return
-	}
-	c.closed = true
-	if c.timer != nil {
-		c.timer.Stop()
-	}
-	c.conn.Flush()
-	for c.conn.BytesToWrite() > 0 {
-		if !c.conn.WaitForBytesWritten(socket_write_timeout) {
-			break
-		}
-	}
-	c.conn.DisconnectFromServer()
-	c.conn.DeleteLater()
-}
-
 func writeLine(conn *network.QLocalSocket, data []byte) {
 	line := make([]byte, len(data)+1)
 	copy(line, data)
@@ -327,7 +309,6 @@ func encodeResults(raw_results []common.SearchResultIface) ([]jsonapi.Result, er
 			Score:           res.Score(),
 			HeaderHTML:      header,
 		}
-		// entry.ResourceDir()
 	}
 	return results, nil
 }

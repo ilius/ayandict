@@ -148,9 +148,6 @@ func (h *HistoryView) setupCustomHandlers() {
 	// we are doing query on MousePressEvent (before release, with any button)
 	// so we don't need.OnItemClicked
 	// unless we decide to have right-click do something else
-	// view.OnItemClicked(func(item *qt.QListWidgetItem) {
-	// 	doQuery(item.Text())
-	// })
 }
 
 func (h *HistoryView) ClearCursor() {

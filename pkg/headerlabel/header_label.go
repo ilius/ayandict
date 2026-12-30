@@ -16,7 +16,6 @@ const maxMenuWidth = 400
 
 type Owner interface {
 	Query(string)
-	// IsPopup() bool
 	QueryPopup(query string)
 }
 
@@ -74,7 +73,6 @@ func (label *HeaderLabel) SetText(text string) {
 	}
 	label.QLabel.SetText(text)
 	label.text = text
-	// label.QLabel.AdjustSize()
 	parent := label.QLabel.ParentWidget()
 	if parent != nil {
 		parent.AdjustSize()

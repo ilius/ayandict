@@ -551,11 +551,9 @@ func (tr *Transformer) onEnd() {
 			if buf == "" {
 				slog.Warn("kref with no text")
 			}
-			href := ""
+			href := buf
 			if value, ok := item.refAttrs["k"]; ok {
 				href = value
-			} else {
-				href = buf
 			}
 			href = stripEntryLinks(href)
 			tr.out.WriteString(
@@ -563,11 +561,9 @@ func (tr *Transformer) onEnd() {
 					langAttrs + `>` + escapeText(buf) + `</a>`,
 			)
 		} else {
-			href := ""
+			href := buf
 			if value, ok := item.refAttrs["href"]; ok {
 				href = value
-			} else {
-				href = buf
 			}
 			href = urlEncode(href)
 			if strings.HasSuffix(href, ".mp3") ||

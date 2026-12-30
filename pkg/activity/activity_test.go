@@ -80,12 +80,12 @@ func TestActivityStorage_Concurrent(t *testing.T) {
 	// Writers for history
 	for i := 0; i < 5; i++ {
 		wg.Add(1)
-		go func(id int) {
+		go func() {
 			defer wg.Done()
 			for j := 0; j < 50; j++ {
 				storage.AddHistory("query")
 			}
-		}(i)
+		}()
 	}
 	// Concurrent savers
 	wg.Add(1)

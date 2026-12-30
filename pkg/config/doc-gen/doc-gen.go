@@ -145,12 +145,6 @@ func main() {
 	case "debug":
 		printAll()
 		return
-		// case "gen-table":
-		// 	printMarkdownTable()
-		// 	return
-		// case "gen-list":
-		// 	printMarkdownList()
-		// 	return
 	}
 	printMarkdown()
 }
