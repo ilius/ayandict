@@ -1,3 +1,6 @@
+Configuration
+=============
+
 ``directory_list``
 ------------------
 List of dictionary directory paths (absolute or relative to home)

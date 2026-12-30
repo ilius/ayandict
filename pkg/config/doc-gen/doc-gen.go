@@ -123,6 +123,9 @@ func printMarkdownStruct(spec ConfigStructSpec) {
 }
 
 func printMarkdown() {
+	fmt.Println("Configuration")
+	fmt.Println("=============")
+	fmt.Println()
 	conf := config.Default()
 	printMarkdownStruct(ConfigStructSpec{
 		Type:  reflect.TypeFor[config.Config](),
