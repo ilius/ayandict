@@ -1,7 +1,4 @@
-# This workflow will build a golang project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-go
-
-name: Config Doc
+name: Document Validation
 
 on:
   push:
@@ -21,8 +18,8 @@ jobs:
       - name: Generate config doc
         run: ./cmd/doc-gen
 
-      - name: Compile docs
-        run: go run cmd/doc-compile/main.go
-
       - name: Check for changes
         run: ./.github/scripts/no-diff.sh
+
+      - name: Compile docs to HTML
+        run: go run cmd/doc-compile/main.go
