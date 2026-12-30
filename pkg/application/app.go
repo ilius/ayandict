@@ -786,7 +786,7 @@ func (app *Application) StatusIconActivate() {
 func (app *Application) ShowAbout() {
 	if app.aboutDialog == nil {
 		window := qt.NewQDialog(app.window.QWidget)
-		about.ShowAbout(window.QWidget, app.icon)
+		about.ShowAbout(window, app.icon)
 		app.aboutDialog = window
 	}
 	app.aboutDialog.ShowNormal()

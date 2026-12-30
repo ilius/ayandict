@@ -79,8 +79,8 @@ func NewDictManager(
 	table.SetSelectionMode(qt.QAbstractItemView__SingleSelection)
 
 	buttonBox := qt.NewQDialogButtonBox2()
-	okButton := buttonBox.AddButton2("OK", qt.QDialogButtonBox__AcceptRole)
-	cancelButton := buttonBox.AddButton2("Cancel", qt.QDialogButtonBox__RejectRole)
+	okButton := buttonBox.AddButton2("&OK", qt.QDialogButtonBox__AcceptRole)
+	cancelButton := buttonBox.AddButton2("&Cancel", qt.QDialogButtonBox__RejectRole)
 
 	okButton.OnClicked(window.Accept)
 	cancelButton.OnClicked(window.Reject)

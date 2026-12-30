@@ -146,19 +146,16 @@ func showKeyBindings(parent *qt.QWidget, icon *qt.QIcon) {
 	mainHBox.AddSpacing(10)
 	mainHBox.AddLayout2(grid2.QLayout, 1)
 
-	dialog.OnKeyPressEvent(func(super func(e *qt.QKeyEvent), e *qt.QKeyEvent) {
-		if e.Key() == int(qt.Key_Escape) {
-			dialog.Close()
-			return
-		}
-		super(e)
-	})
-
+	// Escape is handled natively by QDialog (rejects/closes); no key press override needed.
 	buttonBox := qt.NewQDialogButtonBox2()
-	buttonBox.AddButton2(
-		"  Close  ",
-		qt.QDialogButtonBox__AcceptRole,
-	).OnClicked(func() {
+	closeButton := buttonBox.AddButton2(
+		"  &Close  ",
+		qt.QDialogButtonBox__RejectRole,
+	)
+	closeButton.SetAutoDefault(true)
+	closeButton.SetDefault(true)
+	closeButton.SetFocus()
+	closeButton.OnClicked(func() {
 		_ = dialog.Close()
 	})
 

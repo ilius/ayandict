@@ -36,7 +36,8 @@ func addTabWithIcon(
 	_ = tabWidget.AddTab2(widget, icon, label)
 }
 
-func ShowAbout(widget *qt.QWidget, icon *qt.QIcon) {
+func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon) {
+	widget := dialog.QWidget
 	widget.SetWindowTitle(fmt.Sprintf("About %s", appinfo.APP_DESC))
 	qtutils.SetWinSize(
 		widget, // window
@@ -117,18 +118,25 @@ func ShowAbout(widget *qt.QWidget, icon *qt.QIcon) {
 		"license-22.png", // filename
 	)
 
+	// Escape is handled natively by QDialog (rejects/closes); no key press override needed.
 	buttonBox := qt.NewQDialogButtonBox2()
-	buttonBox.AddButton2("Keyboard Shortcuts", qt.QDialogButtonBox__AcceptRole).OnClicked(func() {
+	keyBindingsButton := buttonBox.AddButton2("&Keyboard Shortcuts", qt.QDialogButtonBox__ActionRole)
+	keyBindingsButton.SetAutoDefault(false)
+	keyBindingsButton.OnClicked(func() {
 		showKeyBindings(widget, icon)
 	})
-	buttonBox.AddButton2("Website", qt.QDialogButtonBox__AcceptRole).OnClicked(func() {
+	websiteButton := buttonBox.AddButton2("&Website", qt.QDialogButtonBox__ActionRole)
+	websiteButton.SetAutoDefault(false)
+	websiteButton.OnClicked(func() {
 		qt.QDesktopServices_OpenUrl(qt.NewQUrl3(appinfo.WEBSITE))
 	})
-	closeButton := buttonBox.AddButton2("  Close  ", qt.QDialogButtonBox__AcceptRole)
+	closeButton := buttonBox.AddButton2("  &Close  ", qt.QDialogButtonBox__RejectRole)
+	closeButton.SetAutoDefault(true)
+	closeButton.SetDefault(true)
+	closeButton.SetFocus()
 	closeButton.OnClicked(func() {
 		_ = widget.Close()
 	})
-	// closeButton.SetDefault(true)
 
 	mainBox := qt.NewQVBoxLayout(widget)
 	mainBox.AddWidget(topHBox.QWidget)

@@ -26,7 +26,7 @@ func NewDictFlagsCheckboxes(hide func()) *DictFlagsCheckboxes {
 	w.addCheckBox("Word Match", dicts.FlagNoWordMatch)
 
 	hbox.AddSpacing(30) // TODO: parameterize
-	hideButton := qt.NewQPushButton3("Hide")
+	hideButton := qt.NewQPushButton3("&Hide")
 	hideButton.OnClicked(hide)
 	hbox.AddWidget(hideButton.QWidget)
 
