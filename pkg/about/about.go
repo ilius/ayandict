@@ -2,10 +2,15 @@ package about
 
 import (
 	"fmt"
+	"io/fs"
 	"log/slog"
+	"path/filepath"
 	"runtime"
+	"sync"
 
 	"github.com/ilius/ayandict/v3/pkg/appinfo"
+	"github.com/ilius/ayandict/v3/pkg/config"
+	"github.com/ilius/ayandict/v3/pkg/doccompile"
 	"github.com/ilius/ayandict/v3/pkg/qtutils"
 	"github.com/ilius/ayandict/v3/pkg/resources"
 	"github.com/ilius/ayandict/v3/pkg/resources/resourceutil"
@@ -14,6 +19,24 @@ import (
 )
 
 var isMac = runtime.GOOS == "darwin"
+
+var (
+	docsMu sync.Mutex
+)
+
+func ensureOfflineDocs(docsFS fs.FS) (string, error) {
+	docsMu.Lock()
+	defer docsMu.Unlock()
+	docsDir := filepath.Join(config.Paths.CacheDir(), "doc")
+	indexPath := filepath.Join(docsDir, "index.html")
+	if docsFS == nil {
+		return "", fmt.Errorf("embedded docs are not available")
+	}
+	if err := doccompile.CompileFS(docsFS, docsDir); err != nil {
+		return "", err
+	}
+	return indexPath, nil
+}
 
 func addTabWithIcon(
 	tabWidget *qt.QTabWidget,
@@ -36,7 +59,7 @@ func addTabWithIcon(
 	_ = tabWidget.AddTab2(widget, icon, label)
 }
 
-func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon) {
+func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon, docsFS fs.FS) {
 	widget := dialog.QWidget
 	widget.SetWindowTitle(fmt.Sprintf("About %s", appinfo.APP_DESC))
 	qtutils.SetWinSize(
@@ -129,6 +152,19 @@ func ShowAbout(dialog *qt.QDialog, icon *qt.QIcon) {
 	websiteButton.SetAutoDefault(false)
 	websiteButton.OnClicked(func() {
 		qt.QDesktopServices_OpenUrl(qt.NewQUrl3(appinfo.WEBSITE))
+	})
+	docsButton := buttonBox.AddButton2("&Docs", qt.QDialogButtonBox__ActionRole)
+	docsButton.SetAutoDefault(false)
+	docsButton.OnClicked(func() {
+		indexPath, err := ensureOfflineDocs(docsFS)
+		if err != nil {
+			slog.Error("failed to compile offline docs", "err", err)
+			return
+		}
+		url := qt.QUrl_FromLocalFile(indexPath).ToString()
+		if err := utils.OpenInDefaultBrowser(url); err != nil {
+			slog.Error("failed to open docs in browser", "err", err)
+		}
 	})
 	closeButton := buttonBox.AddButton2("  &Close  ", qt.QDialogButtonBox__RejectRole)
 	closeButton.SetAutoDefault(true)

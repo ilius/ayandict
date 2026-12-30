@@ -2,10 +2,12 @@ package doccompile
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	stdhtml "html"
 	"io"
 	"io/fs"
+	"log/slog"
 	"net/url"
 	"os"
 	"path"
@@ -58,13 +60,30 @@ img {
 }
 `
 
-type compiledDoc struct {
-	relOut string
-	title  string
+type IndexEntry struct {
+	RelOut string
+	Title  string
 }
 
-func Compile(srcRoot, outDir string) error {
-	docs, err := findDocs(srcRoot)
+func Compile(srcPath string, data []byte) (string, []byte, error) {
+	var body []byte
+	switch strings.ToLower(filepath.Ext(srcPath)) {
+	case ".md", ".markdown":
+		body = RenderMarkdown(data)
+	case ".rst":
+		body = RenderRST(data)
+	default:
+		return "", nil, fmt.Errorf("unsupported document format: %s", srcPath)
+	}
+
+	body = RewriteLinks(body)
+	title := extractTitle(srcPath, data)
+	page := wrapHTML(title, body)
+	return title, page, nil
+}
+
+func CompileFS(srcFS fs.FS, outDir string) error {
+	docs, err := findDocsFS(srcFS)
 	if err != nil {
 		return err
 	}
@@ -72,34 +91,76 @@ func Compile(srcRoot, outDir string) error {
 		return err
 	}
 
-	compiled := make([]compiledDoc, 0, len(docs))
+	compiled := make([]IndexEntry, 0, len(docs))
 	for _, rel := range docs {
-		srcPath := filepath.Join(srcRoot, filepath.FromSlash(rel))
+		data, err := fs.ReadFile(srcFS, rel)
+		if err != nil {
+			return err
+		}
 		relOut := replaceDocExt(rel)
 		outPath := filepath.Join(outDir, filepath.FromSlash(relOut))
 		if err := os.MkdirAll(filepath.Dir(outPath), 0o755); err != nil {
 			return err
 		}
-		title, err := compileFile(srcPath, outPath)
+		title, page, err := Compile(rel, data)
 		if err != nil {
 			return err
 		}
-		compiled = append(compiled, compiledDoc{
-			relOut: relOut,
-			title:  title,
+		if err := os.WriteFile(outPath, page, 0o644); err != nil {
+			return err
+		}
+		slog.Debug("Compiled doc", "out_path", outPath)
+		compiled = append(compiled, IndexEntry{
+			RelOut: relOut,
+			Title:  title,
 		})
 	}
 
 	sort.Slice(compiled, func(i, j int) bool {
-		ri, rj := docOrder(compiled[i].relOut), docOrder(compiled[j].relOut)
+		ri, rj := docOrder(compiled[i].RelOut), docOrder(compiled[j].RelOut)
 		if ri != rj {
 			return ri < rj
 		}
-		return compiled[i].relOut < compiled[j].relOut
+		return compiled[i].RelOut < compiled[j].RelOut
 	})
 
-	indexHTML := renderIndex(compiled)
+	indexHTML := RenderIndex(compiled)
 	return os.WriteFile(filepath.Join(outDir, indexFileName), indexHTML, 0o644)
+}
+
+func findDocsFS(srcFS fs.FS) ([]string, error) {
+	var docs []string
+
+	if _, err := fs.Stat(srcFS, "README.md"); err == nil {
+		docs = append(docs, "README.md")
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+
+	err := fs.WalkDir(srcFS, "doc", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if p != "doc" && strings.HasPrefix(d.Name(), ".") {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		switch strings.ToLower(path.Ext(p)) {
+		case ".md", ".markdown", ".rst":
+		default:
+			return nil
+		}
+		docs = append(docs, p)
+		return nil
+	})
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+
+	sort.Strings(docs)
+	return docs, nil
 }
 
 func docOrder(rel string) int {
@@ -121,80 +182,6 @@ func docOrder(rel string) int {
 		return 7
 	}
 	return 6
-}
-
-func CompileFile(srcPath, outPath string) error {
-	if err := os.MkdirAll(filepath.Dir(outPath), 0o755); err != nil {
-		return err
-	}
-	_, err := compileFile(srcPath, outPath)
-	return err
-}
-
-func compileFile(srcPath, outPath string) (string, error) {
-	data, err := os.ReadFile(srcPath)
-	if err != nil {
-		return "", err
-	}
-
-	var body []byte
-	switch strings.ToLower(filepath.Ext(srcPath)) {
-	case ".md", ".markdown":
-		body = RenderMarkdown(data)
-	case ".rst":
-		body = RenderRST(data)
-	default:
-		return "", fmt.Errorf("unsupported document format: %s", srcPath)
-	}
-
-	body = RewriteLinks(body)
-	title := extractTitle(srcPath, data)
-	page := wrapHTML(title, body)
-	if err := os.WriteFile(outPath, page, 0o644); err != nil {
-		return "", err
-	}
-	return title, nil
-}
-
-func findDocs(srcRoot string) ([]string, error) {
-	var docs []string
-
-	readmePath := filepath.Join(srcRoot, "README.md")
-	if info, err := os.Stat(readmePath); err == nil && !info.IsDir() {
-		docs = append(docs, "README.md")
-	} else if err != nil && !os.IsNotExist(err) {
-		return nil, err
-	}
-
-	docDir := filepath.Join(srcRoot, "doc")
-	err := filepath.WalkDir(docDir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			if p != docDir && strings.HasPrefix(d.Name(), ".") {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		switch strings.ToLower(filepath.Ext(p)) {
-		case ".md", ".markdown", ".rst":
-		default:
-			return nil
-		}
-		rel, err := filepath.Rel(srcRoot, p)
-		if err != nil {
-			return err
-		}
-		docs = append(docs, filepath.ToSlash(rel))
-		return nil
-	})
-	if err != nil && !os.IsNotExist(err) {
-		return nil, err
-	}
-
-	sort.Strings(docs)
-	return docs, nil
 }
 
 func replaceDocExt(rel string) string {
@@ -397,14 +384,14 @@ func wrapHTML(title string, body []byte) []byte {
 	return buf.Bytes()
 }
 
-func renderIndex(docs []compiledDoc) []byte {
+func RenderIndex(docs []IndexEntry) []byte {
 	var body bytes.Buffer
 	body.WriteString("<h1>AyanDict Documentation</h1>\n<ul>\n")
 	for _, doc := range docs {
-		href := stdhtml.EscapeString(doc.relOut)
-		label := stdhtml.EscapeString(doc.relOut)
-		if doc.title != "" {
-			label += " - " + stdhtml.EscapeString(doc.title)
+		href := stdhtml.EscapeString(doc.RelOut)
+		label := stdhtml.EscapeString(doc.RelOut)
+		if doc.Title != "" {
+			label += " - " + stdhtml.EscapeString(doc.Title)
 		}
 		fmt.Fprintf(&body, "<li><a href=\"%s\">%s</a></li>\n", href, label)
 	}

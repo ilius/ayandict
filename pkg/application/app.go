@@ -2,6 +2,7 @@ package application
 
 import (
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"runtime"
@@ -85,6 +86,7 @@ type Application struct {
 
 	dictManager *qdictmgr.DictManager
 	aboutDialog *qt.QDialog
+	docsFS      fs.FS
 
 	queryArgs       *QueryArgs
 	headerLabel     *headerlabel.HeaderLabel
@@ -786,7 +788,7 @@ func (app *Application) StatusIconActivate() {
 func (app *Application) ShowAbout() {
 	if app.aboutDialog == nil {
 		window := qt.NewQDialog(app.window.QWidget)
-		about.ShowAbout(window, app.icon)
+		about.ShowAbout(window, app.icon, app.docsFS)
 		app.aboutDialog = window
 	}
 	app.aboutDialog.ShowNormal()

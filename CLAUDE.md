@@ -24,5 +24,4 @@
 ## Workflow maintenance
 
 - When the Go version in `go.mod` changes, automatically update every `go-version` value in `.github/workflows/` to match it.
-- When a task is finished, notify the user with `notify-send`.
 - When Markdown files are added or modified, run `go run cmd/doc-compile/main.go` to ensure there is no error.

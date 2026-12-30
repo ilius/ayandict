@@ -1,6 +1,7 @@
 package application
 
 import (
+	"io/fs"
 	"log/slog"
 	"os"
 
@@ -28,7 +29,7 @@ func setFFmpegHwDisabled() {
 	}
 }
 
-func Run(query string) {
+func Run(query string, docsFS fs.FS) {
 	setFFmpegHwDisabled()
 	qt.QCoreApplication_SetApplicationName(appinfo.APP_DESC)
 	qt.QGuiApplication_SetDesktopFileName(appinfo.APP_NAME)
@@ -44,6 +45,7 @@ func Run(query string) {
 	app := &Application{
 		QApplication: qt.NewQApplication(os.Args),
 		window:       qt.NewQMainWindow(nil),
+		docsFS:       docsFS,
 	}
 	initErrorHandling()
 	logging.ShowErrorDialog = showErrorMessage

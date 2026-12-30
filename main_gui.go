@@ -1,6 +1,7 @@
 package main
 
 import (
+	"embed"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -16,6 +17,9 @@ import (
 
 	_ "net/http/pprof"
 )
+
+//go:embed README.md doc/*.md doc/*.rst doc/releases/*.md
+var embeddedDocsFS embed.FS
 
 func runServerOnly(createConfig bool) {
 	conf, err := config.Load()
@@ -87,5 +91,5 @@ func main() {
 		config.PrivateMode = true
 	}
 
-	application.Run(*queryFlag)
+	application.Run(*queryFlag, embeddedDocsFS)
 }
