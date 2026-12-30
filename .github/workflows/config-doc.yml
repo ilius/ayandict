@@ -21,5 +21,8 @@ jobs:
       - name: Generate config doc
         run: ./cmd/doc-gen
 
+      - name: Compile docs
+        run: go run cmd/doc-compile/main.go
+
       - name: Check for changes
         run: ./.github/scripts/no-diff.sh
