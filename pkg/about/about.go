@@ -20,9 +20,7 @@ import (
 
 var isMac = runtime.GOOS == "darwin"
 
-var (
-	docsMu sync.Mutex
-)
+var docsMu sync.Mutex
 
 func ensureOfflineDocs(docsFS fs.FS) (string, error) {
 	docsMu.Lock()
