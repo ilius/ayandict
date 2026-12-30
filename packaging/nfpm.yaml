@@ -23,8 +23,8 @@ contents:
     dst: /usr/bin/ayandict
     file_info:
       mode: 0755
-  - src: ayandict-nogui
-    dst: /usr/bin/ayandict-nogui
+  - src: ayandict-web
+    dst: /usr/bin/ayandict-web
     file_info:
       mode: 0755
   - src: cmd/linux/scan-clipboard.sh

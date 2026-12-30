@@ -75,7 +75,7 @@ jobs:
       - name: Build
         run: |
           CGO_ENABLED=1 go build -ldflags '-s -w' -trimpath
-          CGO_ENABLED=1 go build -ldflags '-s -w' -trimpath -o ayandict-nogui ./cmd/ayandict-nogui
+          CGO_ENABLED=1 go build -ldflags '-s -w' -trimpath -o ayandict-web ./cmd/ayandict-web
 
       - name: Install nfpm
         run: |

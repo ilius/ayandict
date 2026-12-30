@@ -1,4 +1,4 @@
-name: Mac Build with no GUI
+name: Mac Web-only Build (no Qt)
 
 on:
   push:
@@ -15,13 +15,13 @@ jobs:
         with:
           go-version: 1.24
 
-      - name: Build (no GUI)
-        run: go build -v ./cmd/ayandict-nogui/
+      - name: Build (Web-only)
+        run: go build -v ./cmd/ayandict-web/
 
       - name: CLICK HERE TO DOWNLOAD BINARY
         uses: actions/upload-artifact@v7
         with:
-          name: ayandict-nogui-mac-arm64-${{ github.sha }}
+          name: ayandict-web-mac-arm64-${{ github.sha }}
           if-no-files-found: error
           retention-days: 7
-          path: ayandict-nogui
+          path: ayandict-web

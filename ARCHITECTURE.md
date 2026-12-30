@@ -3,7 +3,7 @@
 AyanDict is a Go application with a Qt desktop front end and an optional web
 front end. Both front ends share the same dictionary engine, configuration and
 user state, so the same dictionaries and settings work in desktop and web-only
-(`cmd/ayandict-web`) and non-GUI (`cmd/ayandict-nogui`) builds.
+(`cmd/ayandict-web`) builds.
 
 The diagrams below live in `doc/arch/*.drawio` and are rendered to AVIF with
 `make -C doc/arch avif`.

@@ -86,7 +86,6 @@ You can also build the standalone web or non-GUI commands without Qt:
 
 ```sh
 go build ./cmd/ayandict-web/
-go build ./cmd/ayandict-nogui/
 ```
 
 This is especially useful on systems where the Qt GUI cannot be built.

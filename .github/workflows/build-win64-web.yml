@@ -1,4 +1,4 @@
-name: Windows Build with no GUI
+name: Windows Web-only Build (no Qt)
 
 on:
   push:
@@ -15,15 +15,15 @@ jobs:
         with:
           go-version: 1.24
 
-      - name: Build (no GUI)
+      - name: Build (Web-only)
         shell: pwsh
         run: |
           go env
-          go build -v ./cmd/ayandict-nogui/
+          go build -v ./cmd/ayandict-web/
 
       - name: CLICK HERE TO DOWNLOAD BINARY
         uses: actions/upload-artifact@v7
         with:
-          name: ayandict-nogui-windows-x64-${{ github.sha }}
-          path: ayandict-nogui.exe
+          name: ayandict-web-windows-x64-${{ github.sha }}
+          path: ayandict-web.exe
           retention-days: 7

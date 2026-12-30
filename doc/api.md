@@ -39,7 +39,7 @@ Errors are returned as:
 
 ## Web server API
 
-The web server is started by the GUI application when `web_enable = true`, by the `ayandict-nogui` build, or by the `ayandict-web` build (which always enables the web interface).
+The web server is started by the GUI application when `web_enable = true`, or by the `ayandict-web` build (which always enables the web interface).
 
 It listens on `127.0.0.1:<port>` where `<port>` is the first value of `local_server_ports` (default `8357`). If `web_expose = true` (or the `ayandict-web` binary is run with `-expose`), it listens on `:<port>` and is accessible from other hosts.
 
