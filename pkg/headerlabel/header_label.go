@@ -1,11 +1,11 @@
 package headerlabel
 
 import (
-	"html/template"
 	"log/slog"
 	"strings"
 
 	common "codeberg.org/ilius/go-dict-commons"
+	template "github.com/ilius/ayandict/v3/internal/tmpl/html"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	"github.com/ilius/ayandict/v3/pkg/headerlib"
 	"github.com/ilius/ayandict/v3/pkg/utils"

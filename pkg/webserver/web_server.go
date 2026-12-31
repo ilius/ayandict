@@ -2,16 +2,16 @@ package webserver
 
 import (
 	"encoding/json"
-	html_template "html/template"
 	"io"
 	"log/slog"
 	"net/http"
 	"os"
 	"strconv"
-	text_template "text/template"
 	"time"
 
 	common "codeberg.org/ilius/go-dict-commons"
+	html_template "github.com/ilius/ayandict/v3/internal/tmpl/html"
+	text_template "github.com/ilius/ayandict/v3/internal/tmpl/text"
 	"github.com/ilius/ayandict/v3/pkg/appinfo"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	"github.com/ilius/ayandict/v3/pkg/dictmgr"

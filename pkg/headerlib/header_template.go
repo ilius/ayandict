@@ -3,10 +3,10 @@ package headerlib
 import (
 	"bytes"
 	"html"
-	"html/template"
 	"sync"
 
 	commons "codeberg.org/ilius/go-dict-commons"
+	template "github.com/ilius/ayandict/v3/internal/tmpl/html"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	"github.com/ilius/ayandict/v3/pkg/dictmgr"
 	"github.com/ilius/ayandict/v3/pkg/wordwrap"

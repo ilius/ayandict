@@ -1,11 +1,11 @@
 package application
 
 import (
-	"html/template"
 	"log/slog"
 	"reflect"
 	"sync"
 
+	template "github.com/ilius/ayandict/v3/internal/tmpl/html"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	"github.com/ilius/ayandict/v3/pkg/dictmgr/qdictmgr"
 	"github.com/ilius/ayandict/v3/pkg/headerlib"

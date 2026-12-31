@@ -3,11 +3,11 @@ package scanpopup
 import (
 	"bytes"
 	"fmt"
-	"html/template"
 	"log/slog"
 	"sync"
 
 	common "codeberg.org/ilius/go-dict-commons"
+	template "github.com/ilius/ayandict/v3/internal/tmpl/html"
 	"github.com/ilius/ayandict/v3/pkg/appinfo"
 	"github.com/ilius/ayandict/v3/pkg/articleview"
 	"github.com/ilius/ayandict/v3/pkg/audiocache"

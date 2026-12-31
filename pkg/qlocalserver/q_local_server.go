@@ -3,12 +3,12 @@ package qlocalserver
 import (
 	"bytes"
 	"encoding/json"
-	"html/template"
 	"log/slog"
 	"strings"
 	"unicode/utf8"
 
 	common "codeberg.org/ilius/go-dict-commons"
+	template "github.com/ilius/ayandict/v3/internal/tmpl/html"
 	"github.com/ilius/ayandict/v3/pkg/appinfo"
 	"github.com/ilius/ayandict/v3/pkg/config"
 	"github.com/ilius/ayandict/v3/pkg/dictmgr"
