@@ -5,8 +5,6 @@ import (
 	"log/slog"
 	"os"
 	"sync"
-
-	"github.com/xrash/smetrics"
 )
 
 func NewSoundexSearcher(wordsFile string) *SoundexSearcher {
@@ -42,7 +40,7 @@ func (ss *SoundexSearcher) Load() {
 		if word == "" {
 			continue
 		}
-		code := smetrics.Soundex(word)
+		code := Soundex(word)
 		if code == "0000" {
 			continue
 		}
@@ -61,5 +59,5 @@ func (ss *SoundexSearcher) Lookup(word string) []string {
 		return nil
 	}
 	defer ss.lock.RUnlock()
-	return ss.m[smetrics.Soundex(word)]
+	return ss.m[Soundex(word)]
 }
