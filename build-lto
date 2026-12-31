@@ -7,13 +7,13 @@ set -x
 
 export CGO_ENABLED=1
 
-export CGO_CFLAGS="-O3 -flto -w"
-export CGO_LDFLAGS="-flto"
+export CGO_CFLAGS="-O3 -flto=4 -w"
+export CGO_LDFLAGS="-flto=4"
 
-export CGO_CPPFLAGS="-O3 -flto -w"
-export CGO_CXXFLAGS="-O3 -flto -w"
+export CGO_CPPFLAGS="-O3 -flto=4 -w"
+export CGO_CXXFLAGS="-O3 -flto=4 -w"
 
-LDFLAGS="-s -w -linkmode=external -extldflags='-flto'"
+LDFLAGS="-s -w -linkmode=external -extldflags '-flto=4 -Wno-alloc-size-larger-than'"
 FLAGS=(-ldflags "$LDFLAGS" -trimpath)
 
 # VERSION=$(go run pkg/version/version.go)
