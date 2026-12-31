@@ -29,6 +29,10 @@ jobs:
       # Keep the Go build cache at a fixed location shared by the
       # download/upload artifact steps.
       GOCACHE: /home/runner/.cache/go-build
+      CGO_ENABLED: "1"
+      CGO_CFLAGS: "-Os -ffunction-sections -fdata-sections"
+      CGO_CXXFLAGS: "-Os -ffunction-sections -fdata-sections"
+      CGO_LDFLAGS: "-Wl,--gc-sections"
     steps:
       - name: Install build dependencies
         run: |
@@ -74,8 +78,8 @@ jobs:
 
       - name: Build
         run: |
-          CGO_ENABLED=1 go build -ldflags '-s -w' -trimpath
-          CGO_ENABLED=1 go build -ldflags '-s -w' -trimpath -o ayandict-web ./cmd/ayandict-web
+          go build -ldflags '-s -w -linkmode=external' -trimpath
+          go build -ldflags '-s -w -linkmode=external' -trimpath -o ayandict-web ./cmd/ayandict-web
 
       - name: Install nfpm
         run: |

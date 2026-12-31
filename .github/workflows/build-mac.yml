@@ -94,6 +94,10 @@ jobs:
           echo "MAC_ARTIFACT=ayandict-${artifact_version}-mac-arm64" >> "${GITHUB_ENV}"
 
       - name: Build Go project (linking static Qt)
+        env:
+          CGO_CFLAGS: "-Os -ffunction-sections -fdata-sections"
+          CGO_CXXFLAGS: "-Os -ffunction-sections -fdata-sections -std=c++17"
+          CGO_LDFLAGS: "-Wl,-dead_strip"
         run: |
           ./ci/mac/build-go.py
           mv ayandict "${MAC_ARTIFACT}"

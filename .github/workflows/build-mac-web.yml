@@ -7,6 +7,11 @@ on:
 jobs:
   build:
     runs-on: macos-15
+    env:
+      CGO_ENABLED: "1"
+      CGO_CFLAGS: "-Os -ffunction-sections -fdata-sections"
+      CGO_CXXFLAGS: "-Os -ffunction-sections -fdata-sections"
+      CGO_LDFLAGS: "-Wl,-dead_strip"
     steps:
       - uses: actions/checkout@v7
 
@@ -16,7 +21,7 @@ jobs:
           go-version: 1.24
 
       - name: Build (Web-only)
-        run: go build -v ./cmd/ayandict-web/
+        run: go build -v -ldflags '-s -w -linkmode=external' -trimpath ./cmd/ayandict-web/
 
       - name: CLICK HERE TO DOWNLOAD BINARY
         uses: actions/upload-artifact@v7

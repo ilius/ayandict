@@ -68,7 +68,13 @@ def main() -> None:
 			"CGO_ENABLED": "1",
 			"PKG_CONFIG_PATH": str(config.qt_prefix / "lib/pkgconfig"),
 			"GOCACHE": str(config.go_cache_dir),
-			"CGO_CXXFLAGS": "-std=c++17",
+			"CGO_CFLAGS": environment.get(
+				"CGO_CFLAGS", "-Os -ffunction-sections -fdata-sections"
+			),
+			"CGO_CXXFLAGS": environment.get(
+				"CGO_CXXFLAGS",
+				"-Os -ffunction-sections -fdata-sections -std=c++17",
+			),
 		}
 	)
 	library_path = str(config.qt_prefix / "lib")
@@ -147,14 +153,18 @@ def main() -> None:
 		environment["REAL_PKG_CONFIG"] = real_pkg_config
 		environment["PKG_CONFIG"] = str(MAC_CI_DIR / "pkg-config-for-cgo.py")
 		environment["CGO_LDFLAGS"] = " ".join(
-			(
-				f"-L{config.qt_prefix}/lib",
-				f"-Wl,-force_load,{generated_archive}",
-				*linker_flags_after_main(link_parts),
+			filter(
+				None,
+				(
+					environment.get("CGO_LDFLAGS", ""),
+					f"-L{config.qt_prefix}/lib",
+					f"-Wl,-force_load,{generated_archive}",
+					*linker_flags_after_main(link_parts),
+				),
 			)
 		)
 		run(
-			["go", "build", "-ldflags", "-s -w", "-trimpath"],
+			["go", "build", "-ldflags", "-s -w -linkmode=external", "-trimpath"],
 			env=environment,
 			cwd=repo_root,
 		)

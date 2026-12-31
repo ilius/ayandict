@@ -37,8 +37,12 @@ jobs:
             pkg install -y git pkgconf go qt6-base qt6-multimedia
           run: |
             git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            export CGO_ENABLED=1
+            export CGO_CFLAGS="-Os -ffunction-sections -fdata-sections"
+            export CGO_CXXFLAGS="-Os -ffunction-sections -fdata-sections -D_Bool=bool"
+            export CGO_LDFLAGS="-Wl,--gc-sections"
             go env
-            CGO_ENABLED=1 go build -v -ldflags '-s -w' -trimpath
+            go build -v -ldflags '-s -w -linkmode=external' -trimpath
             version="$(git describe --tags)"
             mv ayandict "ayandict-${version}-freebsd-amd64"
 
