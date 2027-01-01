@@ -5,8 +5,12 @@ The Windows CI job produces one standalone `ayandict.exe` for x86-64 Windows 10
 runtimes, and required third-party libraries are linked statically. Only
 Windows system DLL imports are allowed by `verify-binary.py`.
 
-The build pins the MSYS2 UCRT64 static Qt package at Qt 6.11.2-1 and verifies
-its SHA-256 before installation. Qt's CMake metadata is the source of truth for
+`config.toml` is the source of truth for Qt and Go versions, the MSYS2 static Qt
+package URL, filename, release, and SHA-256. The GitHub Actions workflow reads
+its cache key and tool versions from the same file used by these scripts.
+
+The build pins the MSYS2 UCRT64 static Qt package and verifies its SHA-256 before
+installation. Qt's CMake metadata is the source of truth for
 the complete ordered static link interface. `build-go.py` builds a small CMake
 probe, collects Qt's generated resource/plugin initializer objects, and passes
 that interface directly to the final external Go/CGo link.
@@ -29,8 +33,8 @@ this backend deprecated since Qt 6.10.
 ## Pinned Qt inputs and release obligations
 
 - [MSYS2 static Qt package](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-qt6-static)
-- [Exact MSYS2 package source](https://mirror.msys2.org/mingw/sources/mingw-w64-qt6-static-6.11.2-1.src.tar.zst)
-- [Exact Qt 6.11.2 source](https://download.qt.io/official_releases/qt/6.11/6.11.2/single/qt-everywhere-src-6.11.2.tar.xz)
+- [Exact MSYS2 package source](https://mirror.msys2.org/mingw/sources/mingw-w64-qt6-static-6.12.1-1.src.tar.zst)
+- [Exact Qt 6.12.1 source](https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz)
 
 The Qt binary package is pinned and integrity-checked. The GitHub-hosted runner,
 actions, compiler, build tools, and third-party packages are rolling inputs, so

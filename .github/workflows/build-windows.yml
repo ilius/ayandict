@@ -11,14 +11,6 @@ concurrency:
   group: windows-static-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GO_VERSION: "1.26.12"
-  QT_VERSION: "6.12.1"
-  QT_PACKAGE_RELEASE: "1"
-  QT_PACKAGE_FILE: mingw-w64-ucrt-x86_64-qt6-static-6.12.1-1-any.pkg.tar.zst
-  QT_PACKAGE_SHA256: 4b633eaacbb753f573c6977e86454e50e65eb687ebcd1c872f5c9a0e1947f282
-  QT_PACKAGE_URL: https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-qt6-static-6.12.1-1-any.pkg.tar.zst
-
 jobs:
   build:
     runs-on: windows-latest
@@ -40,6 +32,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Load Windows build config
+        id: config
+        run: python ci/windows/export-config.py
+
       - name: Read artifact version
         shell: pwsh
         run: |
@@ -54,7 +55,7 @@ jobs:
       - name: Install Go
         uses: actions/setup-go@v5
         with:
-          go-version: ${{ env.GO_VERSION }}
+          go-version: ${{ steps.config.outputs.go-version }}
           cache-dependency-path: go.sum
 
       - name: Set up MSYS2 UCRT64 toolchain
@@ -95,10 +96,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/qt-static
-          key: qt-static-${{ runner.os }}-${{ env.QT_VERSION }}-${{ env.QT_PACKAGE_RELEASE }}-${{ env.QT_PACKAGE_SHA256 }}
+          key: ${{ steps.config.outputs.qt-cache-key }}
 
       - name: Download pinned static Qt
         shell: pwsh
+        env:
+          QT_PACKAGE_FILE: ${{ steps.config.outputs.qt-package-file }}
+          QT_PACKAGE_SHA256: ${{ steps.config.outputs.qt-package-sha256 }}
+          QT_PACKAGE_URL: ${{ steps.config.outputs.qt-package-url }}
         run: |
           $packageDir = Join-Path $env:GITHUB_WORKSPACE ".cache\qt-static"
           $packagePath = Join-Path $packageDir $env:QT_PACKAGE_FILE
@@ -115,12 +120,12 @@ jobs:
 
           "QT_PACKAGE=$packagePath" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      - name: Install static Qt ${{ env.QT_VERSION }}
+      - name: Install static Qt ${{ steps.config.outputs.qt-version }}
         shell: msys2 {0}
         run: |
           set -euxo pipefail
           pacman --noconfirm -U "$(cygpath -u "$QT_PACKAGE")"
-          test "$(/ucrt64/qt6-static/bin/qtpaths6.exe --qt-version)" = "$QT_VERSION"
+          test "$(/ucrt64/qt6-static/bin/qtpaths6.exe --qt-version)" = "${{ steps.config.outputs.qt-version }}"
 
       - name: Build single-file Windows executable
         shell: msys2 {0}

@@ -1,0 +1,7 @@
+qt_version = "6.12.1"
+qt_package_release = "1"
+qt_package_file = "mingw-w64-ucrt-x86_64-qt6-static-6.12.1-1-any.pkg.tar.zst"
+qt_package_sha256 = "4b633eaacbb753f573c6977e86454e50e65eb687ebcd1c872f5c9a0e1947f282"
+qt_package_url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-qt6-static-6.12.1-1-any.pkg.tar.zst"
+
+go_version = "1.26.12"
