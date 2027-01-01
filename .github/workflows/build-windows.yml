@@ -12,12 +12,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: "1.26.7"
-  QT_VERSION: "6.11.2"
+  GO_VERSION: "1.26.12"
+  QT_VERSION: "6.12.1"
   QT_PACKAGE_RELEASE: "1"
-  QT_PACKAGE_FILE: mingw-w64-ucrt-x86_64-qt6-static-6.11.2-1-any.pkg.tar.zst
-  QT_PACKAGE_SHA256: f204b0c2f8c1c455dfda71d02b67b919eb980f2523af63d7420b2e89170b779d
-  QT_PACKAGE_URL: https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-qt6-static-6.11.2-1-any.pkg.tar.zst
+  QT_PACKAGE_FILE: mingw-w64-ucrt-x86_64-qt6-static-6.12.1-1-any.pkg.tar.zst
+  QT_PACKAGE_SHA256: 4b633eaacbb753f573c6977e86454e50e65eb687ebcd1c872f5c9a0e1947f282
+  QT_PACKAGE_URL: https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-qt6-static-6.12.1-1-any.pkg.tar.zst
 
 jobs:
   build:
