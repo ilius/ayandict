@@ -74,7 +74,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: 1.24
+          go-version: 1.26
 
       - name: Build
         run: |
@@ -83,7 +83,7 @@ jobs:
 
       - name: Install nfpm
         run: |
-          curl -sSfL https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin nfpm
+          curl -sSfL https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz | tar -xz -C /usr/local/bin nfpm
 
       - name: Build Debian package
         run: |
