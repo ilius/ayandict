@@ -11,7 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-WINDOWS_CI_DIR = Path(__file__).resolve().parent
+from config import WINDOWS_CI_DIR, load_config
+
 REPO_ROOT = WINDOWS_CI_DIR.parent.parent
 PROBE_TARGET = "qt_link_probe"
 PROBE_SOURCE = "main.cpp"
@@ -319,10 +320,9 @@ def environment_flags(flags: list[str]) -> str:
 
 
 def main() -> None:
+	config = load_config()
 	environment = os.environ.copy()
-	qt_version = environment.get("QT_VERSION")
-	if not qt_version:
-		raise RuntimeError("QT_VERSION must be set")
+	qt_version = config.qt_version
 	gcc = required_tool("gcc")
 	toolchain_bin = gcc.parent
 	gxx = required_tool("g++", directory=toolchain_bin)
